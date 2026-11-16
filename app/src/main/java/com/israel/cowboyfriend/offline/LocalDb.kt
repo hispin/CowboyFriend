@@ -78,6 +78,11 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** a cow that was deleted on the server is removed from the phone too */
+    fun deleteCow(id: Int) {
+        writableDatabase.delete("cows", "id = ?", arrayOf(id.toString()))
+    }
+
     /** replaces all the cows with the list that was just read from the server (only when no change waits to be sent) */
     fun replaceAllCows(cows: List<CowDetails>) {
         val db = writableDatabase

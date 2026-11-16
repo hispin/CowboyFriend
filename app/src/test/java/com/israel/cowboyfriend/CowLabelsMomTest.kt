@@ -34,4 +34,25 @@ class CowLabelsMomTest {
     fun noNumberNoLabel() {
         assertNull(CowLabels.momLabel(null, millis(2024, Calendar.MARCH, 5), utc))
     }
+
+    //the plate under the pin on the map: the number and the two digits of the birth year, as separate parts
+    @Test
+    fun pinLabelHasTheNumberAndTheTwoDigitsOfTheYear() {
+        assertEquals(Pair("12", "24"), CowLabels.pinLabelParts(12, millis(2024, Calendar.MARCH, 5), utc))
+    }
+
+    @Test
+    fun pinLabelYearBelowTenKeepsTwoDigits() {
+        assertEquals(Pair("7", "05"), CowLabels.pinLabelParts(7, millis(2005, Calendar.JANUARY, 20), utc))
+    }
+
+    @Test
+    fun pinLabelWithoutBirthDateHasOnlyTheNumber() {
+        assertEquals(Pair("12", null), CowLabels.pinLabelParts(12, null, utc))
+    }
+
+    @Test
+    fun pinLabelWithoutNumberIsNull() {
+        assertNull(CowLabels.pinLabelParts(null, millis(2024, Calendar.MARCH, 5), utc))
+    }
 }

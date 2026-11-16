@@ -98,6 +98,8 @@
     <string name="saving_cow">שומר את הפרה…</string>
     <string name="cow_saved">הפרה נשמרה בהצלחה</string>
     <string name="cow_save_failed">השמירה נכשלה, נסה שוב</string>
+    <!-- Shown when saving a new cow without a picture: the picture is a must -->
+    <string name="photo_required">יש לצלם את הפרה לפני השמירה</string>
     <!-- Content descriptions of the password visibility toggle on the login screen -->
     <string name="show_password">הצג סיסמה</string>
     <string name="hide_password">הסתר סיסמה</string>

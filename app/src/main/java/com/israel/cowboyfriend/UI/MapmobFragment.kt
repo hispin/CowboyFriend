@@ -92,6 +92,12 @@ class MapmobFragment : Fragment() {
     private var myViewModelSupbase: MyViewModelSupbase? = null
     private var pointAnnotationManager: PointAnnotationManager? = null
 
+    //the plates under the pins (the number of the cow and two digits of its birth year): their own manager, created before the
+    //pins so the pins are drawn above the plates. the plates are pictures (not map text), so they also show without a network
+    private var labelsManager: PointAnnotationManager? = null
+    //the picture of a plate by what is written on it (many cows share the same picture, so it is made once)
+    private val labelBitmaps = HashMap<String, android.graphics.Bitmap>()
+
     //the style (with the layer of my location) is loaded once; a location that arrives earlier waits here
     private var styleRequested = false
     private var styleLoaded = false
@@ -255,6 +261,8 @@ class MapmobFragment : Fragment() {
      * a tap on the empty map closes the popup
      */
     private fun initializeAnnotation() {
+        //the plates have no click listener: a tap goes to the pin (or to the map), so the tap on a pin works as before
+        labelsManager = mapView?.annotations?.createPointAnnotationManager()
         pointAnnotationManager = mapView?.annotations?.createPointAnnotationManager()
         pointAnnotationManager?.addClickListener(OnPointAnnotationClickListener { annotation ->
             showCowPopup(annotation)
@@ -286,6 +294,8 @@ class MapmobFragment : Fragment() {
     override fun onDestroyView() {
         cameraSubscription?.cancel()
         cameraSubscription = null
+        //the pictures of the plates are not needed when the screen is gone
+        labelBitmaps.clear()
         resultHandler.removeCallbacks(hideResultRunnable)
         super.onDestroyView()
     }
@@ -514,6 +524,8 @@ class MapmobFragment : Fragment() {
     fun showMarkers(details: List<CowDetails>) {
         closePopup()
         pointAnnotationManager?.deleteAll()
+        //the plates are drawn again together with the pins
+        labelsManager?.deleteAll()
         cowsByAnnotation.clear()
 
         var count = 0
@@ -541,8 +553,8 @@ class MapmobFragment : Fragment() {
     }
 
     /**
-     * add the pin of one cow: a brass pin with a cow face, or a dark pin with a skull for a dead cow. no text is drawn
-     * on the map, the details wait for a tap on the pin
+     * add the pin of one cow: a brass pin with a cow face, or a dark pin with a skull for a dead cow, with a small plate under
+     * it that shows the number of the cow and two digits of its birth year. the other details wait for a tap on the pin
      */
     private fun addMarker(cow: CowDetails) {
         //if the fragment is not attached to activity
@@ -554,6 +566,78 @@ class MapmobFragment : Fragment() {
             //the tip of the pin is the place of the cow
             .withIconAnchor(IconAnchor.BOTTOM)
         pointAnnotationManager?.create(options)?.let { cowsByAnnotation[it.id] = cow }
+
+        //the plate hangs under the tip of the pin (a cow without a number has no plate)
+        labelBitmap(cow)?.let { plate ->
+            labelsManager?.create(
+                PointAnnotationOptions()
+                    .withPoint(Point.fromLngLat(cow.longitude!!, cow.latitude!!))
+                    .withIconImage(plate)
+                    .withIconAnchor(IconAnchor.TOP)
+                    //a little gap, so the plate does not cover the tip of the pin
+                    .withIconOffset(listOf(0.0, 2.0))
+            )
+        }
+    }
+
+    /**
+     * the plate of a cow, a picture of a small tag: the number (bold) and after it the last two digits of the birth year
+     * (smaller). a living cow has a parchment plate, a dead cow a dark one like its pin. the picture is made once for every
+     * text and reused (null when the cow has no number)
+     */
+    private fun labelBitmap(cow: CowDetails): android.graphics.Bitmap? {
+        val (number, year) = CowLabels.pinLabelParts(cow.number, cow.created_at) ?: return null
+        val dead = cow.isCorpse
+        val key = (if (dead) "dead|" else "alive|") + number + "|" + year.orEmpty()
+        labelBitmaps[key]?.let { return it }
+        val ctx = context ?: return null
+
+        val density = resources.displayMetrics.density
+        val boldFont = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.heebo_bold) ?: android.graphics.Typeface.DEFAULT_BOLD
+        val fill = ContextCompat.getColor(ctx, if (dead) R.color.ww_iron else R.color.ww_parchment)
+        val border = ContextCompat.getColor(ctx, if (dead) R.color.ww_brass else R.color.ww_saddle_dark)
+        val numberPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldFont
+            textSize = 13 * density
+            color = ContextCompat.getColor(ctx, if (dead) R.color.ww_brass_light else R.color.ww_ink)
+        }
+        //the year is smaller and brown, like the year next to the number in the head of the cow card
+        val yearPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldFont
+            textSize = 10 * density
+            color = ContextCompat.getColor(ctx, if (dead) R.color.ww_brass else R.color.ww_saddle)
+        }
+
+        val padX = 6 * density
+        val padY = 2.5f * density
+        val gap = 3 * density
+        val stroke = 1.2f * density
+        val numberWidth = numberPaint.measureText(number)
+        val yearWidth = if (year != null) yearPaint.measureText(year) else 0f
+        val metrics = numberPaint.fontMetrics
+        val width = Math.ceil((padX * 2 + numberWidth + (if (year != null) gap + yearWidth else 0f)).toDouble()).toInt()
+        val height = Math.ceil((padY * 2 + metrics.descent - metrics.ascent).toDouble()).toInt()
+
+        val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val plate = android.graphics.RectF(stroke / 2, stroke / 2, width - stroke / 2, height - stroke / 2)
+        val radius = 5 * density
+        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.FILL
+            color = fill
+        })
+        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = stroke
+            color = border
+        })
+        //the number and the year stand on the same line
+        val baseline = padY - metrics.ascent
+        canvas.drawText(number, padX, baseline, numberPaint)
+        if (year != null) canvas.drawText(year, padX + numberWidth + gap, baseline, yearPaint)
+
+        labelBitmaps[key] = bitmap
+        return bitmap
     }
 
     /**
@@ -825,6 +909,8 @@ class MapmobFragment : Fragment() {
         if (!force && Math.abs(scale - zoomScaleNow) < 0.01) return
         zoomScaleNow = scale
         pointAnnotationManager?.iconSize = COW_BASE_SCALE * scale
+        //the plates under the pins grow and shrink together with the pins
+        labelsManager?.iconSize = LABEL_BASE_SCALE * scale
         elementsManager?.iconSize = ELEMENT_BASE_SCALE * scale
     }
 
@@ -833,6 +919,8 @@ class MapmobFragment : Fragment() {
         const val RIDER_BASE_SCALE = 0.72
         const val ELEMENT_BASE_SCALE = 0.72
         const val COW_BASE_SCALE = 1.0
+        //the plate under a pin is drawn at its real size at the default zoom
+        const val LABEL_BASE_SCALE = 1.0
 
         //the zoom range of the icon scale: smallest, the default zoom of the map (scale 1) and biggest
         const val ZOOM_MIN = 10.0

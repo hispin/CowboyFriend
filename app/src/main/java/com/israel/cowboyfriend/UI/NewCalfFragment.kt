@@ -43,6 +43,7 @@ import com.israel.cowboyfriend.classes.CowDetails
 import com.israel.cowboyfriend.global.AppLanguage
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.DialogSizing
+import com.israel.cowboyfriend.global.PhotoCapture
 import com.israel.cowboyfriend.global.CURRENT_LOCATION_LATITUDE
 import com.israel.cowboyfriend.global.CURRENT_LOCATION_LONGITUDE
 import com.israel.cowboyfriend.global.GET_CURRENT_SINGLE_LOCATION_KEY
@@ -64,7 +65,8 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
 
     //private var startCamera: ActivityResultLauncher<Intent>?=null
     private var myTextOrder: String?=null
-    private var uri: Uri? = null
+    //the picture of the new cow: a picture is a must to save the cow, and it counts only after the camera took it
+    private val photoCapture = PhotoCapture<Uri>()
     private var textToSpeech:TextToSpeech?=null
     private var etCurrent:EditText? = null
     private var hasToBeNumber:Boolean = false
@@ -425,8 +427,12 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
         takePictureLauncher = registerForActivityResult(
             ActivityResultContracts.TakePicture()
         ) { success ->
-
-            ivTakePicture?.setImageURI(uri)
+            //only a picture that was really taken is the photo of the cow; the empty file that a closed camera leaves is removed
+            photoCapture.cameraResult(success)?.let { emptyFile ->
+                runCatching { context?.contentResolver?.delete(emptyFile, null, null) }
+            }
+            //the preview shows the photo (a closed camera on a retake keeps the photo that was there)
+            photoCapture.photo?.let { ivTakePicture?.setImageURI(it) }
             //viewModel.setCaptureSuccess(success)
             // התוצאה נשמרת ב-ViewModel
         }
@@ -581,9 +587,16 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
      * fixed result message at the bottom of the screen, slides in and hides itself
      */
     private fun showResult(success: Boolean) {
+        showMessage(success, if (success) R.string.cow_saved else R.string.cow_save_failed)
+    }
+
+    /**
+     * the same fixed message at the bottom of the screen, with any text: a success (green) or a failure (red) icon
+     */
+    private fun showMessage(success: Boolean, textRes: Int) {
         val banner = resultBanner ?: return
         ivResultIcon?.setImageResource(if (success) R.drawable.ic_banner_success else R.drawable.ic_banner_fail)
-        tvResultText?.setText(if (success) R.string.cow_saved else R.string.cow_save_failed)
+        tvResultText?.setText(textRes)
         resultHandler.removeCallbacks(hideResultRunnable)
         banner.visibility = View.VISIBLE
         banner.alpha = 0f
@@ -597,6 +610,33 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
         val banner = resultBanner ?: return
         banner.animate().alpha(0f).translationY(80 * resources.displayMetrics.density).setDuration(200)
             .withEndAction { banner.visibility = View.GONE }.start()
+    }
+
+    /**
+     * the cow cannot be saved without a picture: tells the user, scrolls the form to the picture and shakes the photo and the
+     * camera button, so it is clear what is missing (the form may be scrolled far from it)
+     */
+    private fun showPhotoRequired() {
+        showMessage(false, R.string.photo_required)
+        ivTakePicture?.let { photoView ->
+            photoView.requestRectangleOnScreen(android.graphics.Rect(0, 0, photoView.width, photoView.height), false)
+            shake(photoView)
+        }
+        ciTakePicture?.let { shake(it) }
+    }
+
+    //a short shake from side to side
+    private fun shake(target: View) {
+        val distance = 10 * resources.displayMetrics.density
+        android.animation.ObjectAnimator.ofFloat(target, View.TRANSLATION_X, 0f, -distance, distance, -distance * 0.6f, distance * 0.6f, 0f)
+            .setDuration(400)
+            .start()
+    }
+
+    //the picture is cleared (after the cow was saved): the preview shows the empty frame again
+    private fun resetPhoto() {
+        photoCapture.clear()
+        ivTakePicture?.setImageResource(R.drawable.ic_photo_placeholder)
     }
 
     /**
@@ -776,11 +816,17 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
         }
 
         ciSave?.setOnClickListener {
+            //a picture of the cow is a must: without it nothing is saved, and the user is told what is missing
+            val photo = photoCapture.photo
+            if (photo == null) {
+                showPhotoRequired()
+                return@setOnClickListener
+            }
             //fixed loading overlay instead of the old ProgressBar
             showLoading()
             // delay to enable visible the progress bar
             Handler(Looper.getMainLooper()).postDelayed({
-                    myViewModelSupbase?.uploadCowImage(uri,requireContext(),
+                    myViewModelSupbase?.uploadCowImage(photo,requireContext(),
                         object :
                         CowStorageRespose {
                             override fun onRequestResult(url: String) {
@@ -880,7 +926,11 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
                                      //the insert finished: stop the loading overlay and show the success / failure banner
                                      hideLoading()
                                      showResult(result==1)
-                                     if (result==1) resetCalvingDifficulty()
+                                     if (result==1) {
+                                         resetCalvingDifficulty()
+                                         //the next cow needs its own picture
+                                         resetPhoto()
+                                     }
                                  }
                              })
                              }
@@ -903,11 +953,10 @@ class NewCalfFragment : Fragment() , TextToSpeech.OnInitListener{
 //        val cameraIntent=Intent(MediaStore.ACTION_IMAGE_CAPTURE)
 //        cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, uri)
 //
-        uri = createImageUri()
-
-        if(uri!=null) {
-            takePictureLauncher.launch(uri!!)
-        }
+        //the file for the picture is only a target: it becomes the photo of the cow when the camera says a picture was taken
+        val target = createImageUri()
+        photoCapture.cameraOpened(target)
+        takePictureLauncher.launch(target)
     }
 
 

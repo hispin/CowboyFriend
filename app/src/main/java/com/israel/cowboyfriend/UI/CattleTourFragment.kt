@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import com.israel.cowboyfriend.UI.widget.VoiceInputDialog
 import com.israel.cowboyfriend.global.AppLanguage
 import com.israel.cowboyfriend.global.CowIssues
+import com.israel.cowboyfriend.global.displayKey
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.classes.TourState
 import com.israel.cowboyfriend.global.DialogSizing
@@ -1112,6 +1113,11 @@ class CattleTourFragment : Fragment() ,OnFragmentListener{
     }
 
     var lastPosition: Int?=null
+
+    //what every card of the list showed the last time it was drawn: the id of its cow and the text of what it shows. a cow can be
+    //changed in place (by the phone, or by a change that comes from the server), so the text is kept to find the cards that changed
+    private var shownKeys: List<Pair<Int?, String>> = emptyList()
+
     /**
      * show details of all cows
      */
@@ -1157,16 +1163,24 @@ class CattleTourFragment : Fragment() ,OnFragmentListener{
             )
             rcShowCows?.setAdapter(myCowsAdapter)
             rcShowCows?.setHasFixedSize(true)
+            shownKeys = cows.orEmpty().map { it.id to it.displayKey() }
 
             //no dividing line: every cow is its own card with margins around it
         }else{
             myCowsAdapter?.setCows(cows)
-            //a single changed row is refreshed only when all the cows are shown; with a filter the rows can change place or disappear
-            if(currentFilter == CowFilter.ALL && lastPosition!=null) {
-                myCowsAdapter?.notifyItemChanged(lastPosition!!)
-            }else{
+            val keys = cows.orEmpty().map { it.id to it.displayKey() }
+            val before = shownKeys
+            if (before.size != keys.size || before.indices.any { before[it].first != keys[it].first }) {
+                //cows were added, removed or moved (a new filter, a cow that was added or deleted on the server): all the cards are drawn again
                 myCowsAdapter?.notifyDataSetChanged()
+            } else {
+                //the same cows in the same order: only the cards whose content changed are drawn again, so the list does not jump or
+                //flicker when a change comes from the server while the user is scrolling or working on a cow
+                for (i in keys.indices) {
+                    if (before[i].second != keys[i].second) myCowsAdapter?.notifyItemChanged(i)
+                }
             }
+            shownKeys = keys
         }
     }
 

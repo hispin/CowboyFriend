@@ -99,6 +99,8 @@
     <string name="saving_cow">Saving the cow…</string>
     <string name="cow_saved">Cow saved successfully</string>
     <string name="cow_save_failed">Saving failed, please try again</string>
+    <!-- Shown when saving a new cow without a picture: the picture is a must -->
+    <string name="photo_required">Take a picture of the cow before saving</string>
     <!-- Content descriptions of the password visibility toggle on the login screen -->
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>

@@ -53,10 +53,12 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.result.PostgrestResult
-import io.github.jan.supabase.realtime.PostgresAction
-import io.github.jan.supabase.realtime.Realtime
-import io.github.jan.supabase.realtime.channel
-import io.github.jan.supabase.realtime.postgresChangeFlow
+import com.israel.cowboyfriend.global.CowListMerge
+import com.israel.cowboyfriend.offline.CowRealtime
+import kotlinx.coroutines.delay
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.storage.storage
 import io.github.jan.supabase.storage.upload
@@ -312,6 +314,10 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         const val HEAT_ATTENTION = 2
         //how long the app waits before it asks the server again whether a tour of the user is open there
         private const val TOUR_CHECK_MILLIS = 60_000L
+        //a list that was read less than this ago is not read again when the channel of the changes is joined for the first time
+        private const val RECENT_READ_MILLIS = 10_000L
+        //the wait before the list is read again after a change that the row alone cannot show (a new calving)
+        private const val SERVER_READ_DELAY_MILLIS = 1_500L
     }
 
     //the tour of the logged in user: no open tour, or the open one with its progress; the cattle tour screen follows it
@@ -744,38 +750,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             val cowsDto=result.decodeList<CowDto>()
             val fresh = ArrayList<CowDetails>()
 
-            var idx = 0
-            for (item in cowsDto) {
-                val cow=CowDetails(
-                    number=item.number,
-                    number_mom=item.number_mom,
-                    gender=item.gender,
-                    image_url=item.image_url,
-                    user_id=item.user_id,
-                    comment = item.comment,
-                    latitude = item.latitude,
-                    longitude = item.longitude,
-                    location_updated_at = item.location_updated_at,
-                    last_seen_at = item.last_seen_at,
-                    cowType=item.cow_type,
-                    with_mom=item.with_mom,
-                    isMarkedTag=item.marked_tag
-                )
-                val id=strArr[idx++]
-                if(id.isDigitsOnly()) {
-                    cow.id=id.toInt()
-                }
-                if(item.corpse!=null) {
-                    cow.isCorpse=item.corpse
-                }
-                if(item.marked_tag!=null) {
-                    cow.isMarkedTag=item.marked_tag
-                }
-                cow.num_of_calvings=item.num_of_calvings
-                cow.created_at = com.israel.cowboyfriend.global.parseTimestampMillis(createdArr.getOrNull(idx - 1))
-                cow.healthIssues = healthArr.getOrNull(idx - 1).orEmpty()
-                cow.momId = momIdArr.getOrNull(idx - 1)
-                fresh.add(cow)
+            for ((idx, item) in cowsDto.withIndex()) {
+                //a row is turned into a cow in one place (buildCow), the same way as when a change comes from the server
+                fresh.add(buildCow(item, strArr[idx], createdArr.getOrNull(idx), healthArr.getOrNull(idx).orEmpty(), momIdArr.getOrNull(idx)))
             }
 
             //sort by calf number
@@ -1055,53 +1032,151 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     }
 
     /**
-     * set listener realtime to table CowDetails
+     * follows the table CowDetails on the server: a change that is made there (by another phone of the user, or in the database)
+     * reaches the list at once, while the screen is open, and not only when the list is loaded (see CowRealtime). started once,
+     * it waits by itself for the login and for a network
      */
     fun setListenerRealtimeCowDetails() {
         if (realtimeJob?.isActive == true) return
-        realtimeJob = viewModelScope.launch {
-            try {
-                val channel=supabase.channel(channelId="table-changes")
-                val dataFlow=channel.postgresChangeFlow<PostgresAction>(schema="public"){
-                    table="CowDetails"
-                }
-                dataFlow.onEach {
-                    when(it){
-                        is PostgresAction.Insert->{
-                            //val cow = it.decodeRecord<CowDto>()
-                            //insertToCowsListUI(cow)
-                            //dbGetCowsDetails()
-                            Log.d("chatInfo", "insert list")
-                        }
-                        is PostgresAction.Delete->{
-                            //dbGetCowsDetails()
-                            Log.d("chatInfo", "delete list")
-                        }
-                        is PostgresAction.Update->{
-//                            val id =it.record["id"].toString()
-//
-//                            val cow = it.decodeRecord<CowDto>()
-//
-//                            if(id.isDigitsOnly()) {
-//                                updateCowsList(cow, id.toInt())
-//                            }
-
-                            Log.d("chatInfo", "updated list")
-                        }
-                        is PostgresAction.Select->{
-                            Log.d("chatInfo", "select list")
-                        }
-
-                        else -> {}
-                    }
-                }.launchIn(this)
-                channel.subscribe()
-            } catch (ex: Exception) {
-                 ex.printStackTrace()
-            }
-        }
+        realtimeJob = CowRealtime(
+            client = { supabase },
+            online = OfflineHub.network.online,
+            onUpsert = { record -> onServerCowChanged(record) },
+            onDelete = { id -> onServerCowDeleted(id) },
+            onResync = { afterReconnect -> onRealtimeJoined(afterReconnect) }
+        ).start(viewModelScope)
     }
 
+    //how the rows that come from the server are read (the table has more columns than the app uses)
+    private val rowJson = Json { ignoreUnknownKeys = true }
+
+    /**
+     * a cow, from the columns of its row: [item] holds the usual columns, the others are read from the raw row (they are not in
+     * the dto, so the app also works before they exist). one place for the list that is read from the server and for a change that
+     * comes from it
+     */
+    private fun buildCow(item: CowDto, idText: String?, createdText: String?, health: List<String>, momId: Int?): CowDetails {
+        val cow = CowDetails(
+            number = item.number,
+            number_mom = item.number_mom,
+            gender = item.gender,
+            image_url = item.image_url,
+            user_id = item.user_id,
+            comment = item.comment,
+            latitude = item.latitude,
+            longitude = item.longitude,
+            location_updated_at = item.location_updated_at,
+            last_seen_at = item.last_seen_at,
+            cowType = item.cow_type,
+            with_mom = item.with_mom,
+            isMarkedTag = item.marked_tag
+        )
+        if (idText != null && idText.isDigitsOnly()) {
+            cow.id = idText.toInt()
+        }
+        if (item.corpse != null) {
+            cow.isCorpse = item.corpse
+        }
+        if (item.marked_tag != null) {
+            cow.isMarkedTag = item.marked_tag
+        }
+        cow.num_of_calvings = item.num_of_calvings
+        cow.created_at = com.israel.cowboyfriend.global.parseTimestampMillis(createdText)
+        cow.healthIssues = health
+        cow.momId = momId
+        return cow
+    }
+
+    //a cow from a row that came with a change from the server, or null when the row cannot be read
+    private fun cowFromRecord(record: JsonObject): CowDetails? {
+        val item = runCatching { rowJson.decodeFromJsonElement(CowDto.serializer(), record) }
+            .onFailure { Log.w("Realtime", "a row of a cow was not read", it) }
+            .getOrNull() ?: return null
+        //the health problems are a json array of codes (as text when the column is sent as text)
+        val health = when (val element = record["health_issues"]) {
+            is JsonArray -> element.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            is JsonPrimitive -> runCatching {
+                (rowJson.parseToJsonElement(element.content) as JsonArray).mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            }.getOrDefault(emptyList())
+            else -> emptyList()
+        }
+        return buildCow(
+            item,
+            record["id"]?.jsonPrimitive?.contentOrNull,
+            record["created_at"]?.jsonPrimitive?.contentOrNull,
+            health,
+            record["mom_id"]?.jsonPrimitive?.intOrNull
+        )
+    }
+
+    /**
+     * a cow was added or changed on the server: it is put into the list of the cows, saved on the phone and shown at once. nothing
+     * happens when a change waits on the phone to be sent (the phone is the truth, the server is read again after it was sent), when
+     * the cow is not of this user, or when the list already shows the same cow (the echo of a save that this phone made itself)
+     */
+    private suspend fun onServerCowChanged(record: JsonObject) {
+        val email = currentEmail() ?: return
+        val owner = record["user_id"]?.jsonPrimitive?.contentOrNull
+        if (!email.equals(owner, ignoreCase = true)) return
+        val cow = cowFromRecord(record) ?: return
+        val id = cow.id ?: return
+
+        var readAgain = false
+        //what was done with the change, for the log (a change that is not applied is normal: most of them are the echo of a save of this phone)
+        var outcome = "applied"
+        pullMutex.withLock {
+            if (db.pendingCount() > 0) { outcome = "ignored, a change waits to be sent"; return@withLock }
+            val current = cowsDetails ?: run { outcome = "ignored, the list is not loaded"; return@withLock }
+            val before = current.firstOrNull { it.id == id }
+            val merged = CowListMerge.upsert(current, cow) ?: run { outcome = "ignored, the list shows it already"; return@withLock }
+            val named = ArrayList(merged)
+            nameTheMothers(named)
+            db.saveCow(cow)
+            cowsDetails = named
+            _cowsDetails.postValue(named.toList())
+            refreshLocalTourState()
+            //a new calving of a mother: the last calving is in another table, so the list is read again
+            readAgain = before != null && before.num_of_calvings != cow.num_of_calvings
+        }
+        Log.d("CowRealtime", "cow $id changed on the server: $outcome")
+        if (readAgain) scheduleServerRead()
+    }
+
+    //a cow was deleted on the server: it is removed from the list and from the phone (when no change of it waits to be sent)
+    private suspend fun onServerCowDeleted(id: Int) = pullMutex.withLock {
+        if (db.pendingCount() > 0) return@withLock
+        val current = cowsDetails ?: return@withLock
+        val merged = CowListMerge.delete(current, id) ?: return@withLock
+        val named = ArrayList(merged)
+        nameTheMothers(named)
+        db.deleteCow(id)
+        cowsDetails = named
+        _cowsDetails.postValue(named.toList())
+        refreshLocalTourState()
+    }
+
+    /**
+     * the channel of the changes was joined: the first time only when the list was not read a moment ago, after a break (no network,
+     * the phone slept) always, because the changes of the break are not sent again by the server
+     */
+    private suspend fun onRealtimeJoined(afterReconnect: Boolean) {
+        Log.d("CowRealtime", "the channel of the cows was joined (after a break: $afterReconnect)")
+        if (!afterReconnect) {
+            val lastRead = db.kvGet("last_pull")?.toLongOrNull() ?: 0L
+            if (System.currentTimeMillis() - lastRead < RECENT_READ_MILLIS) return
+        }
+        refreshFromServer()
+    }
+
+    //the list is read from the server in a moment (many changes in a row are one read)
+    private var serverReadJob: Job? = null
+    private fun scheduleServerRead() {
+        serverReadJob?.cancel()
+        serverReadJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(SERVER_READ_DELAY_MILLIS)
+            refreshFromServer()
+        }
+    }
 
 //    /**
 //     * insert to list of cows UI

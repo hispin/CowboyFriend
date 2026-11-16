@@ -73,6 +73,17 @@ object CowLabels {
     }
 
     /**
+     * the two parts of the plate drawn under the pin of a cow on the map: the number and the last two digits of the birth year
+     * (null when the birth date is unknown, so only the number is drawn). null when the cow has no number, then no plate is drawn
+     */
+    fun pinLabelParts(number: Int?, createdAt: Long?, zone: java.util.TimeZone = java.util.TimeZone.getDefault()): Pair<String, String?>? {
+        if (number == null) return null
+        if (createdAt == null) return Pair(number.toString(), null)
+        val year = java.util.Calendar.getInstance(zone).apply { timeInMillis = createdAt }.get(java.util.Calendar.YEAR)
+        return Pair(number.toString(), String.format(java.util.Locale.US, "%02d", year % 100))
+    }
+
+    /**
      * the label of a mother ([momLabel]) made safe for a right to left screen: it is always shown left to right, so the number
      * stays first and the year after it, whatever the language of the text around it
      */
