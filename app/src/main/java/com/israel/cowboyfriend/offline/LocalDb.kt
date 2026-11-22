@@ -4,7 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Cow
 import org.json.JSONObject
 
 /**
@@ -51,15 +51,15 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "
 
     // ----- cows -----
 
-    fun allCows(): List<CowDetails> = readableDatabase.rawQuery("SELECT json FROM cows", null).use { cursor ->
-        val list = ArrayList<CowDetails>()
+    fun allCows(): List<Cow> = readableDatabase.rawQuery("SELECT json FROM cows", null).use { cursor ->
+        val list = ArrayList<Cow>()
         while (cursor.moveToNext()) {
             runCatching { CowJson.fromJson(JSONObject(cursor.getString(0))) }.onSuccess { list.add(it) }
         }
         list
     }
 
-    fun getCow(id: Int): CowDetails? = readableDatabase.rawQuery("SELECT json FROM cows WHERE id = ?", arrayOf(id.toString())).use {
+    fun getCow(id: Int): Cow? = readableDatabase.rawQuery("SELECT json FROM cows WHERE id = ?", arrayOf(id.toString())).use {
         if (it.moveToFirst()) runCatching { CowJson.fromJson(JSONObject(it.getString(0))) }.getOrNull() else null
     }
 
@@ -67,7 +67,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "
      * saves one cow. a cow that still has the number it got on the phone but was already sent is saved under its number on the
      * server (the number of the cow object is changed too), so no second copy of it appears
      */
-    fun saveCow(cow: CowDetails) {
+    fun saveCow(cow: Cow) {
         val id = cow.id ?: return
         val serverId = if (id < 0) serverIdOf(id) else null
         if (serverId != null) cow.id = serverId
@@ -84,7 +84,7 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "
     }
 
     /** replaces all the cows with the list that was just read from the server (only when no change waits to be sent) */
-    fun replaceAllCows(cows: List<CowDetails>) {
+    fun replaceAllCows(cows: List<Cow>) {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -186,6 +186,22 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context.applicationContext, "
     /** the changes that gave up are tried again (the user asked for it) */
     fun retryFailed() {
         writableDatabase.execSQL("UPDATE outbox SET failed = 0, attempts = 0 WHERE failed = 1")
+    }
+
+    /**
+     * a cow is deleted: the changes that wait to be sent about it (an edit, an event, a picture, the sending of the cow itself when it was added on the
+     * phone and never sent) are not needed any more and would fail on the server, so they are removed. gives back true when the cow was added on the phone
+     * and was not sent yet (then nothing of it is on the server)
+     */
+    fun dropOpsOfCow(cowId: Int): Boolean {
+        var neverSent = false
+        for (op in ops(withFailed = true)) {
+            val own = op.payload.optInt("cowId", Int.MIN_VALUE) == cowId || op.payload.optInt("localId", Int.MIN_VALUE) == cowId
+            if (!own) continue
+            if (op.type == SyncEngine.OP_COW_INSERT) neverSent = true
+            deleteOp(op.seq)
+        }
+        return neverSent
     }
 
     /** removes the pending changes of one type (a newer change replaces them) */

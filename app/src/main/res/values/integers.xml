@@ -2,4 +2,6 @@
 <resources>
     <!-- number of columns of the cow cards list (cattle tour): one in portrait, two in landscape (values-land) -->
     <integer name="cow_list_columns">1</integer>
+    <!-- the columns of the grid of the quick mark (the number and the year of every animal) -->
+    <integer name="cow_grid_columns">4</integer>
 </resources>

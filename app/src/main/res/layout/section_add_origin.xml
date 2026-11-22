@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the screen of the added animal asks about where the animal came from (slot llSlotAfterGender), from the list of fields for Ofer: the origin
+     (born in the herd / bought), the birth date or an estimated age, and, for an animal that was bought, from whom, on which day and for how much.
+     the birth date is chosen on the plaque at the top of the screen; here is the estimated age -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="@string/add_origin_label" />
+
+    <!-- one of two choices: born in the herd, bought (a second tap takes the choice back: the origin is not known) -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgAddOrigin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="8dp" />
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="@string/add_age_label" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/heebo_medium"
+        android:text="@string/add_age_hint"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="14sp" />
+
+    <!-- the estimated age in years: minus, the age (or "not known"), plus -->
+    <LinearLayout
+        style="@style/Ww.EditRow"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/btnAddAgeMinus"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shape_ww_btn_rect_sand"
+            android:fontFamily="@font/heebo_extrabold"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="@color/ww_ink"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/tvAddAge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/heebo_bold"
+            android:gravity="center"
+            android:textColor="@color/ww_ink"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/btnAddAgePlus"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shape_ww_btn_rect_sand"
+            android:fontFamily="@font/heebo_extrabold"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/ww_ink"
+            android:textSize="26sp" />
+    </LinearLayout>
+
+    <!-- bought only: from whom, the day of the purchase, the price (all optional: a bought animal is often entered with only some of them) -->
+    <LinearLayout
+        android:id="@+id/llAddPurchase"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Ww.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/add_purchase_label" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etAddSeller"
+            style="@style/Ww.EditField"
+            android:layout_marginTop="8dp"
+            android:hint="@string/add_seller_hint"
+            android:inputType="textCapSentences"
+            android:maxLines="1" />
+
+        <LinearLayout
+            android:id="@+id/llAddPurchaseDate"
+            style="@style/Ww.EditRow"
+            android:layout_marginTop="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chip_calendar"
+                app:tint="@color/ww_saddle_dark" />
+
+            <TextView
+                android:id="@+id/tvAddPurchaseDate"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/heebo_bold"
+                android:textColor="@color/ww_ink"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/btnAddPurchaseDateClear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_extrabold"
+                android:padding="6dp"
+                android:text="@string/treatment_next_dose_clear"
+                android:textColor="@color/ww_rust_dark"
+                android:textSize="16sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etAddPrice"
+            style="@style/Ww.EditField"
+            android:layout_marginTop="8dp"
+            android:hint="@string/add_price_hint"
+            android:inputType="numberDecimal"
+            android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

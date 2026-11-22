@@ -9,7 +9,7 @@ import java.util.Calendar
  * the herd by type, what needs attention, the health problems, and the births and deaths by year of birth.
  * the calculation is separate from the screen, so it can be tested.
  */
-class RanchStats(cows: List<CowDetails>, now: Long = System.currentTimeMillis()) {
+class RanchStats(cows: List<Cow>, now: Long = System.currentTimeMillis()) {
 
     //the herd: the living cows, the dead ones, and the living cows by type (calf, first cow, cow, bull)
     val alive: Int = cows.count { !it.isCorpse }
@@ -44,8 +44,9 @@ class RanchStats(cows: List<CowDetails>, now: Long = System.currentTimeMillis())
             val issues = CowIssues.of(cow, now)
             if (issues.isNotEmpty()) withIssue++
             for (issue in issues) byKey[issue] = (byKey[issue] ?: 0) + 1
-            if (HealthIssues.hasProblem(cow.healthIssues)) withHealth++
-            for (code in HealthIssues.selectedCodes(cow.healthIssues)) health[code] = (health[code] ?: 0) + 1
+            if (cow.hasHealthProblem()) withHealth++
+            //the problems come from the open events of the cow (a medical problem, an injury, an attack), see HealthEvents.problemCodes
+            for (code in HealthEvents.problemCodes(cow)) health[code] = (health[code] ?: 0) + 1
             val lat = cow.latitude
             val lon = cow.longitude
             if (lat != null && lon != null) {

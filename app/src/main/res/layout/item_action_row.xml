@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One big row of a choice list (dialog_pick_list): an icon, a title and a short explanation under it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Ww.EditRow"
+    android:layout_marginTop="8dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/ivActionIcon"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:contentDescription="@null"
+        app:tint="@color/ww_saddle_dark"
+        tools:src="@drawable/ic_chip_health" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvActionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_extrabold"
+            android:textColor="@color/ww_ink"
+            android:textSize="19sp"
+            tools:text="אירוע" />
+
+        <TextView
+            android:id="@+id/tvActionHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_medium"
+            android:textColor="@color/ww_ink_soft"
+            android:textSize="14sp"
+            tools:text="בעיה רפואית, פציעה, תקיפה, מוות" />
+    </LinearLayout>
+</LinearLayout>

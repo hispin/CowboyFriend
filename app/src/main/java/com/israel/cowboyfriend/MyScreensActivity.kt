@@ -1,21 +1,15 @@
 package com.israel.cowboyfriend
 
 import android.Manifest
-import android.R.attr.fragment
-import android.content.Context
 import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.runtime.Composable
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -23,46 +17,35 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
-import androidx.viewpager.widget.ViewPager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.israel.cowboyfriend.UI.CattleTourFragment
-import com.israel.cowboyfriend.UI.LoginFragment
+import com.israel.cowboyfriend.UI.SettingsFragment
 import com.israel.cowboyfriend.UI.MapmobFragment
-import com.israel.cowboyfriend.UI.NewCalfFragment
-import com.israel.cowboyfriend.classes.OnFragmentListener
 import com.israel.cowboyfriend.global.AppLanguage
 import com.israel.cowboyfriend.global.MAIN_MENU_NUM_ITEM
 import com.israel.cowboyfriend.global.PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
-import io.github.jan.supabase.SupabaseClient
-import java.util.Locale
-import kotlin.collections.set
 
 
-//index of the login tab (the last one), opened automatically when there is no session
-private const val LOGIN_TAB_INDEX = 3
+//index of the settings tab (the last one; the login is in it), opened automatically when there is no session
+private const val LOGIN_TAB_INDEX = 2
 //index of the map tab (selected by the ranch dashboard to show the heat map)
-private const val MAP_TAB_INDEX = 2
+private const val MAP_TAB_INDEX = 1
 
 class MyScreensActivity : AppCompatActivity(){
 
-    private lateinit var supabase: SupabaseClient
     private var collectionPagerAdapter: CollectionPagerAdapter1?=null
     private lateinit var viewPager: ViewPager2
     private var llMain: LinearLayout?=null
 
-    //var vPager: ViewPager? = null
-    private var currentItemTopMenu = 0
-    //private var myViewModelSupbase: MyViewModelSupbase=viewModel()
     private var myViewModelSupbase: MyViewModelSupbase? = null
     var tabs:TabLayout?=null
 
     //the session is checked once when the tabs are ready (see showLoginIfNoSession), no button is needed any more
 
-    @Composable
     override fun onCreate(savedInstanceState: Bundle?) {
 
         //the status bar area is dark brown (tab bar colors), so its icons must always be light, also on a light system theme.
@@ -81,11 +64,7 @@ class MyScreensActivity : AppCompatActivity(){
         }
         initViews()
         setObserver()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            setLocationPermission()
-        } else {
-            configTabs()
-        }
+        setLocationPermission()
 
         myViewModelSupbase = ViewModelProvider(this)[MyViewModelSupbase::class.java]
 
@@ -103,11 +82,6 @@ class MyScreensActivity : AppCompatActivity(){
     }
 
     private fun setObserver() {
-        myViewModelSupbase?.pageNum?.observe(this) {
-            if(it!=null) {
-                //tabs?.getTabAt(it)?.select()
-            }
-        }
     }
 
     /**
@@ -165,50 +139,7 @@ class MyScreensActivity : AppCompatActivity(){
     }
 
 
-    /**
-     * the language button (at the end of the tab bar) shows the short name of the language in use and opens the list of
-     * the languages of the app
-     */
-    private fun initLanguageButton() {
-        val button = findViewById<android.widget.TextView>(R.id.btnLanguage)
-        button.text = AppLanguage.current().shortName
-        button.setOnClickListener { showLanguageDialog() }
-    }
-
-    /**
-     * the language window: a row for every language of the app. choosing another language changes the texts, the
-     * direction of the screens and the language of the voice, and AppCompat recreates the screen in the new language
-     */
-    private fun showLanguageDialog() {
-        val content = android.view.LayoutInflater.from(this).inflate(R.layout.dialog_language, null, false)
-        val list = content.findViewById<LinearLayout>(R.id.llLanguages)
-        val current = AppLanguage.current()
-
-        val dialog = android.app.Dialog(this).apply {
-            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-            setContentView(content)
-            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-            com.israel.cowboyfriend.global.DialogSizing.apply(this, 0.86f)
-            window?.setDimAmount(0.55f)
-        }
-
-        for (language in AppLanguage.SUPPORTED) {
-            val row = android.view.LayoutInflater.from(this).inflate(R.layout.item_language_option, list, false)
-            row.findViewById<android.widget.TextView>(R.id.tvLanguageName).text = language.nativeName
-            row.findViewById<View>(R.id.ivLanguageCheck).visibility =
-                if (language.tag == current.tag) View.VISIBLE else View.INVISIBLE
-            row.setOnClickListener {
-                dialog.dismiss()
-                if (language.tag != current.tag) AppLanguage.set(language)
-            }
-            list.addView(row)
-        }
-        content.findViewById<View>(R.id.btnLanguageCancel).setOnClickListener { dialog.dismiss() }
-        dialog.show()
-    }
-
     private fun initViews() {
-        initLanguageButton()
         //the ranch dashboard asked to see the map (with the heat layer): the map tab is selected, the map screen reads the heat mode
         supportFragmentManager.setFragmentResultListener(
             com.israel.cowboyfriend.UI.RanchDashboardDialogFragment.RESULT_DASHBOARD_ACTION, this
@@ -249,18 +180,14 @@ class MyScreensActivity : AppCompatActivity(){
 
         if(tabs==null) return
 
-        TabLayoutMediator(tabs!!, viewPager,
-            TabLayoutMediator.TabConfigurationStrategy { tab, position ->
-                //            //set the title text of top menu
+        TabLayoutMediator(tabs!!, viewPager) { tab, position ->
+            //set the title text of top menu
             when (position) {
                 0 -> tab.text=resources.getString(R.string.cattle_tour)
-                1 -> tab.text=resources.getString(R.string.new_cow)
-                //2 -> tab.text=resources.getString(R.string.settings)
-                2 -> tab.text=resources.getString(R.string.map_title)
-                3 -> tab.text= resources.getString(R.string.login)
-                else -> "nothing"
+                1 -> tab.text=resources.getString(R.string.map_title)
+                2 -> tab.text = resources.getString(R.string.settings_title)
             }
-            }).attach()
+        }.attach()
 
 
         tabs?.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -301,53 +228,20 @@ class MyScreensActivity : AppCompatActivity(){
 
         val fragmentMap = mutableMapOf<Int, Fragment>()
 
+        //the tabs: the cattle tour, the map and the settings (a calf and an added animal are added from the list of the cattle tour, see CalvingDialogFragment
+        //and AddAnimalDialogFragment)
         override fun createFragment(position: Int): Fragment {
-
-            var fragment: Fragment? = null
-            //set event of click ic_on top menu
-            when (position) {
-                0 -> {
-                    fragment = CattleTourFragment()//MapSensorsFragment()//MapmobFragment()
-                    fragment.arguments = Bundle().apply {
-                        // Our object is just an integer :-P
-                        putInt("ARG_OBJECT", position + 1)
-                    }
-                }
-                1 -> {
-                    fragment = NewCalfFragment()
-                    fragment.arguments = Bundle().apply {
-                        // Our object is just an integer :-P
-                        putInt("ARG_OBJECT", position + 1)
-                    }
-                }
-//                2 -> {
-//                    fragment = SettingsFragment()
-//                    fragment.arguments = Bundle().apply {
-//                        // Our object is just an integer :-P
-//                        putInt("ARG_OBJECT", position + 1)
-//                    }
-//                }
-                2 -> {
-                    fragment =MapmobFragment()
-                    fragment.arguments = Bundle().apply {
-                        // Our object is just an integer :-P
-                        putInt("ARG_OBJECT", position + 1)
-                    }
-                }
-                3 -> {
-                    fragment =LoginFragment()
-                    fragment.arguments = Bundle().apply {
-                        // Our object is just an integer :-P
-                        putInt("ARG_OBJECT", position + 1)
-                    }
-                }
-
+            val fragment: Fragment = when (position) {
+                0 -> CattleTourFragment()
+                1 -> MapmobFragment()
+                else -> SettingsFragment()
             }
-            if(fragment!=null) {
-                fragmentMap[position]=fragment
+            fragment.arguments = Bundle().apply {
+                // Our object is just an integer :-P
+                putInt("ARG_OBJECT", position + 1)
             }
-            return fragment!!
-
+            fragmentMap[position] = fragment
+            return fragment
         }
 
         override fun getItemCount(): Int = MAIN_MENU_NUM_ITEM

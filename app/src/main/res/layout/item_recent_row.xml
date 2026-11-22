@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One line of the short list "recent events and treatments" of the edit window: a chip as wide as the window (the same chip as the ones of the cow
+     card), filled by CowCardEvents. a tap opens the history of the animal -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Ww.StatusChip"
+    android:layout_width="match_parent"
+    android:layout_marginTop="8dp"
+    tools:text="צליעה · לא מטופל" />

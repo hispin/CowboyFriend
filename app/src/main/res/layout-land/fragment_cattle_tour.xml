@@ -25,8 +25,8 @@
             android:layout_marginEnd="16dp"
             android:background="@drawable/shape_ww_chip_warn_bg"
             android:drawablePadding="8dp"
-            android:drawableStart="@drawable/ic_chip_offline"
-            android:drawableTint="@color/ww_saddle_dark"
+            app:drawableStartCompat="@drawable/ic_chip_offline"
+            app:drawableTint="@color/ww_saddle_dark"
             android:fontFamily="@font/heebo_bold"
             android:gravity="center"
             android:paddingStart="12dp"
@@ -51,19 +51,42 @@
 
             <TextView
                 android:id="@+id/tvCowsCount"
-                android:layout_width="wrap_content"
+                android:layout_width="104dp"
                 android:layout_height="wrap_content"
                 android:background="@drawable/shape_ww_chip_bg"
                 android:fontFamily="@font/heebo_extrabold"
                 android:gravity="center"
-                android:minWidth="150dp"
-                android:paddingStart="16dp"
+                android:paddingStart="8dp"
                 android:paddingTop="8dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="8dp"
                 android:paddingBottom="8dp"
                 android:textColor="@color/ww_ink"
-                android:textSize="17sp"
-                tools:text="מוצגות 12 מתוך 40" />
+                android:textSize="14sp"
+                tools:text="12 מתוך 40" />
+
+            <!-- refresh the list: a small quiet button next to the counter (it used to be a big round button in the corner, where the plus is now) -->
+            <ImageView
+                android:id="@+id/fbRefreshCows"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/shape_ww_chip_bg"
+                android:contentDescription="@string/refresh_cows"
+                android:padding="9dp"
+                android:src="@drawable/ic_chip_sync"
+                app:tint="@color/ww_saddle_dark" />
+
+            <!-- switches between the cards and the grid of the quick mark; its icon shows what a tap switches to -->
+            <ImageView
+                android:id="@+id/btnViewMode"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/shape_ww_chip_bg"
+                android:contentDescription="@string/view_mode_button"
+                android:padding="9dp"
+                android:src="@drawable/ic_view_grid"
+                app:tint="@color/ww_saddle_dark" />
 
             <TextView
                 android:id="@+id/btnSearchGuide"
@@ -74,7 +97,7 @@
                 android:contentDescription="@string/search_guide_button"
                 android:fontFamily="@font/heebo_extrabold"
                 android:gravity="center"
-                android:text="?"
+                android:text="\?"
                 android:textColor="@color/ww_brass_light"
                 android:textSize="18sp"
                 tools:ignore="HardcodedText" />
@@ -88,60 +111,104 @@
                 android:elevation="8dp"
                 android:src="@drawable/ic_mic_badge" />
 
-            <!-- filter chips, one selected at a time; tapping the selected chip again shows all the cows -->
-            <HorizontalScrollView
-                android:id="@+id/hsvFilters"
+            <!-- the filters as one bar with equal segments, like the filters of the history of a cow (nothing scrolls); one is selected at a time and a tap on
+                 the selected one shows all the cows -->
+            <LinearLayout
+                android:id="@+id/llFilters"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:clipToPadding="false"
-                android:scrollbars="none">
+                android:background="@drawable/shape_ww_segment_bar"
+                android:orientation="horizontal"
+                android:padding="3dp">
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                <!-- shown only during a voice search: the searched number, tap to cancel the search -->
+                <TextView
+                    android:id="@+id/chipSearch"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:visibility="gone" />
+    
+                <TextView
+                    android:id="@+id/chipFilterAll"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/filter_all" />
+    
+                <TextView
+                    android:id="@+id/chipFilterCalves"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/filter_calves" />
+    
+                <TextView
+                    android:id="@+id/chipFilterBulls"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/filter_bulls" />
+    
+                <!-- the pregnant cows (an open pregnancy) -->
+                <TextView
+                    android:id="@+id/chipFilterPregnant"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/filter_pregnant" />
+    
+                <!-- the cows that are raising a calf now (nursing mothers) -->
+                <TextView
+                    android:id="@+id/chipFilterNursing"
+                    style="@style/Ww.Segment.Tight"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="@string/filter_nursing" />
+            </LinearLayout>
+        </LinearLayout>
 
-                    <!-- shown only during a voice search: the searched number, tap to cancel the search -->
-                    <TextView
-                        android:id="@+id/chipSearch"
-                        style="@style/Ww.FilterChip"
-                        android:visibility="gone" />
+        <!-- the key of the amber tile of the grid, shown only while such a tile is on the screen -->
+        <!-- one row for each sign, each with its own icon (a single icon for two lines showed only the eye, and in the middle) -->
+        <LinearLayout
+            android:id="@+id/tvGridLegend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/chipFilterAll"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_all" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawablePadding="6dp"
+                android:fontFamily="@font/heebo_medium"
+                android:text="@string/grid_legend_mom_seen"
+                android:textColor="@color/ww_saddle_dark"
+                android:textSize="13sp"
+                app:drawableStartCompat="@drawable/ic_chip_eye"
+                app:drawableTint="@color/ww_saddle_dark" />
 
-                    <!-- the cows that need attention (see CowIssues); the number of them is added to the text by the code -->
-                    <TextView
-                        android:id="@+id/chipFilterAttention"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_attention" />
-
-                    <TextView
-                        android:id="@+id/chipFilterCalves"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_calves" />
-
-                    <TextView
-                        android:id="@+id/chipFilterCalvesNotSeen"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_calves_not_seen" />
-
-                    <TextView
-                        android:id="@+id/chipFilterBulls"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_bulls" />
-
-                    <!-- only the cows that have a health problem -->
-                    <TextView
-                        android:id="@+id/chipFilterHealth"
-                        style="@style/Ww.FilterChip"
-                        android:text="@string/filter_health" />
-                </LinearLayout>
-            </HorizontalScrollView>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:drawablePadding="6dp"
+                android:fontFamily="@font/heebo_medium"
+                android:text="@string/grid_legend_calf_seen"
+                android:textColor="@color/ww_rust_dark"
+                android:textSize="13sp"
+                app:drawableStartCompat="@drawable/ic_chip_warning"
+                app:drawableTint="@color/ww_rust_dark" />
         </LinearLayout>
 
         <FrameLayout
@@ -162,6 +229,18 @@
                 android:paddingBottom="80dp"
                 tools:listitem="@layout/item_cow" />
 
+            <!-- the grid of the quick mark (instead of the cards while it is chosen): the number and the year of every animal, a tap marks it as seen -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rcGrid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="110dp"
+                android:visibility="gone" />
+
             <!-- shown instead of the list when the selected filter matches no cow -->
             <TextView
                 android:id="@+id/tvEmptyList"
@@ -179,7 +258,9 @@
     </LinearLayout>
 
     <!-- the tour pill, above the refresh button: just a flag when there is no tour, turquoise with the progress ("12/18")
-         while a tour is open. a tap opens the tour window (start / end the tour, the history) -->
+         while a tour is open. a tap opens the tour window (start / end the tour, the history).
+         it is hidden for now (visibility gone): the tour itself is not changed, only its button is not shown; to bring it back, remove the visibility line
+         (and move the plus up again, see fabAdd) -->
     <LinearLayout
         android:id="@+id/llTourPill"
         android:layout_width="wrap_content"
@@ -194,7 +275,8 @@
         android:minWidth="52dp"
         android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:paddingEnd="12dp"
+        android:visibility="gone">
 
         <ImageView
             android:id="@+id/ivTourPill"
@@ -202,7 +284,7 @@
             android:layout_height="24dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_tour_flag"
-            android:tint="@color/ww_iron" />
+            app:tint="@color/ww_iron" />
 
         <TextView
             android:id="@+id/tvTourPill"
@@ -216,20 +298,96 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- refresh the list: brass round button with a dark icon and border -->
+
+    <!-- a dark veil over the list while the choices of the plus are open, so they stand out from the cards behind them; a tap on it closes them -->
+    <View
+        android:id="@+id/vAddScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#A61A100A"
+        android:elevation="5dp"
+        android:visibility="gone" />
+
+    <!-- adds to the herd (the same ids as in portrait): a small plus above the tour pill that opens two small choices, a calving and an added animal -->
+    <LinearLayout
+        android:id="@+id/llAddMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="68dp"
+        android:elevation="10dp"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/rowAddAnimal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_menu_label_bg"
+                android:textColor="@color/ww_brass_light"
+                android:text="@string/fab_add_animal" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabAddAnimal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/fab_add_animal"
+                android:src="@drawable/ic_fab_plus"
+                app:backgroundTint="@color/ww_turquoise"
+                app:borderWidth="0dp"
+                app:fabSize="mini"
+                app:tint="@color/ww_parchment" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowAddCalving"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_menu_label_bg"
+                android:textColor="@color/ww_brass_light"
+                android:text="@string/fab_calving" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabCalving"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/fab_calving"
+                android:src="@drawable/ic_chip_cow"
+                app:backgroundTint="@color/ww_rust"
+                app:borderWidth="0dp"
+                app:fabSize="mini"
+                app:tint="@color/ww_parchment" />
+        </LinearLayout>
+    </LinearLayout>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fbRefreshCows"
+        android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="16dp"
-        android:contentDescription="@string/refresh_cows"
-        android:src="@drawable/refresh"
-        android:visibility="visible"
+        android:contentDescription="@string/fab_add"
+        android:src="@drawable/ic_fab_plus"
         app:backgroundTint="@color/ww_brass"
         app:borderWidth="0dp"
-        app:elevation="8dp"
+        app:elevation="6dp"
+        app:fabSize="mini"
         app:rippleColor="#55FFFFFF"
         app:tint="@color/ww_iron" />
 

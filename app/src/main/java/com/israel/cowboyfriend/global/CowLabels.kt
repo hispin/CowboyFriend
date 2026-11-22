@@ -61,6 +61,13 @@ object CowLabels {
     private const val YEAR_SIGN = '’'
 
     /**
+     * the order of the animals in every list: by number, and animals with the same number (the number is used again in other years) by the date of birth, so
+     * the older year comes first ("16 ’23" before "16 ’26"). an animal without a number or a birth date comes first
+     */
+    val byNumberThenBirth: Comparator<com.israel.cowboyfriend.classes.Cow> =
+        compareBy<com.israel.cowboyfriend.classes.Cow>({ it.number }, { it.created_at })
+
+    /**
      * how a cow is named when it is chosen or shown as a mother: its number, a space and the last two digits of its birth year
      * after an apostrophe, for example "12 ’24" is cow 12 born in 2024 (the same number is used again in other years). only
      * the number when the birth date is unknown, null when there is no number
@@ -89,6 +96,13 @@ object CowLabels {
      */
     fun momLabelForScreen(label: String): String =
         androidx.core.text.BidiFormatter.getInstance().unicodeWrap(label, androidx.core.text.TextDirectionHeuristicsCompat.LTR)
+
+    /**
+     * how an animal is named wherever it is identified in a title or a question ("add to the animal...", "mark the calf as weaned"): its number and the
+     * last two digits of its birth year ("12 ’24"), made safe for a right to left screen; "-" when it has no number. the same number is used again in
+     * other years, so the number alone does not tell which animal it is
+     */
+    fun cowIdLabel(cow: com.israel.cowboyfriend.classes.Cow): String = momLabelForScreen(momLabel(cow.number, cow.created_at) ?: "-")
 
     /**
      * styles the year of birth of a mother inside [text] (a text that holds a label of [momLabel]): the year after the

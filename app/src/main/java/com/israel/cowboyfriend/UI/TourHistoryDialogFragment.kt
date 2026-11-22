@@ -104,7 +104,7 @@ class TourHistoryDialogFragment : DialogFragment() {
     //asks before closing a tour, then ends it: the list is loaded again and the summary of the tour is shown
     private fun confirmEnd(item: TourHistoryItem) {
         val ctx = context ?: return
-        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
+        val content = layoutInflater.inflate(R.layout.dialog_confirm, null, false)
         content.findViewById<TextView>(R.id.tvConfirmTitle).setText(R.string.tour_end_title)
         content.findViewById<TextView>(R.id.tvConfirmMessage).text =
             getString(R.string.history_end_message, item.startedBy.substringBefore('@'))

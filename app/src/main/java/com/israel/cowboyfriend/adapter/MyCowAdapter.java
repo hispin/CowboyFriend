@@ -1,6 +1,12 @@
 package com.israel.cowboyfriend.adapter;
 
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_ADD_EVENT_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_EDIT_COW_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_HISTORY_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_CALF_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_CALVINGS_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_MOM_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_OPEN_CALF_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_COMMENT_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_HEALTH_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_LARGE_TYPE;
@@ -10,6 +16,7 @@ import static com.israel.cowboyfriend.global.SysMethodDateKt.getStringFromCalend
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,12 +25,16 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.israel.cowboyfriend.R;
-import com.israel.cowboyfriend.classes.CowDetails;
+import com.israel.cowboyfriend.UI.helper.CowCardEvents;
+import com.israel.cowboyfriend.classes.Calf;
+import com.israel.cowboyfriend.classes.Cow;
 import com.israel.cowboyfriend.classes.HealthIssues;
+import com.israel.cowboyfriend.classes.Mom;
 import com.israel.cowboyfriend.global.CowIssues;
 import com.israel.cowboyfriend.global.CowLabels;
 import com.israel.cowboyfriend.interfaces.InterOnItemClickListener;
@@ -40,8 +51,8 @@ import java.util.Objects;
 public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder> {
 
 
-    private ArrayList<CowDetails> cows;
-    private InterOnItemClickListener listener;
+    private ArrayList<Cow> cows;
+    private final InterOnItemClickListener listener;
 
 
     /**
@@ -51,13 +62,13 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
      * by RecyclerView.
      */
 
-    public MyCowAdapter(ArrayList<CowDetails> cows, Context context, InterOnItemClickListener listener) {
+    public MyCowAdapter(ArrayList<Cow> cows, Context context, InterOnItemClickListener listener) {
         this.cows = cows;
         this.listener = listener;
     }
 
 
-    public void setCows(ArrayList<CowDetails> cows) {
+    public void setCows(ArrayList<Cow> cows) {
         this.cows = cows;
     }
 
@@ -89,33 +100,44 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
      */
     public static class MyViewHolder extends RecyclerView.ViewHolder{
 
-        Context context;
-        ImageView ivCowImg;
-        ImageView ivEditCow;
+        final Context context;
+        final ImageView ivCowImg;
+        final ImageView ivEditCow;
         //small camera: take a new picture of the cow
-        ImageView ivCowCamera;
-        TextView tvCowNum;
+        final ImageView ivCowCamera;
+        final TextView tvCowNum;
         //the last two digits of the birth year, next to the number
-        TextView tvCowYear;
-        TextView tvCowType;
-        TextView tvGender;
-        TextView tvMonNum;
+        final TextView tvCowYear;
+        final TextView tvCowType;
+        final TextView tvGender;
+        final TextView tvMonNum;
         //number of calvings (first-cow and cow only)
-        TextView tvCalvings;
+        final TextView tvCalvings;
         //a hard calving in the last days (rust chip)
-        TextView tvHardCalving;
+        final TextView tvHardCalving;
+        final TextView tvNursing;
+        //amber chips: "mom seen, calf not" (on the calf) and "calf not seen" (on its mother)
+        final TextView tvMomSeenCalfNot;
+        final TextView tvCalfNotSeen;
+        //rust chips: "calf seen, mom not" (on the calf, and on its mother)
+        final TextView tvCalfSeenMomNot;
+        final TextView tvMomNotSeen;
+        //the calves a mother raises now: one chip each ("calf 90 ’26"), up to three
+        final TextView[] tvCalfLinks;
         //offline: a change of the cow waits to be sent
-        TextView tvPending;
-        TextView tvLastSeen;
-        TextView tvWithMomStatus;
-        TextView tvEarTagStatus;
-        TextView tvCorpseStamp;
-        TextView tvLastDateLocation;
-        TextView tvComment;
+        final TextView tvPending;
+        final TextView tvLastSeen;
+        final TextView tvWithMomStatus;
+        final TextView tvEarTagStatus;
+        final TextView tvCorpseStamp;
+        final TextView tvLastDateLocation;
+        final TextView tvComment;
         //health problems of the cow (rust chip, hidden when there is none)
-        TextView tvHealth;
+        final TextView tvHealth;
+        //the events and the last treatment of the cow, and the "+ event" button (filled by CowCardEvents)
+        final CowCardEvents.Chips eventChips;
         //colored top band of the card (turquoise = seen today, brass = not seen today, iron = corpse)
-        View vSeenStrip;
+        final View vSeenStrip;
 
         public MyViewHolder(@NonNull View itemView, Context context) {
             super(itemView);
@@ -130,6 +152,13 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             tvMonNum = itemView.findViewById(R.id.tvMonNum);
             tvCalvings = itemView.findViewById(R.id.tvCalvings);
             tvHardCalving = itemView.findViewById(R.id.tvHardCalving);
+            tvNursing = itemView.findViewById(R.id.tvNursing);
+            tvMomSeenCalfNot = itemView.findViewById(R.id.tvMomSeenCalfNot);
+            tvCalfNotSeen = itemView.findViewById(R.id.tvCalfNotSeen);
+            tvCalfSeenMomNot = itemView.findViewById(R.id.tvCalfSeenMomNot);
+            tvMomNotSeen = itemView.findViewById(R.id.tvMomNotSeen);
+            tvCalfLinks = new TextView[]{
+                    itemView.findViewById(R.id.tvCalfLink1), itemView.findViewById(R.id.tvCalfLink2), itemView.findViewById(R.id.tvCalfLink3)};
             tvPending = itemView.findViewById(R.id.tvPending);
             tvLastSeen = itemView.findViewById(R.id.tvLastSeen);
             tvWithMomStatus = itemView.findViewById(R.id.tvWithMomStatus);
@@ -138,10 +167,13 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             tvLastDateLocation = itemView.findViewById(R.id.tvLastDateLocation);
             tvComment = itemView.findViewById(R.id.tvComment);
             tvHealth = itemView.findViewById(R.id.tvHealth);
+            eventChips = new CowCardEvents.Chips(
+                    itemView.findViewById(R.id.tvEvent1), itemView.findViewById(R.id.tvEvent2), itemView.findViewById(R.id.tvEventMore),
+                    itemView.findViewById(R.id.tvLastTreatment), itemView.findViewById(R.id.tvAddEvent));
             vSeenStrip = itemView.findViewById(R.id.vSeenStrip);
         }
 
-        public void bind(final CowDetails item, final InterOnItemClickListener listener, int position) {
+        public void bind(final Cow item, final InterOnItemClickListener listener, int position) {
             //the card number: only the value, the "№" sign replaces the long label
             tvCowNum.setText(String.format(context.getString(R.string.card_cow_number),
                     item.getNumber() != null ? String.valueOf(item.getNumber()) : "-"));
@@ -175,6 +207,10 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 String momText = String.format(context.getString(R.string.card_mom), CowLabels.INSTANCE.momLabelForScreen(momName));
                 tvMonNum.setText(CowLabels.INSTANCE.styleMomYear(momText, ContextCompat.getColor(context, R.color.ww_saddle)));
                 tvMonNum.setVisibility(View.VISIBLE);
+            }else if(CowLabels.INSTANCE.typeIndex(cowType) == CowLabels.TYPE_CALF){
+                //a calf whose mother nobody saw is recorded with an unknown mother: the card says so
+                tvMonNum.setText(R.string.card_mom_unknown);
+                tvMonNum.setVisibility(View.VISIBLE);
             }else{
                 tvMonNum.setVisibility(View.GONE);
             }
@@ -190,7 +226,8 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             //the number of calvings exists only for a first-cow and a cow (an unknown number counts as 0)
             int typeIndex = CowLabels.INSTANCE.typeIndex(cowType);
             if((typeIndex == CowLabels.TYPE_FIRST_COW || typeIndex == CowLabels.TYPE_COW) && !item.isCorpse()){
-                Integer calvings = item.getNum_of_calvings();
+                //the number of calvings is a field of a mother
+                Integer calvings = item instanceof Mom ? ((Mom) item).getNum_of_calvings() : null;
                 tvCalvings.setText(context.getString(R.string.card_calvings, calvings != null ? calvings : 0));
                 tvCalvings.setVisibility(View.VISIBLE);
             }else{
@@ -199,6 +236,14 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
 
             //offline: a small faded chip while a change of the cow waits to be sent
             tvPending.setVisibility(item.getPendingSync() ? View.VISIBLE : View.GONE);
+
+            //a mother that calved and whose calf is not weaned yet: a green "calving mother" chip (the mark is worked out when the list is loaded)
+            tvNursing.setVisibility(!item.isCorpse() && item.isNursing() ? View.VISIBLE : View.GONE);
+
+            //the chips that lead to another animal: the calvings of a mother (the list of them), her calf (when she raises one), and the mother of a calf
+            tvCalvings.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_CALVINGS_TYPE));
+            tvNursing.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_CALF_TYPE));
+            tvMonNum.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_MOM_TYPE));
 
             //a hard calving in the last days: a rust chip (a dead cow shows nothing)
             tvHardCalving.setVisibility(!item.isCorpse() && CowIssues.INSTANCE.isInHardCalvingPeriod(item, System.currentTimeMillis())
@@ -215,8 +260,10 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
 
             if(isCalf && !isCorpse){
                 //with mom: green when the cow was seen with its mother at the last visit, red when not
-                boolean withMom = item.getWith_mom()!=null
-                        && Objects.equals(item.getLast_seen_at(), item.getWith_mom());
+                //with mom is a field of a calf
+                Long withMomAt = item instanceof Calf ? ((Calf) item).getWith_mom() : null;
+                boolean withMom = withMomAt!=null
+                        && Objects.equals(item.getLast_seen_at(), withMomAt);
                 setChip(tvWithMomStatus,
                         withMom ? R.drawable.shape_ww_chip_ok_bg : R.drawable.shape_ww_chip_bad_bg,
                         R.drawable.ic_chip_cow,
@@ -237,15 +284,40 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 tvEarTagStatus.setVisibility(View.GONE);
             }
 
-            //the location chip shows only the date (the pin icon explains it); hidden when there is no location yet
-            if(item.getLocation_updated_at()!=null){
-                Calendar date = Calendar.getInstance();
-                date.setTimeInMillis(item.getLocation_updated_at());
-                tvLastDateLocation.setText(getStringFromCalendar(date, "dd/MM/yy", context));
-                tvLastDateLocation.setVisibility(View.VISIBLE);
-            }else{
-                tvLastDateLocation.setVisibility(View.GONE);
+            //the location chip (the date of the last location) is not shown on the card any more, to leave room for the more important chips (the
+            //location itself is still saved and shown on the map); the view stays in the layout and can be shown again here
+            tvLastDateLocation.setVisibility(View.GONE);
+
+
+            //the calves that a mother is raising now: a chip for each, "calf 90 ’26" (a tap opens the calf); nothing for a dead animal or one that raises none
+            java.util.List<kotlin.Pair<Integer, String>> calves = item.isCorpse() ? java.util.Collections.emptyList() : item.getNursingCalves();
+            for(int i = 0; i < tvCalfLinks.length; i++){
+                final TextView chip = tvCalfLinks[i];
+                if(i < calves.size()){
+                    final int calfId = calves.get(i).getFirst();
+                    String calfText = String.format(context.getString(R.string.card_calf_chip), CowLabels.INSTANCE.momLabelForScreen(calves.get(i).getSecond()));
+                    chip.setText(CowLabels.INSTANCE.styleMomYear(calfText, ContextCompat.getColor(context, R.color.ww_saddle)));
+                    chip.setVisibility(View.VISIBLE);
+                    chip.setOnClickListener(view -> listener.onItemClick(item, calfId, position, ACTION_OPEN_CALF_TYPE));
+                }else{
+                    chip.setVisibility(View.GONE);
+                    chip.setOnClickListener(null);
+                }
             }
+            //the mother of this calf was seen today and the calf was not (an amber chip), and the mother of such a calf: "calf not seen" (tap = the calf)
+            boolean showMomSeen = !item.isCorpse() && item.getMomSeenCalfNot();
+            tvMomSeenCalfNot.setVisibility(showMomSeen ? View.VISIBLE : View.GONE);
+            tvMomSeenCalfNot.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_MOM_TYPE));
+            boolean showCalfNotSeen = !item.isCorpse() && item.getCalfNotSeen();
+            tvCalfNotSeen.setVisibility(showCalfNotSeen ? View.VISIBLE : View.GONE);
+            tvCalfNotSeen.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_CALF_TYPE));
+            //the opposite: the calf was seen and its mother was not (on the calf: a tap opens the mother), and on the mother: her calf was seen and she was not
+            boolean showCalfSeen = !item.isCorpse() && item.getCalfSeenMomNot();
+            tvCalfSeenMomNot.setVisibility(showCalfSeen ? View.VISIBLE : View.GONE);
+            tvCalfSeenMomNot.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_MOM_TYPE));
+            boolean showMomNotSeen = !item.isCorpse() && item.getMomNotSeen();
+            tvMomNotSeen.setVisibility(showMomNotSeen ? View.VISIBLE : View.GONE);
+            tvMomNotSeen.setOnClickListener(view -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_CALF_TYPE));
 
             //comment: "has a comment" with a speaker (tap = the comment window, read aloud) or a faded "no comment"
             boolean hasComment = item.getComment()!=null && !item.getComment().trim().isEmpty();
@@ -254,19 +326,17 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                     hasComment ? R.drawable.ic_chip_speaker : R.drawable.ic_chip_note, 0, 0, 0);
             tvComment.setAlpha(hasComment ? 1f : 0.55f);
             tvComment.setClickable(hasComment);
-            tvComment.setOnClickListener(hasComment ? new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_COMMENT_TYPE);
-                }
-            } : null);
+            tvComment.setOnClickListener(hasComment
+                    ? view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_COMMENT_TYPE) : null);
 
             //health problems: one rust chip - the name of the problem when there is one, or the number of problems; tap = the
             //list of them. a corpse shows no health problems
+            //the events and the treatments are chips of their own (CowCardEvents); the old chip of the problems is only for an animal that has
+            //no events yet (a row that only has the column health_issues), so a problem is not shown twice
             final java.util.List<String> health = item.getHealthIssues();
-            if(!isCorpse && health!=null && !health.isEmpty()){
+            if(!isCorpse && !health.isEmpty() && item.getEvents().isEmpty()){
                 //only a state of the cow (pregnant) is not a problem: the chip is the quiet sand one, not the rust one
-                boolean isProblem = HealthIssues.INSTANCE.hasProblem(health);
+                boolean isProblem = item.hasHealthProblem();
                 setChip(tvHealth, isProblem ? R.drawable.shape_ww_chip_bad_bg : R.drawable.shape_ww_chip_info_bg,
                         isProblem ? R.drawable.ic_chip_health : R.drawable.ic_chip_cow,
                         isProblem ? R.color.ww_rust_dark : R.color.ww_ink, 0);
@@ -274,49 +344,35 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                         ? HealthIssues.INSTANCE.labels(context, health).get(0)
                         : context.getString(R.string.health_chip_count, health.size()));
                 tvHealth.setVisibility(View.VISIBLE);
-                tvHealth.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_HEALTH_TYPE);
-                    }
-                });
+                tvHealth.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_HEALTH_TYPE));
             }else{
                 tvHealth.setVisibility(View.GONE);
                 tvHealth.setOnClickListener(null);
             }
 
+            //the events (open and closed lately), the last treatment and the "+ event" button: a tap on a chip opens the history, a tap on
+            //the button opens the menu (an event, a treatment, the history)
+            CowCardEvents.bind(context, item, eventChips, System.currentTimeMillis(),
+                    () -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_HISTORY_TYPE),
+                    () -> listener.onItemClick(item, NONE_TYPE, position, ACTION_ADD_EVENT_TYPE));
+
             //the photo opens the large picture, the pencil badge and the rest of the card open the edit window
-            ivCowImg.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_LARGE_TYPE);
-                }
-            });
+            ivCowImg.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_LARGE_TYPE));
             showImage(item, ivCowImg);
 
-            View.OnClickListener editListener = new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    listener.onItemClick(item,NONE_TYPE,position,ACTION_EDIT_COW_TYPE);
-                }
-            };
+            View.OnClickListener editListener = view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_EDIT_COW_TYPE);
             ivEditCow.setOnClickListener(editListener);
             itemView.setOnClickListener(editListener);
 
             //the small camera opens the window that takes a new picture of the cow
-            ivCowCamera.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    listener.onItemClick(item,NONE_TYPE,position,ACTION_TAKE_PHOTO_TYPE);
-                }
-            });
+            ivCowCamera.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_TAKE_PHOTO_TYPE));
         }
 
         /**
          * the seen chip and the color of the top band: corpse = no chip and an iron band, seen today = green chip
          * with a check and a turquoise band, otherwise an amber warning chip with the date of the last visit
          */
-        private void showSeenAndStrip(CowDetails item, boolean isCorpse){
+        private void showSeenAndStrip(Cow item, boolean isCorpse){
             if(isCorpse){
                 vSeenStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.ww_iron));
                 tvLastSeen.setVisibility(View.GONE);
@@ -356,7 +412,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             int color = ContextCompat.getColor(context, colorRes);
             chip.setBackgroundResource(backgroundRes);
             chip.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
-            chip.setCompoundDrawableTintList(ColorStateList.valueOf(color));
+            TextViewCompat.setCompoundDrawableTintList(chip, ColorStateList.valueOf(color));
             chip.setTextColor(color);
             if(textRes != 0){
                 chip.setText(textRes);
@@ -364,20 +420,23 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
         }
 
         /**
-         * show items of cows
-         * @param item
-         * @param ivCowImg
+         * show the picture of the cow in the round image of its card
+         * @param item the cow whose picture is shown
+         * @param ivCowImg the round image of the card
          */
-        public void showImage(CowDetails item, ImageView ivCowImg){
+        public void showImage(Cow item, ImageView ivCowImg){
             try {
                 Glide.with(context)
                         .load(item.getImage_url())
                         //.placeholder(R.drawable.logo_unit_image_placeholder)
                         //.error(R.drawable.logo_unit_image_placeholder)
+                        //the picture is decoded at the size of the round photo and not drawn with a fade-in, so it appears at once while scrolling
+                        .override(240, 240)
+                        .dontAnimate()
                         .circleCrop()
                         .into(ivCowImg);
             } catch(Exception e1) {
-                e1.printStackTrace();
+                Log.e("MyCowAdapter", "the picture of the cow was not shown", e1);
             }
         }
 

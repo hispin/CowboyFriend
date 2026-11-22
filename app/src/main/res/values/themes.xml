@@ -5,24 +5,14 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="title">
-        <item name="android:textColor">@color/black</item>
-    </style>
 
     <style name="button_style">
         <item name="android:layout_marginStart">5dp</item>
     </style>
 
-    <style name="edittext_style">
-        <item name="android:layout_marginStart">5dp</item>
-        <item name="android:textColor">@color/black</item>
-    </style>
 
-    <style name="spinnerTheme">
-        <item name="android:textColor">@color/black</item>
-    </style>
 
-    <!-- Wild West theme styles, scoped to the New Calf screen only -->
+    <!-- Wild West theme styles (the forms of the calving and of the added animal, and the windows of the events) -->
     <style name="Ww.Title" parent="">
         <item name="android:fontFamily">@font/heebo_bold</item>
         <item name="android:textColor">@color/ww_ink</item>
@@ -35,17 +25,7 @@
         <item name="android:textColorHint">@color/ww_ink_soft</item>
     </style>
 
-    <style name="Ww.NumberField" parent="">
-        <item name="android:fontFamily">@font/rye_regular</item>
-        <item name="android:textColor">@color/ww_brass_light</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textSize">22sp</item>
-    </style>
 
-    <style name="Ww.SpinnerText" parent="">
-        <item name="android:fontFamily">@font/heebo_bold</item>
-        <item name="android:textColor">@color/ww_ink</item>
-    </style>
 
     <style name="ww_spinnerTheme">
         <item name="android:textColor">@color/ww_ink</item>
@@ -95,6 +75,46 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:padding">10dp</item>
+    </style>
+
+    <!-- one segment of the bar of the filters of the history: it shares the width of the bar with the others (the code gives it a weight of 1) -->
+    <style name="Ww.Segment" parent="">
+        <item name="android:background">@drawable/selector_ww_segment</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingBottom">9dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:textColor">@color/selector_ww_filter_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- the segment of a bar with many segments (the filters of the list of the cows): smaller text that may take two lines, always two lines high so all the
+         segments are the same height -->
+    <style name="Ww.Segment.Tight">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingBottom">9dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- a text field of the event and treatment windows: a sand rectangle with the text in ink, the hint in soft ink -->
+    <style name="Ww.EditField" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/shape_ww_dialog_row_bg</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:gravity">top|start</item>
+        <item name="android:imeOptions">flagNoExtractUi</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textColor">@color/ww_ink</item>
+        <item name="android:textColorHint">@color/ww_ink_soft</item>
+        <item name="android:textSize">18sp</item>
     </style>
 
     <!-- checkbox of the edit window: round dark box (checkbox_selector), big bold text -->

@@ -59,6 +59,13 @@ class OdometerNumberView @JvmOverloads constructor(
         color = 0xFF5A3E1F.toInt()
     }
     private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    //the vertical gradient of the face of a tile: every tile has the same height and top, so one shader is made once and not at every draw
+    private val tileShader = LinearGradient(
+        0f, pad, 0f, pad + tileH,
+        intArrayOf(0xFFF8EBC0.toInt(), 0xFFE8D08A.toInt(), 0xFFCDAE5E.toInt()),
+        floatArrayOf(0f, 0.55f, 1f),
+        Shader.TileMode.CLAMP
+    )
     private val tileEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.2f * density
@@ -69,7 +76,7 @@ class OdometerNumberView @JvmOverloads constructor(
     }
     private val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = 36 * resources.displayMetrics.scaledDensity
+        textSize = 36 * density * resources.configuration.fontScale
         typeface = ResourcesCompat.getFont(context, R.font.frank_ruhl_bold)
     }
     private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -173,6 +180,8 @@ class OdometerNumberView @JvmOverloads constructor(
         return handled || super.onTouchEvent(event)
     }
 
+    //kept for accessibility: a view that handles touches has to override performClick
+    @Suppress("RedundantOverride")
     override fun performClick(): Boolean = super.performClick()
 
     override fun onDraw(canvas: Canvas) {
@@ -189,12 +198,7 @@ class OdometerNumberView @JvmOverloads constructor(
             tileRect.set(left, pad, left + tileW, pad + tileH)
 
             //vertical gradient of the tile face
-            tilePaint.shader = LinearGradient(
-                0f, tileRect.top, 0f, tileRect.bottom,
-                intArrayOf(0xFFF8EBC0.toInt(), 0xFFE8D08A.toInt(), 0xFFCDAE5E.toInt()),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP
-            )
+            tilePaint.shader = tileShader
             canvas.drawRoundRect(tileRect, tileRadius, tileRadius, tilePaint)
 
             //lighter gloss on the upper part of the tile for the 3D look

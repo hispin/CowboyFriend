@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background of a segment: dark when it is chosen (setSelected), nothing otherwise, so the sand bar shows -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/shape_ww_segment_selected" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

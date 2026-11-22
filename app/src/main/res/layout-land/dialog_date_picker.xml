@@ -7,6 +7,7 @@
     android:padding="10dp">
 
     <LinearLayout
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/shape_ww_dialog_card_bg"
@@ -46,7 +47,9 @@
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
+            <!-- the title has an id so the events and the treatments can use this window for their own days -->
             <TextView
+                android:id="@+id/tvDateTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/heebo_extrabold"

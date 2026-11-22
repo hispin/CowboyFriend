@@ -12,6 +12,7 @@
     android:layout_marginBottom="6dp"
     android:background="@drawable/shape_ww_card_bg"
     android:clipToOutline="true"
+    tools:targetApi="31"
     android:elevation="4dp"
     android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical">

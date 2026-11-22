@@ -25,7 +25,6 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.classes.TouchImageView
-import com.israel.cowboyfriend.classes.VideoManager
 import com.israel.cowboyfriend.global.ACTION_PICTURE_KEY
 import com.israel.cowboyfriend.global.ACTION_TYPE_KEY
 import com.israel.cowboyfriend.global.ACTION_VIDEO_KEY
@@ -39,7 +38,7 @@ import com.israel.cowboyfriend.global.shareToWhatsApp
  * it has no constructor arguments, so Android can recreate it after a rotation; the video share is reported to the
  * opener with a fragment result ([RESULT_SHARE_VIDEO])
  */
-class LargePictureVideoDialogFragment : DialogFragment(), VideoManager.Callback {
+class LargePictureVideoDialogFragment : DialogFragment() {
 
     private var imgPath: String? = null
     private var actionType: Int? = null
@@ -51,7 +50,6 @@ class LargePictureVideoDialogFragment : DialogFragment(), VideoManager.Callback 
     private var tvPhotoError: TextView? = null
     private var tvNotice: TextView? = null
     private var ibWhatsApp: View? = null
-    var videoManager: VideoManager? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -67,13 +65,6 @@ class LargePictureVideoDialogFragment : DialogFragment(), VideoManager.Callback 
             showPicture(imgPath)
         }
         return view
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (actionType == ACTION_VIDEO_KEY) {
-            videoManager?.releasePlayer()
-        }
     }
 
     //show the static picture: the horseshoe spins until the picture is loaded
@@ -220,18 +211,17 @@ class LargePictureVideoDialogFragment : DialogFragment(), VideoManager.Callback 
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             setBackgroundDrawable(ColorDrawable(Color.parseColor("#1B130D")))
             //draw also under the camera cutout (in landscape it is on the side), the buttons are moved away from it
-            attributes = attributes.apply {
-                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            //(the cutout mode exists from Android 9; before it the screen has no such mode to set)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                attributes = attributes.apply {
+                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
             }
         }
 
         if (activity != null && actionType == ACTION_VIDEO_KEY) {
             ivMyVideo?.visibility = View.VISIBLE
             ivMyCaptureImage?.visibility = View.GONE
-            imgPath?.let {
-                videoManager = VideoManager(this)
-                videoManager?.initializePlayer(ivMyVideo, requireActivity(), it)
-            }
         }
     }
 
@@ -243,7 +233,7 @@ class LargePictureVideoDialogFragment : DialogFragment(), VideoManager.Callback 
     }
 
     //the video is ready / the share finished: the spinner stops
-    override fun stopProgressBar() {
+    fun stopProgressBar() {
         setLoading(false)
     }
 

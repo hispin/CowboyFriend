@@ -174,41 +174,51 @@
                     android:textSize="17sp"
                     android:visibility="gone" />
 
-                <!-- section: health problems. the chips (one for each problem, several can be chosen) are added by the
-                     fragment; the text field of "other" is shown only while the "other" chip is chosen -->
+                <!-- section: recent events and treatments (it only shows; the buttons open the windows that add to the animal, and the
+                     list follows them while this window is open). the lines are added by the fragment -->
                 <TextView
                     style="@style/Ww.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="@string/edit_section_health" />
+                    android:text="@string/edit_section_recent" />
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/cgEditHealth"
+                <LinearLayout
+                    android:id="@+id/llEditRecent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp" />
+                    android:orientation="vertical" />
 
-                <androidx.appcompat.widget.AppCompatEditText
-                    android:id="@+id/etEditHealthOther"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/shape_ww_dialog_row_bg"
-                    android:fontFamily="@font/heebo_medium"
-                    android:gravity="top|start"
-                    android:hint="@string/health_other_hint"
-                    android:imeOptions="flagNoExtractUi"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:maxLines="3"
-                    android:minLines="2"
-                    android:padding="12dp"
-                    android:textColor="@color/ww_ink"
-                    android:textColorHint="@color/ww_ink_soft"
-                    android:textSize="18sp"
-                    android:visibility="gone" />
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnEditAddEvent"
+                        style="@style/Ww.StatusChip"
+                        android:background="@drawable/shape_ww_chip_add_bg"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:text="@string/card_add_event"
+                        android:textColor="@color/ww_iron" />
+
+                    <TextView
+                        android:id="@+id/btnEditAddTreatment"
+                        style="@style/Ww.StatusChip"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/shape_ww_chip_add_bg"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:text="@string/edit_add_treatment"
+                        android:textColor="@color/ww_iron" />
+
+                    <TextView
+                        android:id="@+id/btnEditHistory"
+                        style="@style/Ww.StatusChip"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/shape_ww_chip_info_bg"
+                        android:text="@string/action_history" />
+                </LinearLayout>
 
                 <!-- cow type: the list; the calf only rows above follow the selected type -->
                 <TextView
@@ -259,8 +269,8 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/shape_ww_btn_rect_brass"
                         android:drawablePadding="8dp"
-                        android:drawableStart="@drawable/ic_pin_btn"
-                        android:drawableTint="@color/ww_iron"
+                        app:drawableStartCompat="@drawable/ic_pin_btn"
+                        app:drawableTint="@color/ww_iron"
                         android:elevation="3dp"
                         android:fontFamily="@font/heebo_extrabold"
                         android:paddingStart="16dp"
@@ -315,7 +325,7 @@
                         android:contentDescription="@string/dictation_guide_button"
                         android:fontFamily="@font/heebo_extrabold"
                         android:gravity="center"
-                        android:text="?"
+                        android:text="\?"
                         android:textColor="@color/ww_brass_light"
                         android:textSize="18sp"
                         tools:ignore="HardcodedText" />
@@ -399,5 +409,21 @@
                 android:textColor="@color/ww_ink"
                 android:textSize="18sp" />
         </LinearLayout>
+
+        <!-- delete the animal for good (with its picture): a quiet rust link under the buttons, so it is not pressed by mistake; it asks first -->
+        <TextView
+            android:id="@+id/btnEditDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:drawablePadding="6dp"
+            android:fontFamily="@font/heebo_bold"
+            android:padding="8dp"
+            android:text="@string/delete_cow_button"
+            android:textColor="@color/ww_rust_dark"
+            android:textSize="15sp"
+            app:drawableStartCompat="@drawable/ic_chip_skull"
+            app:drawableTint="@color/ww_rust_dark" />
     </LinearLayout>
 </FrameLayout>

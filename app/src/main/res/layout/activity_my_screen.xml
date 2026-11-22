@@ -63,28 +63,7 @@
             android:background="@android:color/transparent"
             />
 
-        <!-- language button: a globe and the short name of the current language -->
-        <TextView
-            android:id="@+id/btnLanguage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/shape_ww_chip_ok_bg"
-            android:contentDescription="@string/language_button"
-            android:drawableStart="@drawable/ic_globe"
-            android:drawablePadding="4dp"
-            android:drawableTint="@color/ww_ink"
-            android:fontFamily="@font/heebo_extrabold"
-            android:gravity="center"
-            android:minWidth="56dp"
-            android:paddingStart="8dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="5dp"
-            android:textColor="@color/ww_ink"
-            android:textSize="14sp"
-            tools:text="עב" />
+        <!-- the language button moved to the settings tab -->
         </LinearLayout>
 
 

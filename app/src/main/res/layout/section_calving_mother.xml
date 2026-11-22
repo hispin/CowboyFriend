@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top of the screen of the calving (slot llSlotTop of the form): the title and the mother. the mother is only shown, in a plaque that is not a
+     field: she cannot be changed here (she was chosen before the form opened, or she is "unknown") -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/heebo_extrabold"
+        android:text="@string/calving_screen_title"
+        android:textColor="@color/ww_ink"
+        android:textSize="24sp" />
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/calving_mother_label" />
+
+    <!-- the mother: her number and the year of her birth, or "unknown" -->
+    <TextView
+        android:id="@+id/tvMotherValue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/shape_ww_dialog_row_bg"
+        android:fontFamily="@font/heebo_extrabold"
+        android:gravity="center"
+        android:padding="14dp"
+        android:textColor="@color/ww_ink"
+        android:textSize="26sp" />
+</LinearLayout>

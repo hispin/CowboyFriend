@@ -1,58 +1,31 @@
 <resources>
     <string name="app_name">CowboyFriend</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="new_cow">New cow</string>
     <string name="cattle_tour">Cattle Tour</string>
-    <string name="settings">Settings</string>
     <string name="number_cow">Number of cow</string>
     <string name="gender_cow">Gender of cow</string>
-    <string name="number_of_mom">Number of mom</string>
     <string name="take_picture">Take a picture</string>
-    <string name="title_activity_login">LoginActivity</string>
-    <string name="prompt_email">Email</string>
-    <string name="prompt_password">Password</string>
-    <string name="action_sign_in">Sign in or register</string>
-    <string name="action_sign_in_short">Sign in</string>
     <string name="welcome">"Welcome !"</string>
-    <string name="invalid_username">Not a valid username</string>
-    <string name="invalid_password">Password must be >5 characters</string>
     <string name="login_failed">"Login failed"</string>
-    <string name="title_cow_number">number of cow: %1$s</string>
-    <string name="title_mom_number">number of mom: %1$s</string>
-    <string name="title_cow_gender">gender of cow: %1$s</string>
-    <string name="title_comment">comment: %1$s</string>
-    <string name="title_last_date_location">last date location: %1$s</string>
     <string name="mapbox_access_token" translatable="false">pk.eyJ1IjoidG9tZXJjaG9lbiIsImEiOiJja2psYWJ0M201N3ZuMnJucW4zNWZqYzNvIn0.fZ3nmtGLC2X-PKfuNY5wfQ</string>
     <string name="map_title">Map</string>
     <string name="comments">Comments</string>
-    <string name="no_comment">no comment</string>
-    <string name="location_latitude">latitude</string>
-    <string name="location_longtitude">longtitude</string>
     <string name="save_location">save location</string>
     <string name="load">load</string>
     <string name="corpse">corpse</string>
     <string name="save">save</string>
-    <string name="seen_today">Seen today</string>
-    <string name="title_last_seen">last seen: %1$s</string>
     <string name="last_not_seen">not seen recently</string>
     <string name="cow_details">cow details</string>
-    <string name="no_corpse">no corpse</string>
     <string name="user">User</string>
     <string name="password">Password</string>
     <string name="connect">Connect</string>
     <string name="login">Login</string>
     <string name="success_login">success login</string>
     <string name="load_my_location">Loading my location…</string>
-    <string name="connect_to_account">connect to your account</string>
     <string name="cow_type">type of cow</string>
     <string name="with_mom">with mom</string>
-    <string name="description" translatable="false">description</string>
-    <string name="error">Error</string>
-    <string name="save_file_success">File save was successful</string>
-    <string name="save_file_failed">Failed to save file</string>
     <string name="no_photo">no photo</string>
     <string name="mom_number_not_found">This mom number does not exist in the list</string>
-    <string name="select_mom_placeholder">Select</string>
     <string name="number_of_calvings">Number of calvings</string>
     <string name="gender_not_found">This value does not exist in the list</string>
     <string name="next_cow_type">Next cow type</string>
@@ -88,9 +61,6 @@
     <string name="voice_prompt_cow_number">Choose the cow number</string>
     <string name="voice_prompt_cow_gender">Choose the cow gender</string>
     <string name="voice_prompt_mom_number">Choose the mother</string>
-    <string name="mom_guide_button">Guide to choosing the mother by voice</string>
-    <string name="mom_guide_title">How to choose the mother by voice</string>
-    <string name="mom_guide_text">1. Tap the microphone and say the tag number of the mother.\n2. Pause for a moment, then say the last two digits of her year of birth. For example: “12” ... “24” is cow 12 born in 2024.\n3. To finish, say “end”. Listening does not stop before that, you can pause.\n4. A number without a year selects the mother when only one cow has that number; when several cows have it, the list opens so you can choose.\n5. If the cow is not in the list you hear a message. Cancel closes without choosing.</string>
     <string name="voice_prompt_calvings_number">Choose the number of calvings</string>
     <string name="voice_prompt_comment">Comment</string>
     <!-- Error shown when a recognized value for a number field is not a number -->
@@ -111,7 +81,6 @@
     <!-- Compact texts of the cow card in the cattle tour list (the icons replace the long labels) -->
     <string name="card_cow_number">№ %1$s</string>
     <string name="card_mom">Mom %1$s</string>
-    <string name="card_seen">Seen %1$s</string>
     <string name="refresh_cows">Refresh the cows list</string>
     <!-- Cattle tour: filter chips, cows counter and the empty list message -->
     <string name="filter_all">All</string>
@@ -119,7 +88,7 @@
     <string name="filter_calves_not_seen">Calves not seen today</string>
     <string name="filter_bulls">Bulls</string>
     <string name="cows_count_all">%1$d cows</string>
-    <string name="cows_count_filtered">Showing %1$d of %2$d</string>
+    <string name="cows_count_filtered">%1$d of %2$d</string>
     <string name="no_cows_match_filter">No cows match the filter</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">Say a cow number and birth year, comma between cows, end to finish</string>
@@ -129,7 +98,6 @@
     <string name="no_cow_with_number">No cows match the search</string>
     <!-- Cow card: comment mark and the comment window -->
     <string name="has_comment">Has a comment</string>
-    <string name="add_comment">Add a comment</string>
     <string name="comment_hint">Type or dictate a comment</string>
     <string name="comment_edit_voice">Dictate the comment</string>
     <string name="comment_title">Cow comment</string>
@@ -141,6 +109,12 @@
     <string name="status_not_seen_since">Not seen since %1$s</string>
     <string name="status_with_mom">With mom</string>
     <string name="status_no_mom">Without mom</string>
+    <string name="with_mom_choice">With mom · %1$s</string>
+    <!-- the letter in the corner of a tile of the grid: what the animal is (calf, first-time mother, cow, bull) -->
+    <string name="tile_type_calf">C</string>
+    <string name="tile_type_first_cow">F</string>
+    <string name="tile_type_cow">M</string>
+    <string name="tile_type_bull">B</string>
     <string name="status_tag_yes">Ear tag</string>
     <string name="status_tag_no">No tag</string>
     <string name="status_no_comment">No comment</string>
@@ -153,14 +127,13 @@
     <string name="edit_section_status">Status</string>
     <string name="edit_section_location">Location</string>
     <string name="edit_section_comment">Comment</string>
-    <string name="edit_saved">Cow updated</string>
     <!-- Comment dictation: how to finish, and the small guide window -->
     <string name="voice_dictation_hint">Say “end” to finish</string>
     <string name="dictation_guide_title">How to dictate a comment</string>
     <string name="dictation_guide_text">1. Tap the microphone and start talking.\n2. You can pause and continue, everything is added to the comment.\n3. To finish, say “end” as the last word of your last sentence.\n4. The text appears in the comment field, you can fix it and then tap Save.\n5. Cancel closes without adding what was said.</string>
     <string name="dictation_guide_button">Dictation guide</string>
     <string name="search_guide_title">How to search cows by voice</string>
-    <string name="search_guide_text">1. Tap the microphone and say a cow number.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” ... “26” shows cow 2 born in 2026.\n3. A number without a year shows every cow with that number, in any year.\n4. Several cows: say “comma” between the cows. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
+    <string name="search_guide_text">1. Tap the microphone and say a cow number.\n2. To search by year of birth, say the last two digits of the year after the number. For example: â2â … â26â shows cow 2 born in 2026.\n3. A number without a year shows every cow with that number, in any year.\n4. Several cows: say âcommaâ between the cows. For example: â2, 26, comma, 7, comma, 15, 24â.\n5. To finish, say âendâ. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
     <string name="search_guide_button">Voice search guide</string>
     <string name="birth_year_description">Born in %1$d</string>
     <!-- Date window of the new cow screen -->
@@ -175,21 +148,17 @@
     <!-- Tours: the tour bar of the cattle tour screen, the end window and the summary of a tour -->
     <string name="tour_start">Start tour</string>
     <string name="tour_end">End tour</string>
-    <string name="tour_idle_hint">No tour in progress</string>
     <string name="tour_dialog_title">Tour</string>
     <string name="tour_history_short">History</string>
     <string name="tour_dialog_idle_headline">No tour in progress</string>
     <string name="tour_dialog_idle_info">Start a tour to follow the cows you see, and get a summary when it ends.</string>
-    <string name="tour_dialog_active_headline">Tour in progress</string>
     <string name="tour_dialog_since">Started at %1$s</string>
-    <string name="tour_active_status">Tour in progress · %1$d/%2$d seen</string>
     <string name="tour_started">The tour started</string>
     <string name="tour_start_failed">Couldn\'t start the tour. Try again.</string>
     <string name="tour_end_title">End the tour?</string>
     <string name="tour_end_not_seen">%1$d cows were not seen yet.</string>
     <string name="tour_end_all_seen">All the cows were seen.</string>
     <string name="tour_continue">Continue tour</string>
-    <string name="tour_ending">Closing the tour…</string>
     <string name="tour_end_failed">Couldn\'t end the tour. Try again.</string>
     <string name="summary_title">Tour summary</string>
     <string name="summary_by">by %1$s</string>
@@ -259,7 +228,6 @@
     <string name="attention_no_location">No location</string>
     <string name="filter_attention">Needs attention</string>
     <!-- Health problems of a cow (edit window, cow card, filter) -->
-    <string name="edit_section_health">Health</string>
     <string name="health_lameness">Lameness / unsteady gait</string>
     <string name="health_swollen_udder">Swollen udder</string>
     <string name="health_eye">Eye problem</string>
@@ -277,7 +245,6 @@
     <string name="health_other_hint">Describe the problem</string>
     <string name="health_chip_count">%1$d health problems</string>
     <string name="health_dialog_title">Health problems</string>
-    <string name="health_edit">Edit</string>
     <string name="filter_health">Health problems</string>
     <!-- Large picture screen -->
     <string name="share_picture">Share</string>
@@ -337,4 +304,241 @@
     <string name="mom_number_several">Several cows have this number, choose from the list</string>
     <string name="edit_calvings_minus">One calving less</string>
     <string name="edit_calvings_plus">One calving more</string>
+    <!-- the name of a filter / a title with a number next to it: one string with placeholders, not a concatenation in the code -->
+    <string name="filter_with_count">%1$s (%2$d)</string>
+    <string name="dash_title_with_count">%1$s · %2$s</string>
+
+    <!-- events and treatments of a cow: the chips of the card, the menu of "+ event", the forms and the history of the animal -->
+    <string name="card_add_event">+ Event</string>
+    <string name="event_chip_more">+%1$d</string>
+    <string name="event_chip_untreated">%1$s · not treated</string>
+    <string name="event_chip_treated">%1$s · in treatment</string>
+    <string name="event_chip_closed_today">%1$s · closed today</string>
+    <string name="event_chip_closed_yesterday">%1$s · closed yesterday</string>
+    <string name="event_chip_closed_days">%1$s · closed %2$d days ago</string>
+    <string name="treatment_chip_last">Last treatment: %1$s · %2$s</string>
+    <string name="treatment_chip_withdrawal">Withdrawal until %1$s</string>
+    <string name="event_medical_problem">Medical problem</string>
+    <string name="event_injury">Injury</string>
+    <string name="event_attack">Attack</string>
+    <string name="event_death">Death</string>
+    <string name="event_pregnancy">Pregnancy</string>
+    <string name="event_suspected_abortion">Suspected abortion</string>
+    <string name="predator_wolf">Wolf</string>
+    <string name="predator_jackal">Jackal</string>
+    <string name="predator_dog">Dog</string>
+    <string name="treatment_type_vaccine">Vaccine</string>
+    <string name="treatment_type_medicine">Medicine</string>
+    <string name="treatment_type_action">Action</string>
+    <string name="actions_title">Add to %1$s</string>
+    <string name="action_event">Event</string>
+    <string name="action_event_hint">A problem, an injury, an attack, a death</string>
+    <string name="action_treatment">Treatment / vaccine</string>
+    <string name="action_treatment_hint">A medicine, a vaccine or an action</string>
+    <string name="action_history">History</string>
+    <string name="action_history_hint">The events and treatments of this animal</string>
+    <string name="event_picker_title">What happened?</string>
+    <string name="event_kind_medical_hint">Lameness, swollen udder, an eye problem…</string>
+    <string name="event_kind_injury_hint">A wound, a broken leg</string>
+    <string name="event_kind_attack_hint">A wolf, a jackal, a dog</string>
+    <string name="event_kind_death_hint">The animal died</string>
+    <string name="event_date">Date</string>
+    <string name="event_problem_label">The problem</string>
+    <string name="event_problem_required">Choose the problem</string>
+    <string name="event_injury_part_hint">Body part (for example left hind leg)</string>
+    <string name="event_injury_cause_hint">How it happened (optional)</string>
+    <string name="event_predator_label">Who attacked (optional)</string>
+    <string name="event_predator_other_hint">Which animal</string>
+    <string name="event_death_cause_hint">Cause of death (optional)</string>
+    <string name="event_notes_label">Notes</string>
+    <string name="event_notes_hint">What happened? (optional)</string>
+    <string name="event_death_confirm_title">Record a death?</string>
+    <string name="event_death_confirm_message">Animal %1$s will be marked as a corpse. This can be changed in the edit window.</string>
+    <string name="event_death_confirm_yes">Record death</string>
+    <string name="event_saved">The event was saved</string>
+    <string name="event_closed">The event was closed</string>
+    <string name="treatment_saved">The treatment was saved</string>
+    <string name="history_save_failed">Couldn\'t save. Try again.</string>
+    <string name="treatment_product_hint">Product, or what was done</string>
+    <string name="treatment_dose_hint">Dose (for example 5 ml)</string>
+    <string name="treatment_product_required">Write the product or what was done</string>
+    <string name="treatment_for_event">For the problem</string>
+    <string name="treatment_next_dose">Next dose</string>
+    <string name="treatment_next_dose_none">Not set</string>
+    <string name="treatment_next_dose_clear">Clear</string>
+    <string name="treatment_notes_hint">Notes (optional)</string>
+    <string name="history_title_cow">History %1$s</string>
+    <string name="history_add">+ Add</string>
+    <string name="history_empty_cow">Nothing was recorded for this animal yet</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_events">Events</string>
+    <string name="history_filter_treatments">Treatments</string>
+    <string name="history_filter_calvings">Calvings</string>
+    <string name="history_open_title">Open now</string>
+    <string name="history_rest_title">Earlier</string>
+    <string name="event_status_untreated">Not treated</string>
+    <string name="event_status_treated">In treatment</string>
+    <string name="event_status_open">Open</string>
+    <string name="event_status_closed">Closed %1$s</string>
+    <string name="history_add_treatment">Add treatment</string>
+    <string name="history_close_event">Close event</string>
+    <string name="history_close_event_message">%1$s of %2$s is over and will be closed.</string>
+    <string name="history_next_dose">Next dose: %1$s</string>
+    <string name="history_calving">Calving</string>
+    <string name="history_calving_litter">Calving · %1$d born</string>
+    <string name="history_treatment_line">• %1$s · %2$s</string>
+    <!-- where the animal was when it was treated (the form of a treatment and the history) -->
+    <string name="treatment_location_label">Where the animal is</string>
+    <string name="treatment_location_hint">For example: in the pen</string>
+    <string name="place_pen">In the pen</string>
+    <string name="place_pasture">In the pasture</string>
+    <string name="place_barn">In the barn</string>
+    <string name="history_location">Location: %1$s</string>
+    <!-- a pregnancy and a suspected abortion: the menu, the form, the chips and the history -->
+    <string name="event_kind_pregnancy_hint">A mating, a check by the vet</string>
+    <string name="event_kind_abortion_hint">A cow that may have aborted</string>
+    <string name="event_date_pregnancy">Mating date (or the day the pregnancy was found)</string>
+    <string name="event_expected_label">Expected calving date</string>
+    <string name="event_expected_note">Worked out from the mating date. You can change it or clear it.</string>
+    <string name="event_expected_none">Not set</string>
+    <string name="event_chip_pregnancy_days">%1$s · calving in %2$d days</string>
+    <string name="event_chip_pregnancy_today">%1$s · calving expected today</string>
+    <string name="event_chip_pregnancy_late">%1$s · %2$d days past the expected day</string>
+    <string name="event_chip_awaiting">%1$s · waiting for a check</string>
+    <string name="event_status_awaiting">Waiting for a check</string>
+    <string name="event_status_near">Calving soon</string>
+    <string name="event_detail_mating">Mating: %1$s</string>
+    <string name="event_detail_expected">Expected calving: %1$s</string>
+    <string name="event_detail_abortion_confirmed">The abortion was confirmed</string>
+    <string name="event_detail_abortion_ruled_out">The suspicion was ruled out</string>
+    <string name="abortion_resolve_title">What was decided?</string>
+    <string name="abortion_resolve_message">%1$s: was the abortion confirmed? If it was, the pregnancy ends and the abortion is recorded as a calving without a calf.</string>
+    <string name="abortion_confirmed">Abortion confirmed</string>
+    <string name="abortion_ruled_out">Ruled out</string>
+    <string name="title_with_number">%1$s %2$s</string>
+    <!-- a calving from the card of a mother: the choice (a live calf, a dead calf, an abortion), the window of the abortion and the history -->
+    <string name="event_calving">Calving</string>
+    <string name="event_kind_calving_hint">A live calf, a dead calf or an abortion</string>
+    <string name="calving_choice_title">Calving of %1$s</string>
+    <string name="calving_choice_alive">A live calf</string>
+    <string name="calving_choice_alive_hint">Opens the new cow screen with the mother chosen</string>
+    <string name="calving_choice_dead">A calf born dead</string>
+    <string name="calving_choice_dead_hint">Recorded as a calving without a calf</string>
+    <string name="calving_choice_aborted">An abortion</string>
+    <string name="calving_choice_aborted_hint">Recorded as a calving without a calf, not counted</string>
+    <string name="calving_aborted_title">Abortion</string>
+    <string name="calving_aborted_message">An abortion of %1$s will be recorded as a calving without a calf. It is not counted in her number of calvings, and her pregnancy ends.</string>
+    <string name="calving_aborted_save">Record the abortion</string>
+    <string name="calving_aborted_saved">The abortion was recorded</string>
+    <string name="history_calving_dead">Calving · calf born dead</string>
+    <string name="history_calving_aborted">Abortion</string>
+    <string name="history_calving_calves">Calves: %1$s</string>
+    <!-- the screen of the calving, the screen of the added animal, the window that chooses the mother and the two buttons of the list -->
+    <string name="calving_screen_title">Calving</string>
+    <string name="calving_mother_label">Mother</string>
+    <string name="mother_unknown">Unknown</string>
+    <string name="calving_mother_missing">The mother was not found in the list</string>
+    <string name="mother_pick_title">Who is the mother?</string>
+    <string name="mother_pick_voice">Say the number of the mother</string>
+    <string name="mother_pick_hint">The number of the mother</string>
+    <string name="mother_pick_none">No mother with this number</string>
+    <string name="location_failed">The location could not be found</string>
+    <string name="card_mom_unknown">Mother: unknown</string>
+    <!-- the small floating plus of the list and its two choices -->
+    <string name="fab_add">Add to the herd</string>
+    <string name="fab_calving">Calving</string>
+    <string name="fab_add_animal">Add an animal</string>
+    <!-- the short list "recent events and treatments" of the edit window (it replaced the health problems chips) -->
+    <string name="edit_section_recent">Recent events and treatments</string>
+    <string name="edit_add_treatment">+ Treatment</string>
+    <string name="event_row_on_day">%1$s · %2$s</string>
+    <string name="filter_pregnant">Pregnant</string>
+    <string name="card_nursing">Mom</string>
+    <string name="filter_nursing">Moms</string>
+    <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
+    <string name="filter_bar_attention">Care</string>
+    <string name="filter_bar_calves_not_seen">Calves not seen</string>
+    <string name="filter_bar_with_count">%1$s\n%2$d</string>
+    <!-- the screen of the added animal: the fields of the list of fields for Ofer (where it came from, its age, the purchase, its state, group, tag, health) -->
+    <string name="birth_date_unknown">Unknown</string>
+    <string name="add_origin_label">Origin</string>
+    <string name="add_origin_born">Born in the herd</string>
+    <string name="add_origin_bought">Bought</string>
+    <string name="add_age_label">Estimated age</string>
+    <string name="add_age_hint">If the birth date is not known</string>
+    <string name="add_age_years">%d years</string>
+    <string name="add_age_year_one">1 year</string>
+    <string name="add_purchase_label">Purchase details</string>
+    <string name="add_seller_hint">Bought from</string>
+    <string name="add_purchase_date_hint">Purchase date</string>
+    <string name="add_price_hint">Purchase price</string>
+    <string name="add_calvings_before_label">Previous calvings (if known)</string>
+    <string name="add_state_label">Current state</string>
+    <string name="add_state_pregnant">Pregnant</string>
+    <string name="add_state_empty">Empty</string>
+    <string name="add_group_label">Group</string>
+    <string name="add_group_hint">Group name (optional)</string>
+    <string name="add_tag_label">Electronic tag</string>
+    <string name="add_tag_hint">Tag number (optional)</string>
+    <string name="add_health_label">Known health problems</string>
+    <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
+    <string name="action_weaned">Weaned</string>
+    <string name="action_weaned_hint">The calf does not nurse any more, and its mother is no longer marked as a mom</string>
+    <string name="weaned_confirm_title">Is the calf weaned?</string>
+    <string name="weaned_confirm_message">Is the calf (%1$s) weaned? Its mother will stop being marked as a mom.</string>
+    <string name="weaned_confirm_yes">Weaned</string>
+    <string name="weaned_saved">The calf was marked as weaned</string>
+    <string name="action_leave_herd">Leave the herd</string>
+    <string name="action_leave_herd_hint">Sold, transferred or left the herd another way</string>
+    <string name="leave_herd_title">Leaving the herd: %1$s</string>
+    <string name="leave_herd_sold">Sold</string>
+    <string name="leave_herd_sold_hint">Left the herd because it was sold</string>
+    <string name="leave_herd_given">Transferred / given</string>
+    <string name="leave_herd_given_hint">Moved to another herd or given away</string>
+    <string name="leave_herd_other">Other</string>
+    <string name="leave_herd_other_hint">Another reason (a death is recorded as a death event)</string>
+    <string name="leave_herd_confirm_title">Remove from the herd?</string>
+    <string name="leave_herd_confirm_message">%1$s will be removed from the list (%2$s). Its history is kept on the server. Continue?</string>
+    <string name="leave_herd_confirm_yes">Remove</string>
+    <string name="leave_herd_saved">Removed from the herd</string>
+    <!-- the settings tab -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_login">Login</string>
+    <string name="settings_not_logged_in">Not logged in</string>
+    <string name="settings_back">‹ Back to settings</string>
+    <string name="settings_closed_days_title">Days for closed events</string>
+    <string name="settings_closed_days_hint">How many days an event that was closed still shows on the card of the animal (after that it is only in the history)</string>
+    <string name="settings_closed_days_one">1 day</string>
+    <string name="settings_closed_days_many">%d days</string>
+    <!-- the list of the calvings of a mother, and the ways between a mother and her calves -->
+    <string name="calvings_list_title">Calvings: %1$s</string>
+    <string name="calving_row_calf">Calf %1$s</string>
+    <string name="calving_row_calf_missing">Calf (not in the list)</string>
+    <string name="calving_row_dead">Dead calf</string>
+    <string name="calving_row_aborted">Abortion</string>
+    <string name="calving_row_litter">%1$d calves</string>
+    <string name="calvings_list_empty">No calvings recorded</string>
+    <string name="calvings_list_before">Calvings before she joined the herd: %1$d</string>
+    <string name="mom_not_in_list">The mother is not in the list</string>
+    <string name="calf_not_in_list">The calf is not in the list</string>
+    <string name="cow_view_edit">Edit</string>
+    <string name="cow_view_close">Close</string>
+    <string name="calving_row_calves">%1$d calves</string>
+    <string name="calvings_back">Back to calvings</string>
+    <string name="card_mom_seen_calf_not">Mom seen, calf not</string>
+    <string name="card_calf_not_seen">Calf not seen</string>
+    <string name="attention_calf_mom_seen">Calves not seen (mom was)</string>
+    <!-- the grid of the quick mark -->
+    <string name="view_mode_button">Switch between cards and grid</string>
+    <string name="cows_count_seen">Seen %1$d/%2$d</string>
+    <string name="grid_legend_mom_seen">Amber with an eye: the mother was seen, the calf not yet</string>
+    <string name="grid_legend_calf_seen">Triangle: the calf was seen, the mother not yet</string>
+    <!-- deleting an animal -->
+    <string name="delete_cow_button">Delete animal</string>
+    <string name="delete_cow_confirm_title">Delete the animal for good?</string>
+    <string name="delete_cow_confirm_message">%1$s will be deleted with its picture, events and calvings. This cannot be undone. If it only left the herd (sold, transferred), "Leave the herd" in the "+ event" menu is better: the history is kept.</string>
+    <string name="delete_cow_confirm_yes">Delete</string>
+    <string name="delete_cow_done">The animal was deleted</string>
+    <string name="card_calf_chip">Calf %1$s</string>
+    <string name="card_calf_seen_mom_not">Calf seen, mom not</string>
 </resources>

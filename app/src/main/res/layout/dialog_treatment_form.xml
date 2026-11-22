@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The form of a new treatment or vaccine of one cow: what was done (vaccine / medicine / action), the product and the dose, the day, the
+     problem it is for (an open event of the cow, optional: a vaccine is for no problem), the next dose (optional) and the notes. the fields
+     scroll, the buttons stay in place -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/shape_ww_dialog_card_bg"
+        android:elevation="12dp"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="18dp">
+
+        <TextView
+            android:id="@+id/tvTreatmentTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_extrabold"
+            android:gravity="center"
+            android:textColor="@color/ww_ink"
+            android:textSize="22sp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fadeScrollbars="false"
+            android:paddingBottom="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- what was done: one of three, chosen chip is rust -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgTreatmentType"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etTreatmentProduct"
+                    style="@style/Ww.EditField"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/treatment_product_hint"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etTreatmentDose"
+                    style="@style/Ww.EditField"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/treatment_dose_hint"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1" />
+
+                <!-- the day it was given -->
+                <TextView
+                    style="@style/Ww.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/event_date" />
+
+                <LinearLayout
+                    android:id="@+id/llTreatmentDate"
+                    style="@style/Ww.EditRow"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chip_calendar"
+                        app:tint="@color/ww_saddle_dark" />
+
+                    <TextView
+                        android:id="@+id/tvTreatmentDate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/heebo_bold"
+                        android:textColor="@color/ww_ink"
+                        android:textDirection="ltr"
+                        android:textSize="19sp" />
+                </LinearLayout>
+
+                <!-- where the animal is now (in the pen, in the pasture...): a quick choice fills the field, or it is written -->
+                <TextView
+                    style="@style/Ww.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/treatment_location_label" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgTreatmentLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etTreatmentLocation"
+                    style="@style/Ww.EditField"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/treatment_location_hint"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1" />
+
+                <!-- the problems of the cow that are open: the treatment can be for one or more of them (hidden when there are none) -->
+                <LinearLayout
+                    android:id="@+id/llTreatmentEvents"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Ww.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/treatment_for_event" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/cgTreatmentEvents"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="8dp" />
+                </LinearLayout>
+
+                <!-- the next dose: a day (optional), the cross clears it -->
+                <TextView
+                    style="@style/Ww.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/treatment_next_dose" />
+
+                <LinearLayout
+                    android:id="@+id/llTreatmentNextDose"
+                    style="@style/Ww.EditRow"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chip_calendar"
+                        app:tint="@color/ww_saddle_dark" />
+
+                    <TextView
+                        android:id="@+id/tvTreatmentNextDose"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/heebo_bold"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/btnTreatmentNextDoseClear"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:padding="6dp"
+                        android:text="@string/treatment_next_dose_clear"
+                        android:textColor="@color/ww_rust_dark"
+                        android:textSize="16sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- the notes: the microphone first (right side), then the field -->
+                <TextView
+                    style="@style/Ww.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/event_notes_label" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivTreatmentMic"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="@string/comment_edit_voice"
+                        android:elevation="8dp"
+                        android:src="@drawable/ic_mic_badge" />
+
+                    <androidx.appcompat.widget.AppCompatEditText
+                        android:id="@+id/etTreatmentNotes"
+                        style="@style/Ww.EditField"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:hint="@string/treatment_notes_hint"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:lineSpacingExtra="4dp"
+                        android:maxHeight="160dp"
+                        android:minLines="2" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTreatmentError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:textColor="@color/ww_rust_dark"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnTreatmentSave"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/shape_ww_btn_rect_brass"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="@string/save"
+                android:textColor="@color/ww_iron"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/btnTreatmentCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_bold"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="24dp"
+                android:paddingBottom="12dp"
+                android:text="@string/voice_cancel"
+                android:textColor="@color/ww_ink"
+                android:textSize="18sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The history of one cow: a brown header (title with the cow number, the "+ add" button, X), the filters (all / events / treatments / calvings)
+     and the list: the open events first, then everything else, the latest first -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ww_saddle_dark"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_tour_history"
+            app:tint="@color/ww_brass_light" />
+
+        <TextView
+            android:id="@+id/tvCowHistoryTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/heebo_extrabold"
+            android:textColor="@color/ww_parchment"
+            android:textSize="21sp" />
+
+        <!-- opens the menu: add an event, add a treatment -->
+        <TextView
+            android:id="@+id/btnCowHistoryAdd"
+            style="@style/Ww.StatusChip"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/shape_ww_chip_add_bg"
+            android:fontFamily="@font/heebo_extrabold"
+            android:text="@string/history_add"
+            android:textColor="@color/ww_iron" />
+
+        <ImageButton
+            android:id="@+id/ibCowHistoryClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shape_ww_photo_ring"
+            android:contentDescription="@string/close"
+            android:elevation="6dp"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_large_close_badge" />
+    </LinearLayout>
+
+    <!-- the filters as one bar with four equal segments (all of them are on the screen, nothing scrolls); the segments are added by the code -->
+    <LinearLayout
+        android:id="@+id/llCowHistoryFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/shape_ww_segment_bar"
+        android:orientation="horizontal"
+        android:padding="3dp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rcCowHistory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="6dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvCowHistoryEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/heebo_bold"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/history_empty_cow"
+            android:textColor="@color/ww_ink_soft"
+            android:textSize="20sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

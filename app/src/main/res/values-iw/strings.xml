@@ -2,56 +2,30 @@
 <resources>
     <string name="app_name">CowboyFriend</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="new_cow">פרה חדשה</string>
     <string name="cattle_tour">סיור בקר</string>
-    <string name="settings">הגדרות</string>
     <string name="number_cow">מספר פרה</string>
     <string name="gender_cow">מין הפרה</string>
-    <string name="number_of_mom">מספר האמא</string>
     <string name="take_picture">צלם תמונה</string>
-    <string name="title_activity_login">LoginActivity</string>
-    <string name="prompt_email">אימייל</string>
-    <string name="prompt_password">סיסמה</string>
-    <string name="action_sign_in">Sign in or register</string>
-    <string name="action_sign_in_short">Sign in</string>
     <string name="welcome">"Welcome !"</string>
-    <string name="invalid_username">שם משתמש שגוי</string>
-    <string name="invalid_password">Password must be >5 characters</string>
     <string name="login_failed">"ההתחברות נכשלה"</string>
-    <string name="title_cow_number">מספר הפרה: %1$s</string>
-    <string name="title_mom_number">מספר האמא: %1$s</string>
-    <string name="title_cow_gender">מין הפרה: %1$s</string>
-    <string name="title_comment">הערה: %1$s</string>
-    <string name="title_last_date_location">תאריך מיקום אחרון: %1$s</string>
     <string name="map_title">מפה</string>
     <string name="comments">הערות</string>
-    <string name="no_comment">אין הערה</string>
-    <string name="location_latitude">latitude</string>
-    <string name="location_longtitude">longtitude</string>
     <string name="save_location">שמור מיקום</string>
     <string name="load">טוען</string>
     <string name="corpse">פגר</string>
     <string name="save">שמור</string>
-    <string name="seen_today">נצפה היום</string>
-    <string name="title_last_seen">נצפה לאחרונה: %1$s</string>
     <string name="last_not_seen">לא נראה לאחרונה</string>
     <string name="cow_details">פרטי הפרה</string>
-    <string name="no_corpse">לא פגר</string>
     <string name="user">משתמש</string>
     <string name="password">סיסמה</string>
     <string name="connect">התחברות</string>
     <string name="login">התחברות</string>
     <string name="success_login">ההתחברות הצליחה</string>
     <string name="load_my_location">טוען את המיקום שלי…</string>
-    <string name="connect_to_account">התחבר לחשבון שלך</string>
     <string name="cow_type">סוג פרה</string>
     <string name="with_mom">עם אימו</string>
-    <string name="error">שגיאה</string>
-    <string name="save_file_success">שמירת הקובץ הצליחה</string>
-    <string name="save_file_failed">שמירת הקובץ נכשלה</string>
     <string name="no_photo">אין תמונה</string>
     <string name="mom_number_not_found">אין מספר אמא כזה ברשימה</string>
-    <string name="select_mom_placeholder">בחר</string>
     <string name="number_of_calvings">מספר ההמלטות</string>
     <string name="gender_not_found">אין ערך כזה ברשימה</string>
     <string name="next_cow_type">סוג פרה הבא</string>
@@ -87,9 +61,6 @@
     <string name="voice_prompt_cow_number">בחר מספר של הפרה</string>
     <string name="voice_prompt_cow_gender">בחר את המין של הפרה</string>
     <string name="voice_prompt_mom_number">בחר אמא</string>
-    <string name="mom_guide_button">הדרכה לבחירת אמא בקול</string>
-    <string name="mom_guide_title">איך בוחרים אמא בקול</string>
-    <string name="mom_guide_text">1. לחץ על המיקרופון ואמור את מספר התג של האמא.\n2. עצור רגע, ואז אמור את שתי הספרות האחרונות של שנת הלידה שלה. לדוגמה: ”12” ... ”24” היא פרה 12 שנולדה ב-2024.\n3. לסיום אמור ”סוף” או ”end”. ההקשבה לא נסגרת לפני כן, אפשר לעשות הפסקות.\n4. מספר בלי שנה בוחר את האמא כשיש רק פרה אחת עם המספר הזה; אם יש כמה פרות עם אותו מספר, הרשימה נפתחת כדי שתבחר.\n5. אם הפרה לא נמצאת ברשימה תישמע הודעה. ”ביטול” סוגר בלי לבחור.</string>
     <string name="voice_prompt_calvings_number">בחר מספר של ההמלטות</string>
     <string name="voice_prompt_comment">הערה</string>
     <!-- Error shown when a recognized value for a number field is not a number -->
@@ -110,7 +81,6 @@
     <!-- Compact texts of the cow card in the cattle tour list (the icons replace the long labels) -->
     <string name="card_cow_number">№ %1$s</string>
     <string name="card_mom">אמא %1$s</string>
-    <string name="card_seen">נצפתה %1$s</string>
     <string name="refresh_cows">רענן את רשימת הפרות</string>
     <!-- Cattle tour: filter chips, cows counter and the empty list message -->
     <string name="filter_all">הכל</string>
@@ -118,7 +88,7 @@
     <string name="filter_calves_not_seen">עגלים שלא נראו היום</string>
     <string name="filter_bulls">שוורים</string>
     <string name="cows_count_all">%1$d פרות</string>
-    <string name="cows_count_filtered">מוצגות %1$d מתוך %2$d</string>
+    <string name="cows_count_filtered">%1$d מתוך %2$d</string>
     <string name="no_cows_match_filter">אין פרות שמתאימות לסינון</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">אמור מספר פרה ושנת לידה, פסיק בין פרות, וסוף לסיום</string>
@@ -128,7 +98,6 @@
     <string name="no_cow_with_number">לא נמצאו פרות שמתאימות לחיפוש</string>
     <!-- Cow card: comment mark and the comment window -->
     <string name="has_comment">יש הערה</string>
-    <string name="add_comment">הוסף הערה</string>
     <string name="comment_hint">כתוב או הקלט הערה</string>
     <string name="comment_edit_voice">הקלטת הערה</string>
     <string name="comment_title">הערה לפרה</string>
@@ -140,6 +109,12 @@
     <string name="status_not_seen_since">לא נצפתה מאז %1$s</string>
     <string name="status_with_mom">עם אימו</string>
     <string name="status_no_mom">בלי אימו</string>
+    <string name="with_mom_choice">עם אימו · %1$s</string>
+    <!-- the letter in the corner of a tile of the grid: what the animal is (calf, first-time mother, cow, bull) -->
+    <string name="tile_type_calf">ע</string>
+    <string name="tile_type_first_cow">מ</string>
+    <string name="tile_type_cow">א</string>
+    <string name="tile_type_bull">ש</string>
     <string name="status_tag_yes">תג אוזן</string>
     <string name="status_tag_no">ללא תג</string>
     <string name="status_no_comment">אין הערה</string>
@@ -152,7 +127,6 @@
     <string name="edit_section_status">מצב</string>
     <string name="edit_section_location">מיקום</string>
     <string name="edit_section_comment">הערה</string>
-    <string name="edit_saved">הפרה עודכנה</string>
     <!-- Comment dictation: how to finish, and the small guide window -->
     <string name="voice_dictation_hint">אמור ”סוף” או ”end” כדי לסיים</string>
     <string name="dictation_guide_title">איך מכתיבים הערה</string>
@@ -174,21 +148,17 @@
     <!-- Tours: the tour bar of the cattle tour screen, the end window and the summary of a tour -->
     <string name="tour_start">התחל סיור</string>
     <string name="tour_end">סיים סיור</string>
-    <string name="tour_idle_hint">אין סיור פעיל</string>
     <string name="tour_dialog_title">סיור</string>
     <string name="tour_history_short">היסטוריה</string>
     <string name="tour_dialog_idle_headline">אין סיור פעיל</string>
     <string name="tour_dialog_idle_info">התחל סיור כדי לעקוב אחרי הפרות שנראו, ולקבל סיכום בסיומו.</string>
-    <string name="tour_dialog_active_headline">סיור פעיל</string>
     <string name="tour_dialog_since">התחיל ב-%1$s</string>
-    <string name="tour_active_status">סיור פעיל · נראו %1$d/%2$d</string>
     <string name="tour_started">הסיור התחיל</string>
     <string name="tour_start_failed">לא ניתן להתחיל סיור. נסה שוב</string>
     <string name="tour_end_title">לסיים את הסיור?</string>
     <string name="tour_end_not_seen">%1$d פרות עדיין לא נראו.</string>
     <string name="tour_end_all_seen">כל הפרות נראו.</string>
     <string name="tour_continue">המשך סיור</string>
-    <string name="tour_ending">מסכם את הסיור…</string>
     <string name="tour_end_failed">לא ניתן לסיים את הסיור. נסה שוב</string>
     <string name="summary_title">סיכום סיור</string>
     <string name="summary_by">על ידי %1$s</string>
@@ -258,7 +228,6 @@
     <string name="attention_no_location">בלי מיקום</string>
     <string name="filter_attention">דורש טיפול</string>
     <!-- Health problems of a cow (edit window, cow card, filter) -->
-    <string name="edit_section_health">בריאות</string>
     <string name="health_lameness">צולעת / הליכה לא יציבה</string>
     <string name="health_swollen_udder">עטין נפוח</string>
     <string name="health_eye">בעיית עיניים</string>
@@ -276,7 +245,6 @@
     <string name="health_other_hint">תאר את הבעיה</string>
     <string name="health_chip_count">%1$d בעיות בריאות</string>
     <string name="health_dialog_title">בעיות בריאות</string>
-    <string name="health_edit">עריכה</string>
     <string name="filter_health">בעיות בריאות</string>
     <!-- Large picture screen -->
     <string name="share_picture">שיתוף</string>
@@ -336,4 +304,241 @@
     <string name="mom_number_several">יש כמה פרות עם המספר הזה, בחר מהרשימה</string>
     <string name="edit_calvings_minus">המלטה אחת פחות</string>
     <string name="edit_calvings_plus">המלטה אחת יותר</string>
+    <!-- שם של מסנן או כותרת עם מספר לידו: מחרוזת אחת עם מקומות מוגדרים, לא חיבור בקוד -->
+    <string name="filter_with_count">%1$s (%2$d)</string>
+    <string name="dash_title_with_count">%1$s · %2$s</string>
+
+    <!-- אירועים וטיפולים של בהמה: הצ'יפים בכרטיס, תפריט "+ אירוע", הטפסים וההיסטוריה של הבהמה -->
+    <string name="card_add_event">+ אירוע</string>
+    <string name="event_chip_more">+%1$d</string>
+    <string name="event_chip_untreated">%1$s · לא מטופל</string>
+    <string name="event_chip_treated">%1$s · בטיפול</string>
+    <string name="event_chip_closed_today">%1$s · נסגר היום</string>
+    <string name="event_chip_closed_yesterday">%1$s · נסגר אתמול</string>
+    <string name="event_chip_closed_days">%1$s · נסגר לפני %2$d ימים</string>
+    <string name="treatment_chip_last">טיפול אחרון: %1$s · %2$s</string>
+    <string name="treatment_chip_withdrawal">זמן המתנה עד %1$s</string>
+    <string name="event_medical_problem">בעיה רפואית</string>
+    <string name="event_injury">פציעה</string>
+    <string name="event_attack">תקיפה</string>
+    <string name="event_death">מוות</string>
+    <string name="event_pregnancy">הריון</string>
+    <string name="event_suspected_abortion">חשד להפלה</string>
+    <string name="predator_wolf">זאב</string>
+    <string name="predator_jackal">תן</string>
+    <string name="predator_dog">כלב</string>
+    <string name="treatment_type_vaccine">חיסון</string>
+    <string name="treatment_type_medicine">תרופה</string>
+    <string name="treatment_type_action">פעולה</string>
+    <string name="actions_title">הוספה ל-%1$s</string>
+    <string name="action_event">אירוע</string>
+    <string name="action_event_hint">בעיה, פציעה, תקיפה, מוות</string>
+    <string name="action_treatment">טיפול / חיסון</string>
+    <string name="action_treatment_hint">תרופה, חיסון או פעולה</string>
+    <string name="action_history">היסטוריה</string>
+    <string name="action_history_hint">האירועים והטיפולים של הבהמה</string>
+    <string name="event_picker_title">מה קרה?</string>
+    <string name="event_kind_medical_hint">צליעה, עטין נפוח, בעיית עיניים…</string>
+    <string name="event_kind_injury_hint">פצע, רגל שבורה</string>
+    <string name="event_kind_attack_hint">זאב, תן, כלב</string>
+    <string name="event_kind_death_hint">הבהמה מתה</string>
+    <string name="event_date">תאריך</string>
+    <string name="event_problem_label">הבעיה</string>
+    <string name="event_problem_required">בחר את הבעיה</string>
+    <string name="event_injury_part_hint">איבר (למשל רגל שמאלית אחורית)</string>
+    <string name="event_injury_cause_hint">איך זה קרה (לא חובה)</string>
+    <string name="event_predator_label">מי תקף (לא חובה)</string>
+    <string name="event_predator_other_hint">איזו חיה</string>
+    <string name="event_death_cause_hint">סיבת המוות (לא חובה)</string>
+    <string name="event_notes_label">הערות</string>
+    <string name="event_notes_hint">מה קרה? (לא חובה)</string>
+    <string name="event_death_confirm_title">לרשום מוות?</string>
+    <string name="event_death_confirm_message">הבהמה %1$s תסומן כפגר. אפשר לשנות זאת בחלון העריכה.</string>
+    <string name="event_death_confirm_yes">רשום מוות</string>
+    <string name="event_saved">האירוע נשמר</string>
+    <string name="event_closed">האירוע נסגר</string>
+    <string name="treatment_saved">הטיפול נשמר</string>
+    <string name="history_save_failed">השמירה נכשלה, נסה שוב</string>
+    <string name="treatment_product_hint">שם התכשיר או מה בוצע</string>
+    <string name="treatment_dose_hint">מינון (למשל 5 מ״ל)</string>
+    <string name="treatment_product_required">כתוב את שם התכשיר או מה בוצע</string>
+    <string name="treatment_for_event">עבור הבעיה</string>
+    <string name="treatment_next_dose">המנה הבאה</string>
+    <string name="treatment_next_dose_none">לא נקבעה</string>
+    <string name="treatment_next_dose_clear">נקה</string>
+    <string name="treatment_notes_hint">הערות (לא חובה)</string>
+    <string name="history_title_cow">היסטוריה %1$s</string>
+    <string name="history_add">+ הוסף</string>
+    <string name="history_empty_cow">עדיין לא נרשם דבר לבהמה הזו</string>
+    <string name="history_filter_all">הכול</string>
+    <string name="history_filter_events">אירועים</string>
+    <string name="history_filter_treatments">טיפולים</string>
+    <string name="history_filter_calvings">המלטות</string>
+    <string name="history_open_title">פתוחים עכשיו</string>
+    <string name="history_rest_title">קודם</string>
+    <string name="event_status_untreated">לא מטופל</string>
+    <string name="event_status_treated">בטיפול</string>
+    <string name="event_status_open">פתוח</string>
+    <string name="event_status_closed">נסגר ב-%1$s</string>
+    <string name="history_add_treatment">הוסף טיפול</string>
+    <string name="history_close_event">סגור אירוע</string>
+    <string name="history_close_event_message">%1$s של %2$s הסתיים וייסגר.</string>
+    <string name="history_next_dose">מנה הבאה: %1$s</string>
+    <string name="history_calving">המלטה</string>
+    <string name="history_calving_litter">המלטה · נולדו %1$d</string>
+    <string name="history_treatment_line">• %1$s · %2$s</string>
+    <!-- איפה הבהמה הייתה בזמן הטיפול (טופס הטיפול וההיסטוריה) -->
+    <string name="treatment_location_label">איפה הפרה נמצאת</string>
+    <string name="treatment_location_hint">למשל: במכלאה</string>
+    <string name="place_pen">במכלאה</string>
+    <string name="place_pasture">במרעה</string>
+    <string name="place_barn">ברפת</string>
+    <string name="history_location">מיקום: %1$s</string>
+    <!-- הריון וחשד להפלה: התפריט, הטופס, הצ'יפים וההיסטוריה -->
+    <string name="event_kind_pregnancy_hint">הרבעה, בדיקת וטרינר</string>
+    <string name="event_kind_abortion_hint">פרה שאולי הפילה</string>
+    <string name="event_date_pregnancy">תאריך ההרבעה (או היום שההריון התגלה)</string>
+    <string name="event_expected_label">תאריך המלטה צפוי</string>
+    <string name="event_expected_note">מחושב מתאריך ההרבעה. אפשר לשנות או לנקות.</string>
+    <string name="event_expected_none">לא נקבע</string>
+    <string name="event_chip_pregnancy_days">%1$s · המלטה בעוד %2$d ימים</string>
+    <string name="event_chip_pregnancy_today">%1$s · המלטה צפויה היום</string>
+    <string name="event_chip_pregnancy_late">%1$s · עברו %2$d ימים מהצפוי</string>
+    <string name="event_chip_awaiting">%1$s · ממתין לבדיקה</string>
+    <string name="event_status_awaiting">ממתין לבדיקה</string>
+    <string name="event_status_near">קרובה להמלטה</string>
+    <string name="event_detail_mating">הרבעה: %1$s</string>
+    <string name="event_detail_expected">המלטה צפויה: %1$s</string>
+    <string name="event_detail_abortion_confirmed">ההפלה אושרה</string>
+    <string name="event_detail_abortion_ruled_out">החשד נשלל</string>
+    <string name="abortion_resolve_title">מה נקבע?</string>
+    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת כהמלטה בלי עגל.</string>
+    <string name="abortion_confirmed">ההפלה אושרה</string>
+    <string name="abortion_ruled_out">נשלל</string>
+    <string name="title_with_number">%1$s %2$s</string>
+    <!-- המלטה מכרטיס של אם: הבחירה (עגל חי, עגל מת, הפלה), חלון ההפלה וההיסטוריה -->
+    <string name="event_calving">המלטה</string>
+    <string name="event_kind_calving_hint">עגל חי, עגל מת או הפלה</string>
+    <string name="calving_choice_title">המלטה של %1$s</string>
+    <string name="calving_choice_alive">עגל חי</string>
+    <string name="calving_choice_alive_hint">פותח את מסך הפרה החדשה עם האם כבר נבחרת</string>
+    <string name="calving_choice_dead">עגל שנולד מת</string>
+    <string name="calving_choice_dead_hint">נרשם כהמלטה בלי עגל</string>
+    <string name="calving_choice_aborted">הפלה</string>
+    <string name="calving_choice_aborted_hint">נרשמת כהמלטה בלי עגל, ולא נספרת</string>
+    <string name="calving_aborted_title">הפלה</string>
+    <string name="calving_aborted_message">הפלה של %1$s תירשם כהמלטה בלי עגל. היא לא נספרת במספר ההמלטות, וההריון של הפרה מסתיים.</string>
+    <string name="calving_aborted_save">רשום הפלה</string>
+    <string name="calving_aborted_saved">ההפלה נרשמה</string>
+    <string name="history_calving_dead">המלטה · עגל נולד מת</string>
+    <string name="history_calving_aborted">הפלה</string>
+    <string name="history_calving_calves">עגלים: %1$s</string>
+    <!-- מסך ההמלטה, מסך הוספת הפרה, חלון בחירת האם ושני הכפתורים של הרשימה -->
+    <string name="calving_screen_title">המלטה</string>
+    <string name="calving_mother_label">אמא</string>
+    <string name="mother_unknown">לא ידוע</string>
+    <string name="calving_mother_missing">האמא לא נמצאה ברשימה</string>
+    <string name="mother_pick_title">מי האמא?</string>
+    <string name="mother_pick_voice">אמור את מספר האמא</string>
+    <string name="mother_pick_hint">מספר האמא</string>
+    <string name="mother_pick_none">אין אמא עם המספר הזה</string>
+    <string name="location_failed">לא ניתן היה למצוא את המיקום</string>
+    <string name="card_mom_unknown">אמא: לא ידוע</string>
+    <!-- הפלוס הצף הקטן של הרשימה ושתי האפשרויות שלו -->
+    <string name="fab_add">הוספה לעדר</string>
+    <string name="fab_calving">המלטה</string>
+    <string name="fab_add_animal">הוסף פרה</string>
+    <!-- הרשימה הקצרה "אירועים וטיפולים אחרונים" בחלון העריכה (היא החליפה את תגיות בעיות הבריאות) -->
+    <string name="edit_section_recent">אירועים וטיפולים אחרונים</string>
+    <string name="edit_add_treatment">+ טיפול</string>
+    <string name="event_row_on_day">%1$s · %2$s</string>
+    <string name="filter_pregnant">הריוניות</string>
+    <string name="card_nursing">אמא</string>
+    <string name="filter_nursing">אמהות</string>
+    <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
+    <string name="filter_bar_attention">טיפול</string>
+    <string name="filter_bar_calves_not_seen">עגלים לא נראו</string>
+    <string name="filter_bar_with_count">%1$s\n%2$d</string>
+    <!-- the screen of the added animal: the fields of the list of fields for Ofer (where it came from, its age, the purchase, its state, group, tag, health) -->
+    <string name="birth_date_unknown">לא ידוע</string>
+    <string name="add_origin_label">מקור</string>
+    <string name="add_origin_born">נולדה בעדר</string>
+    <string name="add_origin_bought">נקנתה</string>
+    <string name="add_age_label">גיל משוער</string>
+    <string name="add_age_hint">אם לא ידוע תאריך הלידה</string>
+    <string name="add_age_years">%d שנים</string>
+    <string name="add_age_year_one">שנה</string>
+    <string name="add_purchase_label">פרטי הרכישה</string>
+    <string name="add_seller_hint">ממי נקנתה</string>
+    <string name="add_purchase_date_hint">תאריך הרכישה</string>
+    <string name="add_price_hint">מחיר הרכישה</string>
+    <string name="add_calvings_before_label">מספר המלטות קודמות (אם ידוע)</string>
+    <string name="add_state_label">מצב נוכחי</string>
+    <string name="add_state_pregnant">בהריון</string>
+    <string name="add_state_empty">ריקה</string>
+    <string name="add_group_label">קבוצה</string>
+    <string name="add_group_hint">שם הקבוצה (לא חובה)</string>
+    <string name="add_tag_label">תג אלקטרוני</string>
+    <string name="add_tag_hint">מספר התג (לא חובה)</string>
+    <string name="add_health_label">בעיות בריאות ידועות</string>
+    <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
+    <string name="action_weaned">נגמל</string>
+    <string name="action_weaned_hint">העגל לא יונק יותר, והאמא כבר לא מסומנת כאמא</string>
+    <string name="weaned_confirm_title">העגל נגמל?</string>
+    <string name="weaned_confirm_message">העגל (%1$s) נגמל ולא יונק יותר? האמא תפסיק להיות מסומנת כאמא.</string>
+    <string name="weaned_confirm_yes">נגמל</string>
+    <string name="weaned_saved">העגל סומן כנגמל</string>
+    <string name="action_leave_herd">יציאה מהעדר</string>
+    <string name="action_leave_herd_hint">נמכרה, הועברה או יצאה מהעדר בדרך אחרת</string>
+    <string name="leave_herd_title">יציאה מהעדר: %1$s</string>
+    <string name="leave_herd_sold">נמכרה</string>
+    <string name="leave_herd_sold_hint">יצאה מהעדר בעקבות מכירה</string>
+    <string name="leave_herd_given">הועברה / נמסרה</string>
+    <string name="leave_herd_given_hint">עברה לעדר אחר או נמסרה</string>
+    <string name="leave_herd_other">אחר</string>
+    <string name="leave_herd_other_hint">סיבה אחרת (מוות נרשם כאירוע מוות)</string>
+    <string name="leave_herd_confirm_title">להוציא מהעדר?</string>
+    <string name="leave_herd_confirm_message">%1$s תוסר מהרשימה (%2$s). ההיסטוריה שלה נשמרת בשרת. להמשיך?</string>
+    <string name="leave_herd_confirm_yes">הוצא מהעדר</string>
+    <string name="leave_herd_saved">הוצאה מהעדר</string>
+    <!-- the settings tab -->
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_login">התחברות</string>
+    <string name="settings_not_logged_in">לא מחובר</string>
+    <string name="settings_back">‹ חזרה להגדרות</string>
+    <string name="settings_closed_days_title">ימים לאירועים סגורים</string>
+    <string name="settings_closed_days_hint">כמה ימים אירוע שנסגר עוד מופיע בכרטיס של הפרה (אחר כך הוא רק בהיסטוריה)</string>
+    <string name="settings_closed_days_one">יום אחד</string>
+    <string name="settings_closed_days_many">%d ימים</string>
+    <!-- the list of the calvings of a mother, and the ways between a mother and her calves -->
+    <string name="calvings_list_title">המלטות: %1$s</string>
+    <string name="calving_row_calf">עגל %1$s</string>
+    <string name="calving_row_calf_missing">עגל (לא ברשימה)</string>
+    <string name="calving_row_dead">עגל מת</string>
+    <string name="calving_row_aborted">הפלה</string>
+    <string name="calving_row_litter">%1$d עגלים</string>
+    <string name="calvings_list_empty">אין המלטות רשומות</string>
+    <string name="calvings_list_before">המלטות לפני שהצטרפה לעדר: %1$d</string>
+    <string name="mom_not_in_list">האמא לא נמצאת ברשימה</string>
+    <string name="calf_not_in_list">העגל לא נמצא ברשימה</string>
+    <string name="cow_view_edit">עריכה</string>
+    <string name="cow_view_close">סגירה</string>
+    <string name="calving_row_calves">%1$d עגלים</string>
+    <string name="calvings_back">חזרה להמלטות</string>
+    <string name="card_mom_seen_calf_not">האמא נראתה, העגל לא</string>
+    <string name="card_calf_not_seen">העגל לא נראה</string>
+    <string name="attention_calf_mom_seen">עגלים שהאמא נראתה והם לא</string>
+    <!-- the grid of the quick mark -->
+    <string name="view_mode_button">מעבר בין כרטיסים לטבלה</string>
+    <string name="cows_count_seen">נראו %1$d/%2$d</string>
+    <string name="grid_legend_mom_seen">כתום עם עין: האמא נראתה והעגל עדיין לא</string>
+    <string name="grid_legend_calf_seen">משולש: העגל נראה והאמא עדיין לא</string>
+    <!-- deleting an animal -->
+    <string name="delete_cow_button">מחיקת פרה</string>
+    <string name="delete_cow_confirm_title">למחוק את הפרה לצמיתות?</string>
+    <string name="delete_cow_confirm_message">%1$s תימחק יחד עם התמונה, האירועים וההמלטות שלה. אי אפשר לשחזר. אם היא רק יצאה מהעדר (נמכרה, הועברה), עדיף "יציאה מהעדר" מתפריט ה"+ אירוע", כך ההיסטוריה נשמרת.</string>
+    <string name="delete_cow_confirm_yes">מחק</string>
+    <string name="delete_cow_done">הפרה נמחקה</string>
+    <string name="card_calf_chip">עגל %1$s</string>
+    <string name="card_calf_seen_mom_not">העגל נראה, האמא לא</string>
 </resources>

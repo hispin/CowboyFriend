@@ -3,6 +3,7 @@
      attention, the health problems, births and deaths by year, the trend of the tours and the heat map; the share buttons
      (text, PDF) stay at the bottom. llDashContent is also what is drawn into the PDF. see layout-land for landscape -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ww_parchment"
@@ -25,7 +26,7 @@
             android:layout_height="28dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_tour_flag"
-            android:tint="@color/ww_brass_light" />
+            app:tint="@color/ww_brass_light" />
 
         <TextView
             android:layout_width="0dp"

@@ -1,6 +1,10 @@
 package com.israel.cowboyfriend
 
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Attack
+import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.Injury
+import com.israel.cowboyfriend.classes.MedicalProblem
+import com.israel.cowboyfriend.classes.Pregnancy
 import com.israel.cowboyfriend.classes.RanchStats
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -13,11 +17,11 @@ class RanchStatsTest {
 
     private fun born(year: Int) = Calendar.getInstance().apply { set(year, Calendar.JUNE, 15) }.timeInMillis
 
-    private fun cow(type: String, year: Int, dead: Boolean = false, lastSeen: Long? = now, health: List<String> = emptyList()): CowDetails {
-        val c = CowDetails(1, null, null, null, null, null, 1.0, 2.0, null, lastSeen, type, lastSeen, true)
+    private fun cow(type: String, year: Int, dead: Boolean = false, lastSeen: Long? = now, health: List<String> = emptyList()): Cow {
+        val c = Cow.create(1, null, null, null, null, null, 1.0, 2.0, null, lastSeen, type, lastSeen, true)
         c.isCorpse = dead
         c.created_at = born(year)
-        c.healthIssues = health
+        c.mirroredHealthIssues = health
         return c
     }
 
@@ -42,6 +46,35 @@ class RanchStatsTest {
         assertEquals(2, stats.cowsWithHealthProblem)
         assertEquals("lameness" to 2, stats.healthByCode.first())
         assertEquals(1, stats.healthByCode.first { it.first == "other" }.second)
+    }
+
+    @Test
+    fun theProblemsComeFromTheOpenEventsAndAnInjuryAndAnAttackAreCounted() {
+        val lame = cow("פרה", 2020).also {
+            it.events = listOf(
+                MedicalProblem(1, now, healthIssueCode = "lameness").also { e -> e.id = "e-1" },
+                //a pregnancy is a state and not a problem; a problem that was closed is not counted
+                Pregnancy(1, now - day),
+                MedicalProblem(1, now - 5 * day, healthIssueCode = "eye").also { e -> e.id = "e-2"; e.close(now - day) }
+            )
+        }
+        val hurt = cow("פרה", 2021).also {
+            it.events = listOf(Injury(1, now), MedicalProblem(1, now, healthIssueCode = "lameness").also { e -> e.id = "e-3" })
+        }
+        val attacked = cow("פרה", 2022).also { it.events = listOf(Attack(1, now, predator = "wolf")) }
+        val healthy = cow("פרה", 2023).also { it.events = listOf(Pregnancy(1, now)) }
+
+        val stats = RanchStats(listOf(lame, hurt, attacked, healthy), now)
+
+        assertEquals(mapOf("lameness" to 2, "injury" to 1, "attack" to 1), stats.healthByCode.toMap())
+        //the cows that need attention because of a problem: three (the pregnant one does not)
+        assertEquals(3, stats.cowsWithHealthProblem)
+    }
+
+    @Test
+    fun anOldCowThatHasOnlyTheColumnOfProblemsIsCountedWithoutPregnant() {
+        val stats = RanchStats(listOf(cow("פרה", 2020, health = listOf("pregnant", "eye"))), now)
+        assertEquals(listOf("eye" to 1), stats.healthByCode)
     }
 
     @Test

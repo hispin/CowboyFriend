@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One row of "needs attention" in the tour summary: a rust icon, the name of the problem and the number of cows -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
@@ -12,7 +13,7 @@
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:contentDescription="@null"
-        android:tint="@color/ww_rust_dark" />
+        app:tint="@color/ww_rust_dark" />
 
     <TextView
         android:id="@+id/tvIssueLabel"

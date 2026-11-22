@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The form that the two screens "calving" (a new calf of a mother) and "add an animal" (a bought or an existing animal) share: the date, the photo,
+     the number, the gender, the comments, the place and the save button. what only one of the screens has is put into three slots by its code
+     (llSlotTop, llSlotAfterPhoto, llSlotAfterGender): the mother and how the calving went for the calving, the type and the number of calvings
+     for an added animal. it is a column of blocks inside a scroll view, so a block can be hidden by the code without moving the others.
+     fixed overlays (loading and result) and the close button are at the end and stay in place -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment">
+
+    <ScrollView
+        android:id="@+id/svAnimalForm"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- full-bleed desert banner (negative side margins cancel the padding of the form) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginStart="-16dp"
+                android:layout_marginEnd="-16dp"
+                android:background="@drawable/shape_ww_banner_sky">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_scene_banner" />
+
+                <!-- the close button: the form is a full screen window, this goes back to the list -->
+                <ImageButton
+                    android:id="@+id/ibAnimalFormClose"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="10dp"
+                    android:background="@drawable/shape_ww_photo_ring"
+                    android:contentDescription="@string/close"
+                    android:elevation="6dp"
+                    android:padding="0dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_large_close_badge" />
+            </FrameLayout>
+
+            <!-- the name of the ranch and, opposite to it, the date plaque (a tap opens the date window) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp">
+
+                <TextView
+                    android:id="@+id/tvBrand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="start|center_vertical"
+                    android:alpha="0.75"
+                    android:fontFamily="@font/rye_regular"
+                    android:letterSpacing="0.08"
+                    android:text="RANCH №7"
+                    android:textColor="@color/ww_saddle_dark"
+                    android:textDirection="ltr"
+                    android:textSize="14sp"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/tvDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="16dp"
+                    android:background="@drawable/shape_ww_date_tag_bg"
+                    android:clickable="true"
+                    android:contentDescription="@string/date_change_description"
+                    android:drawablePadding="8dp"
+                    android:elevation="8dp"
+                    android:focusable="true"
+                    android:fontFamily="@font/rye_regular"
+                    android:paddingStart="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="5dp"
+                    android:rotation="-3"
+                    android:textColor="@color/ww_brass_light"
+                    app:drawableStartCompat="@drawable/ic_chip_calendar"
+                    app:drawableTint="@color/ww_brass_light"
+                    tools:text="22/6" />
+            </FrameLayout>
+
+            <!-- slot: what only the calving has at the top (the mother, who cannot be changed) -->
+            <LinearLayout
+                android:id="@+id/llSlotTop"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/take_picture" />
+
+            <!-- camera button next to the polaroid style photo preview -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ciTakePicture"
+                    style="@style/button_style"
+                    android:layout_width="108dp"
+                    android:layout_height="108dp"
+                    android:elevation="8dp"
+                    android:src="@drawable/ic_camera_badge"
+                    app:civ_border_width="0dp" />
+
+                <ImageView
+                    android:id="@+id/ivTakePicture"
+                    android:layout_width="136dp"
+                    android:layout_height="132dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/shape_ww_photo_frame"
+                    android:clipToOutline="true"
+                    android:contentDescription="@string/take_picture"
+                    android:cropToPadding="true"
+                    android:elevation="8dp"
+                    android:foreground="@drawable/ic_photo_pin"
+                    android:foregroundGravity="top|center_horizontal"
+                    android:padding="8dp"
+                    android:paddingBottom="24dp"
+                    android:rotation="-3"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_photo_placeholder"
+                    tools:targetApi="31" />
+            </LinearLayout>
+
+            <!-- slot: what only the added animal has after the photo (the type) -->
+            <LinearLayout
+                android:id="@+id/llSlotAfterPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="@string/number_cow" />
+
+            <!-- the number: the voice button and the 3-digit odometer (the hidden field holds the value that the voice writes to) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ciNumberOfCalf"
+                    style="@style/button_style"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:elevation="8dp"
+                    android:src="@drawable/ic_mic_badge"
+                    app:civ_border_width="0dp" />
+
+                <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+                    android:id="@+id/odoNumberOfCalf"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:elevation="8dp" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etNumberOfCalf"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:inputType="numberDecimal"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="@string/gender_cow" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ciGenderOfCalf"
+                    style="@style/button_style"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:elevation="8dp"
+                    android:src="@drawable/ic_mic_badge"
+                    app:civ_border_width="0dp" />
+
+                <Spinner
+                    android:id="@+id/spGenderCalf"
+                    android:layout_width="110dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/shape_ww_spinner_bg"
+                    android:entries="@array/gender_options"
+                    android:popupBackground="@drawable/shape_ww_spinner_bg"
+                    android:spinnerMode="dropdown"
+                    android:theme="@style/ww_spinnerTheme" />
+            </LinearLayout>
+
+            <!-- slot: what each screen has after the gender (the calving: with the mother and how it went; the added animal: the number of calvings) -->
+            <LinearLayout
+                android:id="@+id/llSlotAfterGender"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="@string/comments" />
+
+            <!-- the comments: the voice button first, then the field with the notebook lines -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ciComments"
+                    style="@style/button_style"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:elevation="8dp"
+                    android:src="@drawable/ic_mic_badge"
+                    app:civ_border_width="0dp" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etComments"
+                    style="@style/Ww.EditText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/shape_ww_ledger_bg"
+                    android:gravity="top"
+                    android:imeOptions="flagNoExtractUi"
+                    android:inputType="text|textMultiLine"
+                    android:lineSpacingExtra="6dp"
+                    android:lines="3"
+                    android:minLines="3"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
+                    android:scrollHorizontally="false"
+                    android:scrollbars="vertical"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- the place: the button, and the icon and the text that say whether it was saved; the coordinates are in hidden holders -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnSaveLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:elevation="6dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:text="@string/save_location"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    app:backgroundTint="@color/ww_turquoise"
+                    app:icon="@drawable/ic_pin_btn"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconTint="@null"
+                    app:strokeColor="@color/ww_iron"
+                    app:strokeWidth="2dp" />
+
+                <ImageView
+                    android:id="@+id/ivLocationStatus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_location_unsaved" />
+
+                <TextView
+                    android:id="@+id/tvLocationStatus"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/heebo_bold"
+                    android:text="@string/location_not_saved"
+                    android:textColor="@color/ww_rust_dark"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvLocationLatitude"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvLocationLongitude"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- the ear tag (round checkbox): shown for a calf only, the code hides it for another type -->
+            <androidx.appcompat.widget.AppCompatCheckBox
+                android:id="@+id/cbEarTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="26dp"
+                android:button="@drawable/checkbox_selector"
+                android:buttonTint="@null"
+                android:fontFamily="@font/heebo_bold"
+                android:paddingStart="8dp"
+                android:text="@string/marked_tag"
+                android:textColor="@color/ww_ink"
+                android:textSize="18sp"
+                app:buttonTint="@null"
+                tools:ignore="RtlSymmetry" />
+
+            <!-- the save button, centered; clipChildren is off so its shadow is not cut -->
+            <FrameLayout
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/ciSave"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:elevation="8dp"
+                    android:src="@drawable/ic_horseshoe_badge"
+                    app:civ_border_width="0dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:elevation="12dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:paddingBottom="14dp"
+                    android:text="@string/save"
+                    android:textColor="@color/ww_saddle_dark"
+                    android:textSize="18sp" />
+            </FrameLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- the close button: the form is a full screen window, this goes back to the list -->
+
+    <!-- fixed loading overlay (does not scroll with the form), blocks touches while saving -->
+    <FrameLayout
+        android:id="@+id/loadingOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#990F0905"
+        android:clickable="true"
+        android:elevation="20dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/shape_ww_voice_card"
+            android:elevation="12dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="40dp"
+            android:paddingTop="30dp"
+            android:paddingEnd="40dp"
+            android:paddingBottom="26dp">
+
+            <ImageView
+                android:id="@+id/ivLoadingSpinner"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:contentDescription="@null"
+                android:src="@drawable/avd_ww_loading" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/heebo_bold"
+                android:text="@string/saving_cow"
+                android:textColor="@color/ww_ink"
+                android:textSize="18sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- fixed result message at the bottom, slides in after a save and hides itself -->
+    <LinearLayout
+        android:id="@+id/resultBanner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="28dp"
+        android:background="@drawable/shape_ww_result_banner"
+        android:elevation="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivResultIcon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/tvResultText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="@font/heebo_bold"
+            android:textColor="@color/ww_parchment"
+            android:textSize="17sp" />
+    </LinearLayout>
+</FrameLayout>

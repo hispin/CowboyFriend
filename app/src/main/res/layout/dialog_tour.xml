@@ -3,6 +3,7 @@
      button (start / end the tour) and the tour history. the texts of the state are set by the code that opens it.
      see layout-land/dialog_tour.xml for landscape -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="12dp">
@@ -30,7 +31,7 @@
                 android:layout_height="28dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_tour_flag"
-                android:tint="@color/ww_saddle_dark" />
+                app:tint="@color/ww_saddle_dark" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -112,8 +113,8 @@
                 android:layout_weight="1"
                 android:background="@drawable/shape_ww_btn_rect_sand"
                 android:drawablePadding="8dp"
-                android:drawableStart="@drawable/ic_tour_history"
-                android:drawableTint="@color/ww_ink"
+                app:drawableStartCompat="@drawable/ic_tour_history"
+                app:drawableTint="@color/ww_ink"
                 android:elevation="3dp"
                 android:fontFamily="@font/heebo_bold"
                 android:gravity="center"
@@ -134,8 +135,8 @@
                 android:layout_weight="1"
                 android:background="@drawable/shape_ww_btn_rect_sand"
                 android:drawablePadding="8dp"
-                android:drawableStart="@drawable/ic_tour_flag"
-                android:drawableTint="@color/ww_ink"
+                app:drawableStartCompat="@drawable/ic_tour_flag"
+                app:drawableTint="@color/ww_ink"
                 android:elevation="3dp"
                 android:fontFamily="@font/heebo_bold"
                 android:gravity="center"

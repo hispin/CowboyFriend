@@ -19,7 +19,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
 import com.bumptech.glide.signature.ObjectKey
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.global.DialogSizing
 import com.israel.cowboyfriend.global.shareImageFile
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
@@ -263,7 +263,7 @@ class CowPhotoDialogFragment : DialogFragment() {
         private const val ONE_DAY_MILLIS = 24L * 60 * 60 * 1000
 
         //the window for [cow]: only its id and number travel in the arguments
-        fun newInstance(cow: CowDetails) = CowPhotoDialogFragment().apply {
+        fun newInstance(cow: Cow) = CowPhotoDialogFragment().apply {
             arguments = Bundle().apply {
                 putInt(ARG_COW_ID, cow.id ?: -1)
                 putInt(ARG_COW_NUMBER, cow.number ?: -1)

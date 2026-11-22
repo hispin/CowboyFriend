@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the screen of the added animal has after the gender (slot llSlotAfterGender): the number of calvings, for a first-cow and a cow (the code hides
+     this block for another type). the voice button, a 2-digit odometer, and the hidden field that the voice writes to -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/llAddCalvings"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="@string/add_calvings_before_label" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/ciNumberOfCalvings"
+            style="@style/button_style"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:elevation="8dp"
+            android:src="@drawable/ic_mic_badge"
+            app:civ_border_width="0dp" />
+
+        <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+            android:id="@+id/odoNumberOfCalvings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:elevation="8dp"
+            app:digitCount="2" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etNumberOfCalvings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

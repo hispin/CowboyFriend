@@ -1,14 +1,250 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The settings tab: the login, the language, and how many days a closed event stays on the card of an animal. the login screen opens over this
+     screen (flLoginHost) with a way back. every choice is a sand row in the style of the rows of the other windows -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".UI.SettingsFragment">
+    android:background="@color/ww_parchment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_extrabold"
+                android:text="@string/settings_title"
+                android:textColor="@color/ww_ink"
+                android:textSize="26sp" />
+
+            <!-- the login: who is logged in (or that nobody is); a tap opens the login screen. every row has a soft round badge with an icon in its own color -->
+            <LinearLayout
+                android:id="@+id/rowSettingsLogin"
+                style="@style/Ww.EditRow"
+                android:layout_marginTop="18dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/shape_settings_icon_turquoise"
+                    android:contentDescription="@null"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_settings_person"
+                    app:tint="@color/ww_turquoise_dark" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:text="@string/settings_login"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsLoginValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/heebo_medium"
+                        android:textColor="@color/ww_turquoise_dark"
+                        android:textSize="15sp"
+                        tools:text="user@example.com" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- the language: the one in use; a tap opens the list of the languages -->
+            <LinearLayout
+                android:id="@+id/rowSettingsLanguage"
+                style="@style/Ww.EditRow"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/shape_settings_icon_brass"
+                    android:contentDescription="@null"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_globe"
+                    app:tint="@color/ww_saddle_dark" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:text="@string/language_title"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/tvSettingsLanguageValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/heebo_medium"
+                        android:textColor="@color/ww_saddle_dark"
+                        android:textSize="15sp"
+                        tools:text="עברית" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- the days a closed event is still shown on the card of the animal: minus, the days, plus -->
+            <LinearLayout
+                style="@style/Ww.EditRow"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/shape_settings_icon_rust"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_chip_calendar"
+                        app:tint="@color/ww_rust_dark" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/heebo_extrabold"
+                            android:text="@string/settings_closed_days_title"
+                            android:textColor="@color/ww_ink"
+                            android:textSize="19sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/heebo_medium"
+                            android:text="@string/settings_closed_days_hint"
+                            android:textColor="@color/ww_ink_soft"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnClosedDaysMinus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/shape_ww_btn_rect_sand"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:gravity="center"
+                        android:text="−"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="26sp" />
+
+                    <TextView
+                        android:id="@+id/tvClosedDays"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:gravity="center"
+                        android:textColor="@color/ww_rust_dark"
+                        android:textSize="20sp"
+                        tools:text="14 ימים" />
+
+                    <TextView
+                        android:id="@+id/btnClosedDaysPlus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/shape_ww_btn_rect_sand"
+                        android:fontFamily="@font/heebo_extrabold"
+                        android:gravity="center"
+                        android:text="+"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="26sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- the login screen over the settings: a way back at the top, and the login fragment below it (added by the code) -->
+    <LinearLayout
+        android:id="@+id/flLoginHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ww_parchment"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnLoginBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:background="@drawable/shape_ww_btn_rect_sand"
+            android:fontFamily="@font/heebo_bold"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/settings_back"
+            android:textColor="@color/ww_ink"
+            android:textSize="16sp" />
+
+        <FrameLayout
+            android:id="@+id/flLoginContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
 </FrameLayout>

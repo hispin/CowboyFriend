@@ -28,8 +28,8 @@ public class TouchImageView extends androidx.appcompat.widget.AppCompatImageView
     Matrix matrix;
     int mode = NONE;
     PointF last = new PointF();
-    PointF start = new PointF();
-    float minScale = 1f;
+    final PointF start = new PointF();
+    final float minScale = 1f;
     float maxScale = 15f;
     float[] m;
     int viewWidth, viewHeight;
@@ -358,7 +358,7 @@ public class TouchImageView extends androidx.appcompat.widget.AppCompatImageView
 
             if (origWidth * saveScale <= viewWidth || origHeight * saveScale <= viewHeight)
 
-                matrix.postScale(mScaleFactor, mScaleFactor, viewWidth / 2, viewHeight / 2);
+                matrix.postScale(mScaleFactor, mScaleFactor, viewWidth / 2f, viewHeight / 2f);
 
             else
 

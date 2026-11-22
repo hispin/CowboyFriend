@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the history of a cow: an event (with the treatments that point to it under it), a treatment of its own, or a calving. the top band,
+     the status chip, the detail line, the nested treatments and the two buttons are shown by the adapter only when the row needs them -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="8dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="8dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/shape_ww_card_bg"
+    android:clipToOutline="true"
+    android:elevation="4dp"
+    android:orientation="vertical"
+    tools:targetApi="31">
+
+    <!-- top band: rust = a problem that is open and not treated, amber = treated, brass = another open event, turquoise = a treatment, grey brown = closed -->
+    <View
+        android:id="@+id/vHistoryStrip"
+        android:layout_width="match_parent"
+        android:layout_height="7dp"
+        android:background="@color/ww_brass" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvHistoryTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/heebo_extrabold"
+                android:textColor="@color/ww_ink"
+                android:textSize="19sp"
+                tools:text="צליעה / הליכה לא יציבה" />
+
+            <!-- open / closed, or "treated" -->
+            <TextView
+                android:id="@+id/tvHistoryStatus"
+                style="@style/Ww.StatusChip"
+                android:layout_marginStart="8dp"
+                android:visibility="gone"
+                tools:text="פתוח" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHistoryDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/heebo_medium"
+            android:textColor="@color/ww_ink_soft"
+            android:textDirection="ltr"
+            android:textSize="14sp"
+            tools:text="09/11/26" />
+
+        <TextView
+            android:id="@+id/tvHistoryDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/heebo_medium"
+            android:lineSpacingExtra="3dp"
+            android:textColor="@color/ww_ink"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:text="רגל שמאלית אחורית · גדר" />
+
+        <!-- the treatments of an event, one line each (added by the adapter) -->
+        <LinearLayout
+            android:id="@+id/llHistoryTreatments"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- the actions of an open event -->
+        <LinearLayout
+            android:id="@+id/llHistoryActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnHistoryAddTreatment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/shape_ww_btn_rect_brass"
+                android:elevation="3dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:paddingStart="18dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="7dp"
+                android:text="@string/history_add_treatment"
+                android:textColor="@color/ww_iron"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnHistoryCloseEvent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="3dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:paddingStart="18dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="7dp"
+                android:text="@string/history_close_event"
+                android:textColor="@color/ww_rust_dark"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

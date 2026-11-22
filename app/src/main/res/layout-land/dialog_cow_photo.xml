@@ -2,6 +2,7 @@
 <!-- Cow picture window (landscape): the picture on one side, and on the other side the title with the close button and the
      buttons. same ids as the portrait layout, so the same code serves both -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -14,6 +15,7 @@
         android:padding="10dp">
 
         <LinearLayout
+            android:baselineAligned="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/shape_ww_dialog_card_bg"
@@ -148,8 +150,8 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/shape_ww_btn_rect_brass"
                         android:drawablePadding="8dp"
-                        android:drawableStart="@drawable/ic_dialog_replace"
-                        android:drawableTint="@color/ww_iron"
+                        app:drawableStartCompat="@drawable/ic_dialog_replace"
+                        app:drawableTint="@color/ww_iron"
                         android:elevation="4dp"
                         android:fontFamily="@font/heebo_extrabold"
                         android:gravity="center"
@@ -178,8 +180,8 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/shape_ww_btn_rect_sand"
                         android:drawablePadding="8dp"
-                        android:drawableStart="@drawable/ic_dialog_share"
-                        android:drawableTint="@color/ww_ink"
+                        app:drawableStartCompat="@drawable/ic_dialog_share"
+                        app:drawableTint="@color/ww_ink"
                         android:elevation="4dp"
                         android:fontFamily="@font/heebo_bold"
                         android:gravity="center"

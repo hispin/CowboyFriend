@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One mother in the list of the window that chooses the mother: her number and the year of her birth, and her type -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Ww.EditRow"
+    android:layout_marginTop="6dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:fontFamily="@font/heebo_extrabold"
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="14dp"
+    android:textColor="@color/ww_ink"
+    android:textSize="20sp"
+    tools:text="12 ’24 · פרה" />

@@ -13,6 +13,7 @@
     android:layout_marginBottom="7dp"
     android:background="@drawable/shape_ww_card_bg"
     android:clipToOutline="true"
+    tools:targetApi="31"
     android:elevation="5dp"
     android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical">
@@ -69,6 +70,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/rye_regular"
                         android:textColor="@color/ww_ink"
+                        android:maxLines="1"
                         android:textDirection="ltr"
                         android:textSize="26sp"
                         tools:text="№ 123" />
@@ -81,6 +83,7 @@
                         android:layout_marginStart="10dp"
                         android:fontFamily="@font/rye_regular"
                         android:textColor="@color/ww_saddle"
+                        android:maxLines="1"
                         android:textDirection="ltr"
                         android:textSize="20sp"
                         tools:text="25" />
@@ -107,7 +110,7 @@
                 android:contentDescription="@string/cow_photo_open"
                 android:padding="9dp"
                 android:src="@drawable/ic_card_camera"
-                android:tint="@color/ww_saddle" />
+                app:tint="@color/ww_saddle" />
 
             <!-- edit badge: opens the edit window of this cow -->
             <ImageView
@@ -135,8 +138,33 @@
                 android:id="@+id/tvMonNum"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_info_bg"
-                android:drawableStart="@drawable/ic_chip_cow"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
                 tools:text="אמא 84" />
+
+            <!-- the calves that a mother is raising now (alive, not weaned): "calf 90 ’26", a tap opens the calf. up to three, the rest are not shown -->
+            <TextView
+                android:id="@+id/tvCalfLink1"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:visibility="gone"
+                tools:text="עגל 90 ’26" />
+
+            <TextView
+                android:id="@+id/tvCalfLink2"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:visibility="gone"
+                tools:text="עגל 91 ’26" />
+
+            <TextView
+                android:id="@+id/tvCalfLink3"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:visibility="gone"
+                tools:text="עגל 92 ’26" />
 
             <!-- seen today (green, check) / not seen today (amber, warning triangle) -->
             <TextView
@@ -148,14 +176,14 @@
             <TextView
                 android:id="@+id/tvWithMomStatus"
                 style="@style/Ww.StatusChip"
-                android:drawableStart="@drawable/ic_chip_cow"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
                 tools:text="עם אימו" />
 
             <!-- calves only: ear tag (green) / no ear tag (red) -->
             <TextView
                 android:id="@+id/tvEarTagStatus"
                 style="@style/Ww.StatusChip"
-                android:drawableStart="@drawable/ic_chip_tag"
+                app:drawableStartCompat="@drawable/ic_chip_tag"
                 tools:text="תג אוזן" />
 
             <!-- corpse stamp: dark plate with a cow skull, the card gets an iron top band -->
@@ -163,8 +191,8 @@
                 android:id="@+id/tvCorpseStamp"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_dead_bg"
-                android:drawableStart="@drawable/ic_chip_skull"
-                android:drawableTint="@color/ww_brass_light"
+                app:drawableStartCompat="@drawable/ic_chip_skull"
+                app:drawableTint="@color/ww_brass_light"
                 android:text="@string/corpse"
                 android:textColor="@color/ww_brass_light" />
 
@@ -172,7 +200,7 @@
                 android:id="@+id/tvLastDateLocation"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_info_bg"
-                android:drawableStart="@drawable/ic_chip_pin"
+                app:drawableStartCompat="@drawable/ic_chip_pin"
                 tools:text="21/07/26" />
 
             <!-- comment: "has a comment" (tap = the window with the comment, read aloud) / "no comment" (faded) -->
@@ -180,7 +208,7 @@
                 android:id="@+id/tvComment"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_info_bg"
-                android:drawableStart="@drawable/ic_chip_note"
+                app:drawableStartCompat="@drawable/ic_chip_note"
                 tools:text="יש הערה" />
 
             <!-- number of calvings: only for a first-cow and a cow (it is changed in the edit window) -->
@@ -188,9 +216,20 @@
                 android:id="@+id/tvCalvings"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_info_bg"
-                android:drawableStart="@drawable/ic_chip_cow"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
                 android:visibility="gone"
                 tools:text="המלטות: 3" />
+
+            <!-- a mother that calved and her calf is not weaned yet: "calving mother" (hidden otherwise) -->
+            <TextView
+                android:id="@+id/tvNursing"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_ok_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:text="@string/card_nursing"
+                android:textColor="@color/ww_turquoise_dark"
+                app:drawableTint="@color/ww_turquoise_dark"
+                android:visibility="gone" />
 
             <!-- offline: a change of this cow waits on the phone to be sent (faded, hidden once it was sent) -->
             <TextView
@@ -198,8 +237,52 @@
                 style="@style/Ww.StatusChip"
                 android:alpha="0.75"
                 android:background="@drawable/shape_ww_chip_info_bg"
-                android:drawableStart="@drawable/ic_chip_sync"
+                app:drawableStartCompat="@drawable/ic_chip_sync"
                 android:text="@string/card_pending"
+                android:visibility="gone" />
+
+            <!-- the mother of this calf was seen today and the calf was not (amber); a tap opens the mother -->
+            <TextView
+                android:id="@+id/tvMomSeenCalfNot"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_warn_bg"
+                android:text="@string/card_mom_seen_calf_not"
+                app:drawableStartCompat="@drawable/ic_chip_eye"
+                android:textColor="@color/ww_saddle_dark"
+                app:drawableTint="@color/ww_saddle_dark"
+                android:visibility="gone" />
+
+            <!-- the mother of a calf that was not seen today, while she was (amber); a tap opens the calf -->
+            <TextView
+                android:id="@+id/tvCalfNotSeen"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_warn_bg"
+                android:text="@string/card_calf_not_seen"
+                app:drawableStartCompat="@drawable/ic_chip_eye"
+                android:textColor="@color/ww_saddle_dark"
+                app:drawableTint="@color/ww_saddle_dark"
+                android:visibility="gone" />
+
+            <!-- the calf was seen today and its mother was not (on the calf; a tap opens the mother) -->
+            <TextView
+                android:id="@+id/tvCalfSeenMomNot"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_warn_bg"
+                android:text="@string/card_calf_seen_mom_not"
+                app:drawableStartCompat="@drawable/ic_chip_warning"
+                android:textColor="@color/ww_rust_dark"
+                app:drawableTint="@color/ww_rust_dark"
+                android:visibility="gone" />
+
+            <!-- the same on the mother: her calf was seen today and she was not (a tap opens the calf) -->
+            <TextView
+                android:id="@+id/tvMomNotSeen"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_warn_bg"
+                android:text="@string/card_calf_seen_mom_not"
+                app:drawableStartCompat="@drawable/ic_chip_warning"
+                android:textColor="@color/ww_rust_dark"
+                app:drawableTint="@color/ww_rust_dark"
                 android:visibility="gone" />
 
             <!-- a hard calving in the last days (rust): the cow is watched for the problems that follow it; hidden otherwise -->
@@ -207,10 +290,10 @@
                 android:id="@+id/tvHardCalving"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_bad_bg"
-                android:drawableStart="@drawable/ic_chip_health"
+                app:drawableStartCompat="@drawable/ic_chip_health"
                 android:text="@string/card_hard_calving"
                 android:textColor="@color/ww_rust_dark"
-                android:drawableTint="@color/ww_rust_dark"
+                app:drawableTint="@color/ww_rust_dark"
                 android:visibility="gone" />
 
             <!-- health problems (rust): the name of the problem, or the number of problems; tap = the list of them.
@@ -219,14 +302,49 @@
                 android:id="@+id/tvHealth"
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_bad_bg"
-                android:drawableStart="@drawable/ic_chip_health"
+                app:drawableStartCompat="@drawable/ic_chip_health"
                 android:visibility="gone"
                 tools:text="עטין נפוח" />
+
+            <!-- the events of the animal (the open ones first, then the ones that were closed lately), "+N" for the rest, and the last
+                 treatment: filled by CowCardEvents; a tap opens the history of the animal. hidden when there is nothing to show -->
+            <TextView
+                android:id="@+id/tvEvent1"
+                style="@style/Ww.StatusChip"
+                android:visibility="gone"
+                tools:text="צליעה · לא מטופל" />
+
+            <TextView
+                android:id="@+id/tvEvent2"
+                style="@style/Ww.StatusChip"
+                android:visibility="gone"
+                tools:text="עין · בטיפול" />
+
+            <TextView
+                android:id="@+id/tvEventMore"
+                style="@style/Ww.StatusChip"
+                android:visibility="gone"
+                tools:text="+2" />
+
+            <TextView
+                android:id="@+id/tvLastTreatment"
+                style="@style/Ww.StatusChip"
+                android:visibility="gone"
+                tools:text="טיפול אחרון: חיסון · 09/11" />
+
+            <!-- adds an event (a problem, an injury, an attack, a death) or a treatment, or opens the history: opens a small menu -->
+            <TextView
+                android:id="@+id/tvAddEvent"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_add_bg"
+                android:fontFamily="@font/heebo_extrabold"
+                android:text="@string/card_add_event"
+                android:textColor="@color/ww_iron" />
 
             <androidx.constraintlayout.helper.widget.Flow
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:constraint_referenced_ids="tvPending,tvGender,tvMonNum,tvCalvings,tvHardCalving,tvLastSeen,tvHealth,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment"
+                app:constraint_referenced_ids="tvPending,tvGender,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvAddEvent"
                 app:flow_horizontalAlign="start"
                 app:flow_horizontalBias="0"
                 app:flow_horizontalGap="8dp"

@@ -16,7 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.chip.ChipGroup
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.widget.TrendBarsView
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.HealthIssues
 import com.israel.cowboyfriend.classes.RanchStats
 import com.israel.cowboyfriend.classes.TourSummary
@@ -66,7 +66,7 @@ class RanchDashboardDialogFragment : DialogFragment() {
     }
 
     //calculates the numbers of the cows and shows them
-    private fun showStats(cows: List<CowDetails>) {
+    private fun showStats(cows: List<Cow>) {
         val view = rootView ?: return
         val stats = RanchStats(cows)
         this.stats = stats
@@ -114,8 +114,9 @@ class RanchDashboardDialogFragment : DialogFragment() {
         val list = view.findViewById<LinearLayout>(R.id.llDashHealth)
         list.removeAllViews()
         val title = view.findViewById<TextView>(R.id.tvDashHealthTitle)
-        title.text = getString(R.string.dash_health) +
-                if (stats.cowsWithHealthProblem > 0) " · " + getString(R.string.dash_health_count, stats.cowsWithHealthProblem) else ""
+        title.text = if (stats.cowsWithHealthProblem > 0) {
+            getString(R.string.dash_title_with_count, getString(R.string.dash_health), getString(R.string.dash_health_count, stats.cowsWithHealthProblem))
+        } else getString(R.string.dash_health)
         view.findViewById<View>(R.id.tvDashHealthEmpty).visibility = if (stats.healthByCode.isEmpty()) View.VISIBLE else View.GONE
         val max = stats.healthByCode.maxOfOrNull { it.second } ?: 1
         for ((code, count) in stats.healthByCode.take(MAX_ROWS)) {
@@ -196,7 +197,7 @@ class RanchDashboardDialogFragment : DialogFragment() {
     }
 
     private fun attentionIcon(key: String): Int = when (key) {
-        "calf_without_mom" -> R.drawable.ic_chip_cow
+        "calf_without_mom", "calf_mom_seen" -> R.drawable.ic_chip_cow
         "calf_without_tag" -> R.drawable.ic_chip_tag
         "health_issue", "hard_calving" -> R.drawable.ic_chip_health
         "not_seen_14d", "never_seen" -> R.drawable.ic_chip_eye

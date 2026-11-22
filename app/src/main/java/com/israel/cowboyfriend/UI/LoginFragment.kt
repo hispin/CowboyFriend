@@ -195,6 +195,8 @@ class LoginFragment : Fragment() {
                         //the farm name of this user replaces the placeholder above the welcome text
                         farmNameBinder?.load()
                         showResult(true, R.string.success_login)
+                        //the settings tab (the parent) is told, so it goes back to the list of the cows
+                        parentFragmentManager.setFragmentResult(RESULT_LOGIN_OK, Bundle())
                     } else {
                         print("error")
                         showResult(false, R.string.login_failed)
@@ -207,5 +209,8 @@ class LoginFragment : Fragment() {
     companion object {
         //how long the login result banner stays on screen
         private const val RESULT_BANNER_MILLIS = 3200L
+
+        /** the result that the login fragment gives its parent after a good login */
+        const val RESULT_LOGIN_OK = "loginOk"
     }
 }

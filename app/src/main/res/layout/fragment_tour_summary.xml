@@ -3,6 +3,7 @@
      duration, a scrolling body with the coverage, the four number tiles, what needs attention and the comparison with the
      previous tour, and two buttons that stay at the bottom (share, close). see fragment_tour_summary in layout-land for landscape -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ww_parchment"
@@ -26,7 +27,7 @@
             android:layout_height="30dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_tour_flag"
-            android:tint="@color/ww_brass_light" />
+            app:tint="@color/ww_brass_light" />
 
         <LinearLayout
             android:layout_width="0dp"

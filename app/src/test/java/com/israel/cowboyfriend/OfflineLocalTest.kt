@@ -1,6 +1,8 @@
 package com.israel.cowboyfriend
 
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Calf
+import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.offline.CowJson
 import com.israel.cowboyfriend.offline.LocalSummary
 import com.israel.cowboyfriend.offline.LocalTour
@@ -18,17 +20,17 @@ class OfflineLocalTest {
     private val tourStart = 1_000_000_000_000L
     private val tourEnd = tourStart + 90 * 60_000L
 
-    private fun cow(number: Int, type: String, lastSeen: Long?, id: Int = number): CowDetails {
-        val cow = CowDetails(number, null, null, null, "a@b.c", null, 32.9, 35.7, null, lastSeen, type, null, true)
+    private fun cow(number: Int, type: String, lastSeen: Long?, id: Int = number): Cow {
+        val cow = Cow.create(number, null, null, null, "a@b.c", null, 32.9, 35.7, null, lastSeen, type, null, true)
         cow.id = id
         return cow
     }
 
     @Test
     fun aCowSurvivesTheJsonOfThePhone() {
-        val cow = cow(12, "פרה", tourStart)
+        val cow = cow(12, "פרה", tourStart) as Mom
         cow.comment = "limping"
-        cow.healthIssues = listOf("lameness", "other:thorn")
+        cow.mirroredHealthIssues = listOf("lameness", "other:thorn")
         cow.num_of_calvings = 3
         cow.momId = 7
         cow.created_at = tourStart - 400 * day
@@ -43,11 +45,11 @@ class OfflineLocalTest {
         assertEquals(12, back.number)
         assertEquals("limping", back.comment)
         assertEquals(listOf("lameness", "other:thorn"), back.healthIssues)
-        assertEquals(3, back.num_of_calvings)
+        assertEquals(3, (back as Mom).num_of_calvings)
         assertEquals(7, back.momId)
         assertEquals(tourStart - 400 * day, back.created_at)
-        assertEquals(2, back.lastCalvingDifficulty)
-        assertEquals(1, back.hardCalvings)
+        assertEquals(2, (back as Mom).lastCalvingDifficulty)
+        assertEquals(1, (back as Mom).hardCalvings)
         assertTrue(back.pendingSync)
         assertEquals(tourStart, back.createdLocallyAt)
     }
@@ -62,7 +64,7 @@ class OfflineLocalTest {
         assertNull(back.last_seen_at)
         assertNull(back.comment)
         assertNull(back.momId)
-        assertNull(back.num_of_calvings)
+        assertTrue(back is Calf)
         assertFalse(back.isCorpse)
         assertFalse(back.pendingSync)
     }

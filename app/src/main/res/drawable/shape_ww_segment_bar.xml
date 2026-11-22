@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bar of a segmented choice (the filters of the history of a cow): one sand rectangle with small corners and a dark border; the choices
+     are inside it side by side, so the bar is not a row of round pills -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/ww_parchment_3" />
+    <corners android:radius="6dp" />
+    <stroke
+        android:width="2.5dp"
+        android:color="@color/ww_iron" />
+</shape>

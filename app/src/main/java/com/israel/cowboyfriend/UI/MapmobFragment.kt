@@ -18,12 +18,13 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.MAP_ELEMENT_GATE
 import com.israel.cowboyfriend.classes.MapElement
 import com.israel.cowboyfriend.classes.RanchStats
@@ -104,7 +105,7 @@ class MapmobFragment : Fragment() {
     private var pendingMyLocation: Point? = null
 
     //the cow behind every pin (by the id of the annotation), so a tap on a pin can show the details of its cow
-    private val cowsByAnnotation = HashMap<String, CowDetails>()
+    private val cowsByAnnotation = HashMap<String, Cow>()
     //the popup that is open now (a child of the popup layer over the map), null when none, and the place of its pin
     private var currentPopup: View? = null
     private var popupPoint: Point? = null
@@ -137,7 +138,7 @@ class MapmobFragment : Fragment() {
     //the heat map: its button, the mode (MyViewModelSupbase.HEAT_*) and the cows it is made from
     private var fbHeat: FloatingActionButton? = null
     private var heatMode = MyViewModelSupbase.HEAT_OFF
-    private var lastCows: List<CowDetails> = emptyList()
+    private var lastCows: List<Cow> = emptyList()
     //the camera has to be fitted to the heat points as soon as there are some
     private var heatFitPending = false
 
@@ -161,7 +162,7 @@ class MapmobFragment : Fragment() {
 
     //the pin of a living cow: with the health badge when it has a health problem, with the attention badge when it needs
     //attention for another reason (a missing location is not counted: the cow is on the map), a plain pin otherwise
-    private fun pinFor(cow: CowDetails): android.graphics.Bitmap {
+    private fun pinFor(cow: Cow): android.graphics.Bitmap {
         val issues = CowIssues.of(cow).filter { it != "no_location" }
         return when {
             "health_issue" in issues -> healthPinBitmap
@@ -234,16 +235,8 @@ class MapmobFragment : Fragment() {
 
     private fun setFilter() {
         val filter = IntentFilter(GET_CURRENT_SINGLE_LOCATION_KEY)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity?.registerReceiver(brdReceiver, filter, AppCompatActivity.RECEIVER_EXPORTED)
-        } else {
-            ContextCompat.registerReceiver(
-                requireActivity(),
-                brdReceiver,
-                filter,
-                ContextCompat.RECEIVER_NOT_EXPORTED
-            )
-        }
+        //ContextCompat registers the receiver as not exported on every version of Android
+        ContextCompat.registerReceiver(requireActivity(), brdReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onDestroy() {
@@ -521,7 +514,7 @@ class MapmobFragment : Fragment() {
     /**
      * show all the cow pins (only the cows that have a location) and the counter of them
      */
-    fun showMarkers(details: List<CowDetails>) {
+    fun showMarkers(details: List<Cow>) {
         closePopup()
         pointAnnotationManager?.deleteAll()
         //the plates are drawn again together with the pins
@@ -556,7 +549,7 @@ class MapmobFragment : Fragment() {
      * add the pin of one cow: a brass pin with a cow face, or a dark pin with a skull for a dead cow, with a small plate under
      * it that shows the number of the cow and two digits of its birth year. the other details wait for a tap on the pin
      */
-    private fun addMarker(cow: CowDetails) {
+    private fun addMarker(cow: Cow) {
         //if the fragment is not attached to activity
         activity ?: return
 
@@ -585,7 +578,7 @@ class MapmobFragment : Fragment() {
      * (smaller). a living cow has a parchment plate, a dead cow a dark one like its pin. the picture is made once for every
      * text and reused (null when the cow has no number)
      */
-    private fun labelBitmap(cow: CowDetails): android.graphics.Bitmap? {
+    private fun labelBitmap(cow: Cow): android.graphics.Bitmap? {
         val (number, year) = CowLabels.pinLabelParts(cow.number, cow.created_at) ?: return null
         val dead = cow.isCorpse
         val key = (if (dead) "dead|" else "alive|") + number + "|" + year.orEmpty()
@@ -707,6 +700,7 @@ class MapmobFragment : Fragment() {
      * adds the popup to the layer over the map and places it above the point; [anchorHeight] is how many pixels of the
      * icon are above the point (the whole pin, or the upper half of a centered icon)
      */
+    @android.annotation.SuppressLint("RtlHardcoded")
     private fun attachPopup(popup: View, point: Point, anchorHeight: Int, iconFactor: Double) {
         //the popup is added hidden to the layer over the map; it is shown (above the icon) when its size is known
         val layer = popupLayer ?: return
@@ -719,6 +713,7 @@ class MapmobFragment : Fragment() {
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
+                //the popup is placed with pixel margins from the left edge of the map, so it must stay LEFT also in a right to left language
                 Gravity.TOP or Gravity.LEFT
             )
         )
@@ -767,7 +762,7 @@ class MapmobFragment : Fragment() {
     }
 
     //the seen chip of the popup: green when seen today, amber with a warning and the date of the last visit otherwise
-    private fun showSeenChip(cow: CowDetails, seenView: TextView) {
+    private fun showSeenChip(cow: Cow, seenView: TextView) {
         val last = cow.last_seen_at
         var seenToday = false
         var dateText: String? = null
@@ -793,7 +788,7 @@ class MapmobFragment : Fragment() {
         val color = ContextCompat.getColor(requireContext(), colorRes)
         chip.setBackgroundResource(backgroundRes)
         chip.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0)
-        chip.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(color)
+        TextViewCompat.setCompoundDrawableTintList(chip, android.content.res.ColorStateList.valueOf(color))
         chip.setTextColor(color)
     }
 

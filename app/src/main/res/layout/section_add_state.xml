@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rest of what the screen of the added animal asks (slot llSlotAfterGender, after the number of calvings), from the list of fields for Ofer: the
+     present state (pregnant / empty, for a first-cow and a cow), the group, the electronic tag and the health problems that are known -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- the present state: a first-cow and a cow only (the code hides this block for another type) -->
+    <LinearLayout
+        android:id="@+id/llAddState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/Ww.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:text="@string/add_state_label" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgAddState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="8dp" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="@string/add_group_label" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etAddGroup"
+        style="@style/Ww.EditField"
+        android:layout_marginTop="8dp"
+        android:hint="@string/add_group_hint"
+        android:inputType="textCapSentences"
+        android:maxLines="1" />
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="@string/add_tag_label" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etAddElectronicTag"
+        style="@style/Ww.EditField"
+        android:layout_marginTop="8dp"
+        android:hint="@string/add_tag_hint"
+        android:inputType="textCapCharacters"
+        android:maxLines="1" />
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:text="@string/add_health_label" />
+
+    <!-- the problems that are known: several can be chosen, each becomes an open medical problem of the animal (the chips are added by the code) -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgAddHealth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="8dp" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etAddHealthOther"
+        style="@style/Ww.EditField"
+        android:layout_marginTop="8dp"
+        android:hint="@string/health_other_hint"
+        android:inputType="textCapSentences"
+        android:maxLines="2"
+        android:visibility="gone" />
+</LinearLayout>

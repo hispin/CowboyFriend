@@ -20,6 +20,11 @@ object HealthIssues {
     const val OTHER_CODE = "other"
     private const val OTHER_PREFIX = "other:"
 
+    //the codes that the numbers of the dashboard use for the problems that are not medical problems: an injury and an attack (they are events of their
+    //own and have no entry in [CATALOG])
+    const val INJURY_CODE = "injury"
+    const val ATTACK_CODE = "attack"
+
     //the common problems found in a cattle tour, in the order they are shown
     val CATALOG = listOf(
         Issue("lameness", R.string.health_lameness),
@@ -46,10 +51,6 @@ object HealthIssues {
     fun hasProblem(saved: List<String>): Boolean = saved.any { it !in NOT_PROBLEMS }
 
     private val codesInCatalog = CATALOG.map { it.code }.toSet()
-
-    //the free text of the "other" problem in the saved list, or null when there is none (or it has no text)
-    fun otherText(saved: List<String>): String? =
-        saved.firstOrNull { it.startsWith(OTHER_PREFIX) }?.removePrefix(OTHER_PREFIX)?.trim()?.takeIf { it.isNotEmpty() }
 
     //the codes of the saved list that are chosen in the window: the known problems, and OTHER_CODE when "other" is there
     fun selectedCodes(saved: List<String>): Set<String> {
@@ -82,6 +83,8 @@ object HealthIssues {
             when {
                 issue != null -> context.getString(issue.labelRes)
                 entry == OTHER_CODE -> context.getString(R.string.health_other)
+                entry == INJURY_CODE -> context.getString(R.string.event_injury)
+                entry == ATTACK_CODE -> context.getString(R.string.event_attack)
                 entry.startsWith(OTHER_PREFIX) -> entry.removePrefix(OTHER_PREFIX).trim().ifEmpty { context.getString(R.string.health_other) }
                 else -> entry
             }

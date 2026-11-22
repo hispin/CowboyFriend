@@ -24,7 +24,9 @@
             android:paddingEnd="24dp"
             android:paddingBottom="20dp">
 
+            <!-- the title has an id so the same window serves an abortion (the code changes the texts) -->
             <TextView
+                android:id="@+id/tvCalvingDeadTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/heebo_extrabold"

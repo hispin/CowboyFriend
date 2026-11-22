@@ -18,7 +18,9 @@
         android:paddingEnd="22dp"
         android:paddingBottom="22dp">
 
+        <!-- the title has an id so the events and the treatments can use this window for their own days (the new cow screen keeps the text) -->
         <TextView
+            android:id="@+id/tvDateTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/heebo_extrabold"

@@ -94,12 +94,13 @@ class TourSummary private constructor(private val json: JSONObject) {
     companion object {
         //the problems of the summary, in the order they are shown (the keys of the object "problems")
         val ATTENTION_KEYS = listOf(
-            "calf_without_mom", "calf_without_tag", "health_issue", "hard_calving", "not_seen_14d", "never_seen", "no_location"
+            "calf_without_mom", "calf_mom_seen", "calf_without_tag", "health_issue", "hard_calving", "not_seen_14d", "never_seen", "no_location"
         )
 
         //the name of a problem in the language of the app
         fun attentionLabelRes(key: String): Int = when (key) {
             "calf_without_mom" -> R.string.attention_calf_without_mom
+            "calf_mom_seen" -> R.string.attention_calf_mom_seen
             "calf_without_tag" -> R.string.attention_calf_without_tag
             "health_issue" -> R.string.attention_health
             "hard_calving" -> R.string.attention_hard_calving

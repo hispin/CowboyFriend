@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the screen of the calving has after the gender (slot llSlotAfterGender): "with the mother" (shown only when the mother is known) and how the
+     calving went (one of the levels of CalvingDifficulty, the chips are added by the code) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- round checkbox (the button tint is removed so the star keeps its rust color) -->
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/cbWithMomNew"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:button="@drawable/checkbox_selector"
+        android:buttonTint="@null"
+        android:fontFamily="@font/heebo_bold"
+        android:paddingStart="8dp"
+        android:text="@string/see_mother"
+        android:textColor="@color/ww_ink"
+        android:textSize="18sp"
+        app:buttonTint="@null"
+        tools:ignore="RtlSymmetry" />
+
+    <TextView
+        android:id="@+id/tvCalvingDifficulty"
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/calving_difficulty_title" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgCalvingDifficulty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="8dp" />
+</LinearLayout>

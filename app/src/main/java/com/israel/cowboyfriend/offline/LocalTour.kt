@@ -1,6 +1,6 @@
 package com.israel.cowboyfriend.offline
 
-import com.israel.cowboyfriend.classes.CowDetails
+import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.TourState
 import com.israel.cowboyfriend.global.CowIssues
 import com.israel.cowboyfriend.global.CowLabels
@@ -50,7 +50,7 @@ class LocalTour(
     }
 
     /** the state for the tour bar: how many of the living cows were seen since the tour started, counted from the list on the phone */
-    fun state(cows: List<CowDetails>): TourState {
+    fun state(cows: List<Cow>): TourState {
         val alive = cows.filter { !it.isCorpse }
         val seen = alive.count { (it.last_seen_at ?: 0L) >= startedAt }
         return TourState(shownId, startedAt, seen, alive.size)
@@ -100,10 +100,10 @@ object LocalSummary {
     fun isoOf(millis: Long): String =
         OffsetDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 
-    fun build(tour: LocalTour, cows: List<CowDetails>, endedAt: Long): JSONObject {
+    fun build(tour: LocalTour, cows: List<Cow>, endedAt: Long): JSONObject {
         val alive = cows.filter { !it.isCorpse }
-        val seen = alive.filter { (it.last_seen_at ?: 0L) >= tour.startedAt }.sortedBy { it.number }
-        val notSeen = alive.filter { (it.last_seen_at ?: 0L) < tour.startedAt }.sortedBy { it.number }
+        val seen = alive.filter { (it.last_seen_at ?: 0L) >= tour.startedAt }.sortedWith(CowLabels.byNumberThenBirth)
+        val notSeen = alive.filter { (it.last_seen_at ?: 0L) < tour.startedAt }.sortedWith(CowLabels.byNumberThenBirth)
 
         fun kind(index: Int) = alive.count { CowLabels.typeIndex(it.cowType) == index }
 
@@ -113,7 +113,7 @@ object LocalSummary {
             for (issue in CowIssues.of(cow, endedAt)) problemCounts[issue] = (problemCounts[issue] ?: 0) + 1
         }
         val problems = JSONObject().apply {
-            for (key in listOf("calf_without_mom", "calf_without_tag", "no_location", "not_seen_14d", "never_seen", "health_issue", "hard_calving")) {
+            for (key in listOf("calf_without_mom", "calf_mom_seen", "calf_without_tag", "no_location", "not_seen_14d", "never_seen", "health_issue", "hard_calving")) {
                 put(key, problemCounts[key] ?: 0)
             }
             put("calf_without_mom_numbers", JSONArray(
