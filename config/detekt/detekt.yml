@@ -1,0 +1,41 @@
+# detekt: only the rules of SIZE are active (the project has no style check yet). the thresholds:
+#   a function up to 80 lines, a class / object / file up to 40 functions.
+# the length of a FILE (600 lines) is not a rule of detekt: it is the Gradle task checkFileLength (see app/build.gradle.kts).
+# the code that is bigger than the thresholds today is listed in app/detekt-baseline.xml (and config/file-length-baseline.txt): it does not fail the build,
+# but new code that is too big does. when a big function is split, remove it from the baseline (./gradlew detektBaseline writes it again).
+build:
+  maxIssues: 0
+
+complexity:
+  active: true
+  LongMethod:
+    active: true
+    threshold: 80
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 40
+    thresholdInClasses: 40
+    thresholdInInterfaces: 40
+    thresholdInObjects: 40
+    thresholdInEnums: 40
+    ignoreDeprecated: false
+    ignorePrivate: false
+    ignoreOverridden: false
+
+# every other rule set is off
+comments:
+  active: false
+coroutines:
+  active: false
+empty-blocks:
+  active: false
+exceptions:
+  active: false
+naming:
+  active: false
+performance:
+  active: false
+potential-bugs:
+  active: false
+style:
+  active: false

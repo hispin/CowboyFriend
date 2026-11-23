@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:CattleTourFragment.kt$CattleTourFragment$private fun showEditCowDialog(cow: Cow, position: Int)</ID>
+    <ID>LongMethod:CowEventDialogs.kt$CowEventDialogs$fun showAddTreatment(cow: Cow, forEvent: Event? = null)</ID>
+    <ID>LongMethod:CowEventDialogs.kt$CowEventDialogs$private fun showEventForm(cow: Cow, kind: Kind)</ID>
+    <ID>LongMethod:SyncEngine.kt$SyncEngine$private suspend fun cowInsert(client: SupabaseClient, op: LocalDb.Op)</ID>
+    <ID>TooManyFunctions:CattleTourFragment.kt$CattleTourFragment : Fragment</ID>
+    <ID>TooManyFunctions:MapmobFragment.kt$MapmobFragment : Fragment</ID>
+    <ID>TooManyFunctions:MyViewModelSupbase.kt$MyViewModelSupbase : AndroidViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

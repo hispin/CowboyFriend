@@ -1,0 +1,7 @@
+# Source files that were longer than 600 lines when the check was added (24.11.2026): "path (from app/)=lines".
+# They do not fail the build, but they may not grow: when one is split or shrinks, lower its number here (or delete the line when it is under 600).
+src/main/java/com/israel/cowboyfriend/UI/CattleTourFragment.kt=1928
+src/main/java/com/israel/cowboyfriend/UI/MapmobFragment.kt=1473
+src/main/java/com/israel/cowboyfriend/UI/events/CowEventDialogs.kt=862
+src/main/java/com/israel/cowboyfriend/offline/SyncEngine.kt=676
+src/main/java/com/israel/cowboyfriend/viewmodel/MyViewModelSupbase.kt=1819

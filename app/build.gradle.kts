@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    //the check of the size of the code (a function, a class), run by ./gradlew check; see config/detekt/detekt.yml
+    alias(libs.plugins.detekt)
     id("com.google.gms.google-services")
     //TODO make general kotlin_version
     kotlin("plugin.serialization") version "1.9.0"
@@ -110,3 +112,50 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.1")
 
 }
+
+// ----- the check of the size of the code (run by ./gradlew check) -----
+
+//detekt: a function up to 80 lines and a class up to 40 functions (config/detekt/detekt.yml). what is bigger today is in the baseline and does not fail the build
+detekt {
+    buildUponDefaultConfig = false
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    baseline = file("detekt-baseline.xml")
+    source.setFrom("src/main/java")
+    parallel = true
+}
+
+//the length of a file: up to 600 lines. detekt has no rule for it, so this task counts the lines. the files that are bigger today are in
+//config/file-length-baseline.txt with their size today ("path=lines"): such a file fails the build when it grows, a new big file fails at once
+val maxFileLines = 600
+val checkFileLength = tasks.register("checkFileLength") {
+    group = "verification"
+    description = "Fails when a source file has more than $maxFileLines lines (the files of config/file-length-baseline.txt may not grow)"
+    val sourceFiles = fileTree("src/main") { include("**/*.kt", "**/*.java") }
+    val baselineFile = rootProject.file("config/file-length-baseline.txt")
+    val projectPath = projectDir
+    inputs.files(sourceFiles)
+    inputs.files(baselineFile)
+    doLast {
+        //"path=lines" of the files that were too big when the check was added (the lines that start with # are notes)
+        val allowed = HashMap<String, Int>()
+        if (baselineFile.exists()) {
+            baselineFile.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+                val parts = line.split("=")
+                if (parts.size == 2) allowed[parts[0].trim()] = parts[1].trim().toInt()
+            }
+        }
+        val problems = ArrayList<String>()
+        sourceFiles.forEach { file ->
+            val lines = file.useLines { it.count() }
+            if (lines <= maxFileLines) return@forEach
+            val path = file.relativeTo(projectPath).invariantSeparatorsPath
+            val limit = allowed[path]
+            when {
+                limit == null -> problems.add("$path has $lines lines (the limit is $maxFileLines): split it")
+                lines > limit -> problems.add("$path grew to $lines lines (it had $limit when the check was added, the limit is $maxFileLines): split it, do not add to it")
+            }
+        }
+        if (problems.isNotEmpty()) throw GradleException(problems.joinToString("\n", "Files that are too long:\n"))
+    }
+}
+tasks.named("check") { dependsOn(checkFileLength) }
