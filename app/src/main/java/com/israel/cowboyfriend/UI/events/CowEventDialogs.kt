@@ -89,6 +89,20 @@ class CowEventDialogs(
             if (cow is Calf && !cow.isWeaned()) {
                 rows.add(PickRow(R.drawable.ic_chip_cow, R.string.action_weaned, R.string.action_weaned_hint) { confirmWeaned(cow) })
             }
+            //the stages that the user moves an animal to (the document "טבלת המעברים"): a breeding calf is made a bull, a breeding calf or a bull is castrated
+            val stage = com.israel.cowboyfriend.global.CowLabels.typeIndex(cow.cowType)
+            //a heifer or a breeding calf that has a mother may have been weaned by mistake: "undo weaning" makes it a nursing calf again
+            if ((stage == com.israel.cowboyfriend.global.CowLabels.TYPE_HEIFER || stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF) && (cow.momId != null || cow.number_mom != null)) {
+                rows.add(PickRow(R.drawable.ic_chip_cow, R.string.action_unweaned, R.string.action_unweaned_hint) { confirmUnweaned(cow) })
+            }
+            if (stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF) {
+                rows.add(PickRow(R.drawable.ic_chip_tag, R.string.action_make_bull, R.string.action_make_bull_hint) { confirmStage(cow, com.israel.cowboyfriend.global.CowLabels.TYPE_BULL) })
+            }
+            if (stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF || stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BULL) {
+                rows.add(PickRow(R.drawable.ic_chip_cow, R.string.action_castrate, R.string.action_castrate_hint) { confirmStage(cow, com.israel.cowboyfriend.global.CowLabels.TYPE_STEER) })
+            }
+            //fixing the status: for an animal that was already in the herd, or a mistake
+            rows.add(PickRow(R.drawable.ic_chip_note, R.string.action_fix_status, R.string.action_fix_status_hint) { showFixStatus(cow) })
             //any living animal can leave the herd (sold, given away...): it is taken out of the list
             rows.add(PickRow(R.drawable.ic_chip_warning, R.string.action_leave_herd, R.string.action_leave_herd_hint) { showLeaveHerd(cow) })
         }
@@ -117,8 +131,76 @@ class CowEventDialogs(
         dialog.show()
     }
 
+    /**
+     * the user moves [cow] to the stage [type] ("make it a bull", "castration", or the choice of "fix the status"): a question first, then the type is changed
+     * (saved on the phone and sent). the stages that the events and the age decide still follow them afterwards
+     */
+    private fun confirmStage(cow: Cow, type: Int) {
+        val names = activity.resources.getStringArray(R.array.cow_type)
+        val number = numberOf(cow)
+        val (title, message, yesRes) = when (type) {
+            com.israel.cowboyfriend.global.CowLabels.TYPE_BULL -> Triple(
+                activity.getString(R.string.make_bull_confirm_title, number), activity.getString(R.string.make_bull_confirm_message), R.string.make_bull_confirm_yes
+            )
+            com.israel.cowboyfriend.global.CowLabels.TYPE_STEER -> Triple(
+                activity.getString(R.string.castrate_confirm_title, number), activity.getString(R.string.castrate_confirm_message), R.string.castrate_confirm_yes
+            )
+            else -> Triple(
+                activity.getString(R.string.fix_status_confirm_title, names.getOrNull(type).orEmpty()),
+                activity.getString(R.string.fix_status_confirm_message, number),
+                R.string.fix_status_confirm_yes
+            )
+        }
+        confirmAction(title, message, yesRes) {
+            viewModel.dbSetStage(cow, type, object : CowRepositoryCB {
+                override fun onRequestResult(result: Int) {
+                    Toast.makeText(activity, if (result == 1) R.string.status_changed else R.string.cow_save_failed, Toast.LENGTH_SHORT).show()
+                }
+            })
+        }
+    }
+
+    //"fix the status": the list of the stages in the order that they are read (the one that the animal has now is not offered), then the question
+    private fun showFixStatus(cow: Cow) {
+        val names = activity.resources.getStringArray(R.array.cow_type)
+        val current = com.israel.cowboyfriend.global.CowLabels.typeIndex(cow.cowType)
+        val rows = com.israel.cowboyfriend.global.CowLabels.DISPLAY_ORDER.filter { it != current }.map { type ->
+            PickRow(R.drawable.ic_chip_cow, stageTitleRes(type), R.string.action_fix_status_hint) { confirmStage(cow, type) }
+        }
+        showPicker(activity.getString(R.string.fix_status_title, numberOf(cow)), rows)
+    }
+
+    //the title of a stage in the list of "fix the status" (the names are the items of the array cow_type, in the order of the positions)
+    private fun stageTitleRes(type: Int): Int = when (type) {
+        com.israel.cowboyfriend.global.CowLabels.TYPE_CALF -> R.string.stage_calf
+        com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF -> R.string.stage_breeding_calf
+        com.israel.cowboyfriend.global.CowLabels.TYPE_HEIFER -> R.string.stage_heifer
+        com.israel.cowboyfriend.global.CowLabels.TYPE_FIRST_COW -> R.string.stage_first_cow
+        com.israel.cowboyfriend.global.CowLabels.TYPE_COW -> R.string.stage_cow
+        com.israel.cowboyfriend.global.CowLabels.TYPE_BULL -> R.string.stage_bull
+        else -> R.string.stage_steer
+    }
+
+    //undo a weaning: a question, then the animal is a calf again (see MyViewModelSupbase.dbUnwean)
+    private fun confirmUnweaned(cow: Cow) {
+        confirmAction(
+            activity.getString(R.string.unweaned_confirm_title), activity.getString(R.string.unweaned_confirm_message, numberOf(cow)), R.string.unweaned_confirm_yes
+        ) {
+            viewModel.dbUnwean(cow, object : CowRepositoryCB {
+                override fun onRequestResult(result: Int) {
+                    Toast.makeText(activity, if (result == 1) R.string.unweaned_saved else R.string.cow_save_failed, Toast.LENGTH_SHORT).show()
+                }
+            })
+        }
+    }
+
     //the calf is weaned today: it is saved, and its mother is not "calving" any more (the list works the marks out again)
     private fun confirmWeaned(calf: Calf) {
+        //a weaned calf becomes a heifer or a breeding calf by its gender: without a gender it cannot be weaned
+        if (com.israel.cowboyfriend.global.CowLabels.genderIndex(calf.gender) < 0) {
+            Toast.makeText(activity, R.string.weaned_need_gender, Toast.LENGTH_LONG).show()
+            return
+        }
         confirmAction(
             activity.getString(R.string.weaned_confirm_title), activity.getString(R.string.weaned_confirm_message, numberOf(calf)), R.string.weaned_confirm_yes
         ) {

@@ -47,6 +47,7 @@ import kotlinx.serialization.json.put
 import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.MapElement
+import com.israel.cowboyfriend.classes.CowStages
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.global.CORPSE_TYPE
 import com.israel.cowboyfriend.global.ALL_FIELDS_TYPE
@@ -688,6 +689,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
      */
     private fun publishCows() {
         localChanges++
+        //a change of the animals (a weaning, a calving, a pregnancy, a birthday of 3 years) may move an animal to another stage: it is done before the list is published
+        if (applyStages()) cowsDetails?.let { nameTheMothers(it) }
         _cowsDetails.postValue(cowsDetails?.toList())
         refreshLocalTourState()
     }
@@ -712,12 +715,76 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         nameTheMothers(sorted)
         cowsDetails = sorted
         linkTreatments(sorted)
+        //the stages that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer): only moves forward here, the events were not read in this run
+        if (applyStages()) nameTheMothers(sorted)
         _cowsDetails.postValue(sorted.toList())
         refreshLocalTourState()
     }
 
     //the list is read from the server by one request at a time
     private val pullMutex = Mutex()
+
+    // ----- the stages of the animals (the document "טבלת המעברים") -----
+
+    //true after the events of the animals were read from the server in this run: only then is "not pregnant" known, and a first-cow may go back to a heifer
+    @Volatile private var eventsKnown = false
+    //the moving of the animals to their stages is not entered again while it runs (every move is a change of an animal that publishes the list)
+    private var applyingStages = false
+
+    /**
+     * moves every animal of the list to the stage that [CowStages.derive] says (a weaned calf to a heifer or a breeding calf, a heifer that is pregnant or
+     * nursing to a first-cow, a first-cow that is neither back to a heifer, a heifer or a first-cow of 3 years to a cow). a move is a change of the type of
+     * the animal: saved on the phone and sent like every change. gives back true when an animal moved
+     */
+    private fun applyStages(): Boolean {
+        val list = cowsDetails ?: return false
+        if (applyingStages) return false
+        applyingStages = true
+        try {
+            val nursing = Mom.nursingMotherIds(list)
+            val now = System.currentTimeMillis()
+            var moved = false
+            for (cow in ArrayList(list)) {
+                if (cow.id == null) continue
+                val target = CowStages.derive(cow, cow.id in nursing, eventsKnown, now) ?: continue
+                val stored = CowLabels.storedType(target) ?: continue
+                dbUpdateCowDetails(cow.convertTo(stored), TYPE_COW)
+                moved = true
+            }
+            return moved
+        } finally {
+            applyingStages = false
+        }
+    }
+
+    /**
+     * the user moves an animal to a stage (the actions "make it a bull", "castration" and "fix the status"): the type of the animal is changed, saved on the
+     * phone and sent. [callback] gets 1 when it was saved on the phone
+     */
+    fun dbSetStage(cow: Cow, type: Int, callback: CowRepositoryCB? = null) {
+        val stored = CowLabels.storedType(type)
+        if (stored == null) {
+            callback?.onRequestResult(0)
+            return
+        }
+        dbUpdateCowDetails(cow.convertTo(stored), TYPE_COW, callback)
+    }
+
+    /**
+     * undoes a weaning: the animal is a calf again (a new Calf object, not weaned), so its mother is nursing again. the type and the day of the weaning
+     * (weaned_at, which the server kept) are saved in two changes, because each type of update writes its own columns
+     */
+    fun dbUnwean(cow: Cow, callback: CowRepositoryCB? = null) {
+        val stored = CowLabels.storedType(CowLabels.TYPE_CALF)
+        if (stored == null) {
+            callback?.onRequestResult(0)
+            return
+        }
+        val calf = cow.convertTo(stored)
+        (calf as? Calf)?.weanedAt = null
+        dbUpdateCowDetails(calf, TYPE_COW)
+        dbUpdateCowDetails(calf, WEANED_TYPE, callback)
+    }
 
     /**
      * with a network: the waiting changes are sent first (the list of the server must not replace a change that was not sent),
@@ -790,7 +857,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 keepCalvingsFromPrevious(sorted)
             }
             //the events and the treatments (the tables may not exist yet: then there are none, and the health problems of the cows work as before)
+            var eventsRead = true
             runCatching { loadEvents(sorted) }.onFailure {
+                eventsRead = false
                 Log.w("Events", "the events were not read", it)
                 keepEventsFromPrevious(sorted)
             }
@@ -809,6 +878,10 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 }
                 db.replaceAllCows(sorted)
                 cowsDetails = sorted
+                //the events were read from the server in this run: "not pregnant" is known now, so a first-cow may go back to a heifer. the animals move to the stages
+                //that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer)
+                eventsKnown = eventsRead
+                if (applyStages()) nameTheMothers(sorted)
                 _cowsDetails.postValue(sorted.toList())
                 true
             }
@@ -967,7 +1040,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 val calfBorn = calf.created_at
                 val candidates = cows.filter {
                     it.number == calf.number_mom &&
-                        (CowLabels.typeIndex(it.cowType) == CowLabels.TYPE_COW || CowLabels.typeIndex(it.cowType) == CowLabels.TYPE_FIRST_COW) &&
+                        CowLabels.isFemaleBreeder(CowLabels.typeIndex(it.cowType)) &&
                         (calfBorn == null || it.created_at == null || it.created_at!! <= calfBorn)
                 }
                 mom = candidates.singleOrNull()

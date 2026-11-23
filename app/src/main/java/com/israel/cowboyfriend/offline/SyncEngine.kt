@@ -348,7 +348,7 @@ class SyncEngine(private val db: LocalDb) {
                     eq("user_id", email)
                     eq("number", momNumber)
                 }
-            }.decodeList<CowCalvingsDto>().filter { CowLabels.typeIndex(it.cow_type) == CowLabels.TYPE_COW }
+            }.decodeList<CowCalvingsDto>().filter { CowLabels.isFemaleBreeder(CowLabels.typeIndex(it.cow_type)) }
             sameNumber.filter { it.corpse != true }.ifEmpty { sameNumber }.singleOrNull()
         }
     }

@@ -39,6 +39,9 @@
         <item>calf</item>
         <item>first-cow</item>
         <item>cow</item>
+        <item>steer</item>
+        <item>breeding calf</item>
+        <item>heifer</item>
         <item>bull</item>
     </string-array>
 
@@ -86,9 +89,7 @@
     <string name="filter_all">All</string>
     <string name="filter_calves">Calves</string>
     <string name="filter_calves_not_seen">Calves not seen today</string>
-    <string name="filter_bulls">Bulls</string>
-    <string name="cows_count_all">%1$d cows</string>
-    <string name="cows_count_filtered">%1$d of %2$d</string>
+    <string name="filter_bulls">Males</string>
     <string name="no_cows_match_filter">No cows match the filter</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">Say a cow number and birth year, comma between cows, end to finish</string>
@@ -115,6 +116,9 @@
     <string name="tile_type_first_cow">F</string>
     <string name="tile_type_cow">M</string>
     <string name="tile_type_bull">B</string>
+    <string name="tile_type_steer">S</string>
+    <string name="tile_type_breeding_calf">K</string>
+    <string name="tile_type_heifer">H</string>
     <string name="status_tag_yes">Ear tag</string>
     <string name="status_tag_no">No tag</string>
     <string name="status_no_comment">No comment</string>
@@ -453,8 +457,8 @@
     <string name="edit_add_treatment">+ Treatment</string>
     <string name="event_row_on_day">%1$s · %2$s</string>
     <string name="filter_pregnant">Pregnant</string>
-    <string name="card_nursing">Mom</string>
-    <string name="filter_nursing">Moms</string>
+    <string name="card_nursing">Nursing</string>
+    <string name="filter_nursing">Nursing</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
     <string name="filter_bar_attention">Care</string>
     <string name="filter_bar_calves_not_seen">Calves not seen</string>
@@ -483,11 +487,18 @@
     <string name="add_health_label">Known health problems</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
     <string name="action_weaned">Weaned</string>
-    <string name="action_weaned_hint">The calf does not nurse any more, and its mother is no longer marked as a mom</string>
+    <string name="action_weaned_hint">The calf does not nurse any more: a female becomes a heifer, a male a breeding calf</string>
     <string name="weaned_confirm_title">Is the calf weaned?</string>
-    <string name="weaned_confirm_message">Is the calf (%1$s) weaned? Its mother will stop being marked as a mom.</string>
+    <string name="weaned_confirm_message">Is the calf (%1$s) weaned? A female becomes a heifer and a male a breeding calf, and its mother stops being marked as nursing.</string>
     <string name="weaned_confirm_yes">Weaned</string>
     <string name="weaned_saved">The calf was marked as weaned</string>
+    <!-- undo a weaning (a mistake, or a test): the animal is a calf again and its mother is nursing again -->
+    <string name="action_unweaned">Undo weaning</string>
+    <string name="action_unweaned_hint">The animal is a calf again, and its mother is marked as nursing again</string>
+    <string name="unweaned_confirm_title">Undo the weaning?</string>
+    <string name="unweaned_confirm_message">The animal (%1$s) is a nursing calf again, and its mother is marked as nursing again.</string>
+    <string name="unweaned_confirm_yes">Undo weaning</string>
+    <string name="unweaned_saved">The weaning was undone</string>
     <string name="action_leave_herd">Leave the herd</string>
     <string name="action_leave_herd_hint">Sold, transferred or left the herd another way</string>
     <string name="leave_herd_title">Leaving the herd: %1$s</string>
@@ -541,4 +552,31 @@
     <string name="delete_cow_done">The animal was deleted</string>
     <string name="card_calf_chip">Calf %1$s</string>
     <string name="card_calf_seen_mom_not">Calf seen, mom not</string>
+    <!-- the actions that move an animal to another stage by the user: make it a bull, castration, fix the status (the document "טבלת המעברים") -->
+    <string name="action_make_bull">Make it a bull</string>
+    <string name="action_make_bull_hint">A male with testicles that can mate</string>
+    <string name="action_castrate">Castration</string>
+    <string name="action_castrate_hint">Becomes a steer (a castrated bull)</string>
+    <string name="action_fix_status">Fix the status</string>
+    <string name="action_fix_status_hint">To fix a mistake, or for an animal that was already in the herd</string>
+    <string name="make_bull_confirm_title">Make %1$s a bull?</string>
+    <string name="make_bull_confirm_message">It will be marked as a bull: a male with testicles that can mate.</string>
+    <string name="make_bull_confirm_yes">Make it a bull</string>
+    <string name="castrate_confirm_title">Castrate %1$s?</string>
+    <string name="castrate_confirm_message">It will become a steer (a castrated bull).</string>
+    <string name="castrate_confirm_yes">Castrate</string>
+    <string name="fix_status_title">Fix the status of %1$s</string>
+    <string name="fix_status_confirm_title">Change the status to %1$s?</string>
+    <string name="fix_status_confirm_message">The status of %1$s will change. It still follows the events and the age, for example a heifer of 3 becomes a cow.</string>
+    <string name="fix_status_confirm_yes">Change status</string>
+    <string name="status_changed">The status was updated</string>
+    <string name="weaned_need_gender">The gender must be set before weaning (in the edit window)</string>
+    <!-- the names of the stages in the list of "fix the status" (a row needs a string resource) -->
+    <string name="stage_calf">Calf</string>
+    <string name="stage_breeding_calf">Breeding calf</string>
+    <string name="stage_heifer">Heifer</string>
+    <string name="stage_first_cow">First-cow</string>
+    <string name="stage_cow">Cow</string>
+    <string name="stage_bull">Bull</string>
+    <string name="stage_steer">Steer</string>
 </resources>

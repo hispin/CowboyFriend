@@ -105,7 +105,7 @@ object LocalSummary {
         val seen = alive.filter { (it.last_seen_at ?: 0L) >= tour.startedAt }.sortedWith(CowLabels.byNumberThenBirth)
         val notSeen = alive.filter { (it.last_seen_at ?: 0L) < tour.startedAt }.sortedWith(CowLabels.byNumberThenBirth)
 
-        fun kind(index: Int) = alive.count { CowLabels.typeIndex(it.cowType) == index }
+        fun kind(vararg indexes: Int) = alive.count { CowLabels.typeIndex(it.cowType) in indexes }
 
         //the open problems of the herd, counted with the same rules as the list of the app (CowIssues)
         val problemCounts = LinkedHashMap<String, Int>()
@@ -130,10 +130,12 @@ object LocalSummary {
             put("duration_minutes", Math.round((endedAt - tour.startedAt) / 60000.0).toInt())
             put("herd", JSONObject().apply {
                 put("alive", alive.size)
-                put("calves", kind(CowLabels.TYPE_CALF))
-                put("first_cows", kind(CowLabels.TYPE_FIRST_COW))
+                //the keys are the ones of the server summary (supabase/cow_stages.sql maps the new stages the same way): a breeding calf counts as a calf,
+                //a heifer as a first-cow, and a bull and a steer as bulls
+                put("calves", kind(CowLabels.TYPE_CALF, CowLabels.TYPE_BREEDING_CALF))
+                put("first_cows", kind(CowLabels.TYPE_FIRST_COW, CowLabels.TYPE_HEIFER))
                 put("cows", kind(CowLabels.TYPE_COW))
-                put("bulls", kind(CowLabels.TYPE_BULL))
+                put("bulls", kind(CowLabels.TYPE_BULL, CowLabels.TYPE_STEER))
                 put("dead", cows.size - alive.size)
             })
             put("seen", seen.size)

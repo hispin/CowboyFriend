@@ -12,19 +12,39 @@ import com.israel.cowboyfriend.R
  */
 object CowLabels {
 
-    //the texts saved in the database (do not change them: they are in the existing rows)
-    private val STORED_TYPES = listOf("עגל", "מבכירה", "פרה", "שור")
+    //the texts saved in the database (do not change them: they are in the existing rows). the first four are the old ones (an old "שור" was a bull: the
+    //migration of supabase/cow_stages.sql makes it a "פר", and "שור" is now a steer, a castrated bull); the positions are the ones of the array cow_type
+    private val STORED_TYPES = listOf("עגל", "מבכירה", "פרה", "שור", "עגל רביה", "עגלת גידול", "פר")
     private val STORED_GENDERS = listOf("זכר", "נקבה")
     //the first item of the gender options is the "choose" placeholder, so the options start from this position
     private const val GENDER_OPTIONS_OFFSET = 1
 
-    private val ENGLISH_TYPES = listOf("calf", "first-cow", "cow", "bull")
+    private val ENGLISH_TYPES = listOf("calf", "first-cow", "cow", "steer", "breeding calf", "heifer", "bull")
     private val ENGLISH_GENDERS = listOf("male", "female")
 
+    //the stages of an animal (see the document "טבלת המעברים"): the position is the place in the saved texts above and in the array cow_type
     const val TYPE_CALF = 0
+    //a heifer that is pregnant or nursing (before the age of 3)
     const val TYPE_FIRST_COW = 1
+    //a female from the age of 3
     const val TYPE_COW = 2
-    const val TYPE_BULL = 3
+    //a steer: a castrated bull
+    const val TYPE_STEER = 3
+    //a male calf that was weaned and stayed in the herd
+    const val TYPE_BREEDING_CALF = 4
+    //a female that was weaned and stayed in the herd, up to the age of 3, not pregnant and not nursing
+    const val TYPE_HEIFER = 5
+    //a bull: a male with testicles that can mate
+    const val TYPE_BULL = 6
+
+    /** the stages in the order that the user sees them in a list to choose from (the positions are not in this order, they are kept for the old rows) */
+    val DISPLAY_ORDER = listOf(TYPE_CALF, TYPE_BREEDING_CALF, TYPE_HEIFER, TYPE_FIRST_COW, TYPE_COW, TYPE_BULL, TYPE_STEER)
+
+    /** a female that can be pregnant and can calve (the animals of the class Mom): a heifer, a first-cow and a cow */
+    fun isFemaleBreeder(type: Int): Boolean = type == TYPE_HEIFER || type == TYPE_FIRST_COW || type == TYPE_COW
+
+    /** a male that is not a calf (the animals of the class Bull): a breeding calf, a bull and a steer */
+    fun isMale(type: Int): Boolean = type == TYPE_BREEDING_CALF || type == TYPE_BULL || type == TYPE_STEER
 
     //the position of a saved type, or -1 when it is empty or unknown
     fun typeIndex(stored: String?): Int {

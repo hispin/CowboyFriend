@@ -96,9 +96,11 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         etElectronicTag = afterGender.findViewById(R.id.etAddElectronicTag)
 
         //the types in the language of the app (the position is the saved type); the carousel starts on a cow
-        types = resources.getStringArray(R.array.cow_type).filterNotNull()
-        typeCarousel?.setItems(types, CowLabels.TYPE_COW)
-        typeCarousel?.onSelectionChanged = { position, _ -> showFieldsOfType(position) }
+        //(the names are listed in the order that the user reads the stages, see CowLabels.DISPLAY_ORDER: the position in the carousel is not the saved type)
+        val typeNames = resources.getStringArray(R.array.cow_type)
+        types = CowLabels.DISPLAY_ORDER.mapNotNull { typeNames.getOrNull(it) }
+        typeCarousel?.setItems(types, displayPositionOf(CowLabels.TYPE_COW))
+        typeCarousel?.onSelectionChanged = { position, _ -> showFieldsOfType(CowLabels.DISPLAY_ORDER.getOrElse(position) { CowLabels.TYPE_COW }) }
         showFieldsOfType(CowLabels.TYPE_COW)
     }
 
@@ -107,7 +109,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     //the fields that follow the type: a calf has an ear tag, a first-cow and a cow have a number of calvings and a state
     private fun showFieldsOfType(typeIndex: Int) {
         showEarTag(typeIndex == CowLabels.TYPE_CALF)
-        val hasCalvings = typeIndex == CowLabels.TYPE_FIRST_COW || typeIndex == CowLabels.TYPE_COW
+        val hasCalvings = CowLabels.isFemaleBreeder(typeIndex)
         calvingsBlock?.visibility = if (hasCalvings) View.VISIBLE else View.GONE
         stateBlock?.visibility = if (hasCalvings) View.VISIBLE else View.GONE
         //a number of calvings and a state that are hidden are never saved for another type
@@ -120,7 +122,10 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     }
 
     //the position of the chosen type in the list of the current language: 0 calf, 1 first-cow, 2 cow, 3 bull
-    private fun selectedTypeIndex(): Int = types.indexOf(typeCarousel?.selectedItem)
+    //the saved type (the position in CowLabels) of what the carousel shows, and the place of a type in the carousel
+    private fun selectedTypeIndex(): Int = CowLabels.DISPLAY_ORDER.getOrElse(types.indexOf(typeCarousel?.selectedItem)) { CowLabels.TYPE_COW }
+
+    private fun displayPositionOf(type: Int): Int = CowLabels.DISPLAY_ORDER.indexOf(type).coerceAtLeast(0)
 
     // ----- the origin, the age and the purchase -----
 
@@ -279,7 +284,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     override fun createCow(imagePath: String, common: Common): Cow? {
         val now = System.currentTimeMillis()
         val typeIndex = selectedTypeIndex()
-        val isMom = typeIndex == CowLabels.TYPE_FIRST_COW || typeIndex == CowLabels.TYPE_COW
+        val isMom = CowLabels.isFemaleBreeder(typeIndex)
         //the type is saved as the Hebrew text of its position, whatever the language of the app is
         val cowType = CowLabels.storedType(typeIndex) ?: typeCarousel?.selectedItem.toString()
         val animal = Cow.create(
@@ -331,7 +336,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     //after a save the type is a cow again and everything that was added is empty (the birth date is "unknown" again, the base form did that)
     override fun onFormReset() {
         etCalvings?.setText("")
-        typeCarousel?.setSelectionSilently(CowLabels.TYPE_COW)
+        typeCarousel?.setSelectionSilently(displayPositionOf(CowLabels.TYPE_COW))
         origin = null
         showOrigin()
         etSeller?.setText("")

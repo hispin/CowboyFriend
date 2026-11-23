@@ -40,6 +40,9 @@
         <item>מבכירה</item>
         <item>פרה</item>
         <item>שור</item>
+        <item>עגל רביה</item>
+        <item>עגלת גידול</item>
+        <item>פר</item>
     </string-array>
 
     <string-array name="gender_options">
@@ -86,9 +89,7 @@
     <string name="filter_all">הכל</string>
     <string name="filter_calves">עגלים</string>
     <string name="filter_calves_not_seen">עגלים שלא נראו היום</string>
-    <string name="filter_bulls">שוורים</string>
-    <string name="cows_count_all">%1$d פרות</string>
-    <string name="cows_count_filtered">%1$d מתוך %2$d</string>
+    <string name="filter_bulls">זכרים</string>
     <string name="no_cows_match_filter">אין פרות שמתאימות לסינון</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">אמור מספר פרה ושנת לידה, פסיק בין פרות, וסוף לסיום</string>
@@ -113,8 +114,11 @@
     <!-- the letter in the corner of a tile of the grid: what the animal is (calf, first-time mother, cow, bull) -->
     <string name="tile_type_calf">ע</string>
     <string name="tile_type_first_cow">מ</string>
-    <string name="tile_type_cow">א</string>
-    <string name="tile_type_bull">ש</string>
+    <string name="tile_type_cow">פ</string>
+    <string name="tile_type_bull">ב</string>
+    <string name="tile_type_steer">ש</string>
+    <string name="tile_type_breeding_calf">ר</string>
+    <string name="tile_type_heifer">ג</string>
     <string name="status_tag_yes">תג אוזן</string>
     <string name="status_tag_no">ללא תג</string>
     <string name="status_no_comment">אין הערה</string>
@@ -453,8 +457,8 @@
     <string name="edit_add_treatment">+ טיפול</string>
     <string name="event_row_on_day">%1$s · %2$s</string>
     <string name="filter_pregnant">הריוניות</string>
-    <string name="card_nursing">אמא</string>
-    <string name="filter_nursing">אמהות</string>
+    <string name="card_nursing">מניקה</string>
+    <string name="filter_nursing">מניקות</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
     <string name="filter_bar_attention">טיפול</string>
     <string name="filter_bar_calves_not_seen">עגלים לא נראו</string>
@@ -483,11 +487,18 @@
     <string name="add_health_label">בעיות בריאות ידועות</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
     <string name="action_weaned">נגמל</string>
-    <string name="action_weaned_hint">העגל לא יונק יותר, והאמא כבר לא מסומנת כאמא</string>
+    <string name="action_weaned_hint">העגל לא יונק יותר: נקבה הופכת לעגלת גידול וזכר לעגל רביה</string>
     <string name="weaned_confirm_title">העגל נגמל?</string>
-    <string name="weaned_confirm_message">העגל (%1$s) נגמל ולא יונק יותר? האמא תפסיק להיות מסומנת כאמא.</string>
+    <string name="weaned_confirm_message">העגל (%1$s) נגמל ולא יונק יותר? נקבה הופכת לעגלת גידול וזכר לעגל רביה, והאמא תפסיק להיות מסומנת כמניקה.</string>
     <string name="weaned_confirm_yes">נגמל</string>
     <string name="weaned_saved">העגל סומן כנגמל</string>
+    <!-- undo a weaning (a mistake, or a test): the animal is a calf again and its mother is nursing again -->
+    <string name="action_unweaned">בטל גמילה</string>
+    <string name="action_unweaned_hint">החיה חוזרת להיות עגל, והאמא מסומנת שוב כמניקה</string>
+    <string name="unweaned_confirm_title">לבטל את הגמילה?</string>
+    <string name="unweaned_confirm_message">החיה (%1$s) חוזרת להיות עגל שעדיין יונק, והאמא מסומנת שוב כמניקה.</string>
+    <string name="unweaned_confirm_yes">בטל גמילה</string>
+    <string name="unweaned_saved">הגמילה בוטלה</string>
     <string name="action_leave_herd">יציאה מהעדר</string>
     <string name="action_leave_herd_hint">נמכרה, הועברה או יצאה מהעדר בדרך אחרת</string>
     <string name="leave_herd_title">יציאה מהעדר: %1$s</string>
@@ -541,4 +552,31 @@
     <string name="delete_cow_done">הפרה נמחקה</string>
     <string name="card_calf_chip">עגל %1$s</string>
     <string name="card_calf_seen_mom_not">העגל נראה, האמא לא</string>
+    <!-- the actions that move an animal to another stage by the user: make it a bull, castration, fix the status (the document "טבלת המעברים") -->
+    <string name="action_make_bull">הפוך לפר</string>
+    <string name="action_make_bull_hint">זכר עם ביצים שיכול להרביע</string>
+    <string name="action_castrate">סירוס</string>
+    <string name="action_castrate_hint">הופך לשור (פר מסורס)</string>
+    <string name="action_fix_status">תקן סטטוס</string>
+    <string name="action_fix_status_hint">לתיקון טעות או לחיה שכבר היתה בעדר</string>
+    <string name="make_bull_confirm_title">להפוך את %1$s לפר?</string>
+    <string name="make_bull_confirm_message">הוא יסומן כפר: זכר עם ביצים שיכול להרביע.</string>
+    <string name="make_bull_confirm_yes">הפוך לפר</string>
+    <string name="castrate_confirm_title">לסרס את %1$s?</string>
+    <string name="castrate_confirm_message">הוא יהפוך לשור (פר מסורס).</string>
+    <string name="castrate_confirm_yes">סרס</string>
+    <string name="fix_status_title">תקן סטטוס ל-%1$s</string>
+    <string name="fix_status_confirm_title">לשנות את הסטטוס ל%1$s?</string>
+    <string name="fix_status_confirm_message">הסטטוס של %1$s ישתנה. הוא עדיין מתעדכן לפי אירועים וגיל, למשל עגלת גידול בת 3 הופכת לפרה.</string>
+    <string name="fix_status_confirm_yes">שנה סטטוס</string>
+    <string name="status_changed">הסטטוס עודכן</string>
+    <string name="weaned_need_gender">צריך לקבוע מין לפני גמילה (בעריכה)</string>
+    <!-- the names of the stages in the list of "fix the status" (a row needs a string resource) -->
+    <string name="stage_calf">עגל</string>
+    <string name="stage_breeding_calf">עגל רביה</string>
+    <string name="stage_heifer">עגלת גידול</string>
+    <string name="stage_first_cow">מבכירה</string>
+    <string name="stage_cow">פרה</string>
+    <string name="stage_bull">פר</string>
+    <string name="stage_steer">שור</string>
 </resources>

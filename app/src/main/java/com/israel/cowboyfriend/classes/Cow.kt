@@ -219,11 +219,13 @@ sealed class Cow(
                 number, number_mom, gender, image_url, user_id, comment, latitude, longitude, location_updated_at,
                 last_seen_at, cowType, isMarkedTag, with_mom
             )
-            CowLabels.TYPE_BULL -> Bull(
+            //a breeding calf, a bull and a steer are the males that are not calves
+            CowLabels.TYPE_BULL, CowLabels.TYPE_STEER, CowLabels.TYPE_BREEDING_CALF -> Bull(
                 number, number_mom, gender, image_url, user_id, comment, latitude, longitude, location_updated_at,
                 last_seen_at, cowType, isMarkedTag
             )
-            CowLabels.TYPE_FIRST_COW, CowLabels.TYPE_COW -> Mom(
+            //a heifer, a first-cow and a cow are the females that can calve
+            CowLabels.TYPE_FIRST_COW, CowLabels.TYPE_COW, CowLabels.TYPE_HEIFER -> Mom(
                 number, number_mom, gender, image_url, user_id, comment, latitude, longitude, location_updated_at,
                 last_seen_at, cowType, isMarkedTag
             )
