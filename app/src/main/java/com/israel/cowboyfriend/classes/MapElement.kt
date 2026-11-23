@@ -4,6 +4,10 @@ import kotlinx.serialization.Serializable
 
 //the types of the elements that can be added to the map by a long press (each type has its own icon and name)
 const val MAP_ELEMENT_GATE = "gate"
+//the bones of a dead cow
+const val MAP_ELEMENT_BONES = "bones"
+//a pen (a corral)
+const val MAP_ELEMENT_PEN = "pen"
 
 /**
  * an element the user added to the map (a gate, ...). the list of the elements of a user is saved as a json array in the

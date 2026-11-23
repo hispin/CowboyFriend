@@ -5,6 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="12dp">
+    <!-- scrolls when the list is taller than the screen (a short landscape screen with four rows) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -55,6 +60,93 @@
                 android:textSize="20sp" />
         </LinearLayout>
 
+        <!-- the bones row: the bones of a dead cow -->
+        <LinearLayout
+            android:id="@+id/llAddBones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/shape_ww_dialog_row_bg"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_map_bones" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/heebo_bold"
+                android:text="@string/map_element_bones"
+                android:textColor="@color/ww_ink"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <!-- the pen row: a corral, a single point like the gate -->
+        <LinearLayout
+            android:id="@+id/llAddPen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/shape_ww_dialog_row_bg"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_map_pen" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/heebo_bold"
+                android:text="@string/map_element_pen"
+                android:textColor="@color/ww_ink"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <!-- the grazing area row: it starts drawing an area on the map (not a single point like the other rows) -->
+        <LinearLayout
+            android:id="@+id/llAddPasture"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/shape_ww_dialog_row_bg"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_map_pasture" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/heebo_bold"
+                android:text="@string/map_element_pasture"
+                android:textColor="@color/ww_ink"
+                android:textSize="20sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/btnAddCancel"
             android:layout_width="wrap_content"
@@ -72,4 +164,5 @@
             android:textColor="@color/ww_ink"
             android:textSize="18sp" />
     </LinearLayout>
+    </ScrollView>
 </FrameLayout>

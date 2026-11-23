@@ -1,0 +1,66 @@
+<!-- Map element "bones": the bones of a dead cow (two crossed bones, parchment color with a dark outline) on a wooden coin with a dark border, like the
+     gate. the coin is centered on the place that was long-pressed on the map -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- the wooden coin -->
+    <path
+        android:pathData="M5,50 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="5">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="36"
+                android:centerY="28"
+                android:gradientRadius="78">
+                <item android:offset="0.0" android:color="#B98550" />
+                <item android:offset="0.55" android:color="@color/ww_saddle" />
+                <item android:offset="1.0" android:color="@color/ww_saddle_dark" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:rotation="40" android:pivotX="50" android:pivotY="50">
+        <path
+            android:pathData="M29,50 H71"
+            android:strokeColor="@color/ww_iron"
+            android:strokeWidth="13"
+            android:strokeLineCap="butt"
+            android:fillColor="#00000000"/>
+        <path
+            android:pathData="M27,45 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M27,55 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M73,45 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M73,55 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"
+            android:fillColor="@color/ww_iron"/>
+        <path
+            android:pathData="M29,50 H71"
+            android:strokeColor="@color/ww_parchment"
+            android:strokeWidth="8"
+            android:strokeLineCap="butt"
+            android:fillColor="#00000000"/>
+        <path
+            android:pathData="M27,45 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M27,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M73,45 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M73,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0"
+            android:fillColor="@color/ww_parchment"/>
+    </group>
+    <group android:rotation="-40" android:pivotX="50" android:pivotY="50">
+        <path
+            android:pathData="M29,50 H71"
+            android:strokeColor="@color/ww_iron"
+            android:strokeWidth="13"
+            android:strokeLineCap="butt"
+            android:fillColor="#00000000"/>
+        <path
+            android:pathData="M27,45 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M27,55 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M73,45 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M73,55 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"
+            android:fillColor="@color/ww_iron"/>
+        <path
+            android:pathData="M29,50 H71"
+            android:strokeColor="@color/ww_parchment"
+            android:strokeWidth="8"
+            android:strokeLineCap="butt"
+            android:fillColor="#00000000"/>
+        <path
+            android:pathData="M27,45 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M27,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M73,45 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 M73,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0"
+            android:fillColor="@color/ww_parchment"/>
+    </group>
+</vector>

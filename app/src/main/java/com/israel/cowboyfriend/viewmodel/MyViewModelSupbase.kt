@@ -314,6 +314,76 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         OfflineHub.requestSync()
     }
 
+    /**
+     * takes the place of [cow] off the map (a long press on its pin): it has no place any more, so no pin is drawn for it. the animal is not deleted. saved on the
+     * phone at once and sent like every change. [callback] gets true when it was saved on the phone
+     */
+    fun dbClearCowLocation(cow: Cow, callback: (Boolean) -> Unit) {
+        cow.latitude = null
+        cow.longitude = null
+        cow.location_updated_at = null
+        dbUpdateCowDetails(cow, com.israel.cowboyfriend.global.CLEAR_LOCATION_TYPE, object : CowRepositoryCB {
+            override fun onRequestResult(result: Int) = callback(result == 1)
+        })
+    }
+
+    // ----- the grazing areas (pastures) drawn on the map -----
+
+    //the grazing areas of the ranch; the map screen follows it. kept on the phone (the key "pastures") and in the table pastures (supabase/pastures.sql)
+    val _pastures = MutableLiveData<List<com.israel.cowboyfriend.classes.Pasture>>()
+
+    //the areas that were saved on the phone (null when they were never saved)
+    private fun savedPastures(): List<com.israel.cowboyfriend.classes.Pasture>? =
+        db.kvGet("pastures")?.let { runCatching { Json.decodeFromString<List<com.israel.cowboyfriend.classes.Pasture>>(it) }.getOrNull() }
+
+    /**
+     * shows the areas that are on the phone at once, and reads the list of the server when there is a network and no change of the areas waits to be
+     * sent (the table may not exist yet: the areas of the phone stay). a failure is only logged
+     */
+    fun dbGetPastures() {
+        savedPastures()?.let { _pastures.postValue(it) }
+        if (!OfflineHub.network.online.value || db.ops().any { it.type == SyncEngine.OP_PASTURE_SAVE || it.type == SyncEngine.OP_PASTURE_DELETE }) return
+        viewModelScope.launch {
+            runCatching {
+                if (!SupabaseProvider.awaitLogin()) error("no login")
+                supabase.from("pastures").select().decodeList<com.israel.cowboyfriend.classes.Pasture>()
+            }
+                .onSuccess { list ->
+                    //a change that was made while the list was read wins: the list of the server is not used then
+                    if (db.ops().none { it.type == SyncEngine.OP_PASTURE_SAVE || it.type == SyncEngine.OP_PASTURE_DELETE }) {
+                        val shown = list.filter { !it.archived }
+                        db.kvSet("pastures", Json.encodeToString(shown))
+                        _pastures.postValue(shown)
+                    }
+                }
+                .onFailure { Log.w("Pastures", "the pastures were not read", it) }
+        }
+    }
+
+    /**
+     * adds an area or replaces the one with the same id: saved on the phone and shown at once, and it waits in the outbox to be sent. [callback] gets true
+     * when it was saved on the phone
+     */
+    fun dbSavePasture(pasture: com.israel.cowboyfriend.classes.Pasture, callback: (Boolean) -> Unit) {
+        val list = _pastures.value ?: savedPastures().orEmpty()
+        val updated = if (list.any { it.id == pasture.id }) list.map { if (it.id == pasture.id) pasture else it } else list + pasture
+        db.kvSet("pastures", Json.encodeToString(updated))
+        _pastures.postValue(updated)
+        db.enqueue(SyncEngine.OP_PASTURE_SAVE, JSONObject().put("pasture", Json.encodeToString(pasture)))
+        callback(true)
+        OfflineHub.requestSync()
+    }
+
+    //deletes an area: gone from the phone and from the screen at once, and the deletion waits in the outbox to be sent
+    fun dbDeletePasture(id: String, callback: (Boolean) -> Unit) {
+        val updated = (_pastures.value ?: savedPastures().orEmpty()).filter { it.id != id }
+        db.kvSet("pastures", Json.encodeToString(updated))
+        _pastures.postValue(updated)
+        db.enqueue(SyncEngine.OP_PASTURE_DELETE, JSONObject().put("id", id))
+        callback(true)
+        OfflineHub.requestSync()
+    }
+
     //the heat map of the map screen: the mode asked by the ranch dashboard (HEAT_OFF / HEAT_ALL / HEAT_ATTENTION), read by the
     //map screen when it is shown
     var pendingHeatMode = HEAT_OFF
@@ -695,35 +765,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         refreshLocalTourState()
     }
 
-    /**
-     * get details of all cows: the cows that are saved on the phone are shown at once (also without a network), then the waiting
-     * changes are sent and, when nothing waits any more, the list is read from the server and saved on the phone
-     */
-    fun dbGetCowsDetails() {
-        if (cowsDetails.isNullOrEmpty()) loadCowsFromLocal()
-        viewModelScope.launch(Dispatchers.IO) { refreshFromServer() }
-    }
-
-    //publishes the cows that are saved on the phone (nothing when the app was never online with this user)
-    private fun loadCowsFromLocal() {
-        //the treatments that were read the last time (they are not in the json of a cow)
-        treatments = TreatmentJson.listFromText(db.kvGet("treatments"))
-        //an animal that left the herd is not shown
-        val saved = ArrayList(db.allCows().filter { it.leftHerdAt == null })
-        if (saved.isEmpty()) return
-        val sorted = ArrayList(sortByCalfNumber(saved) ?: saved)
-        nameTheMothers(sorted)
-        cowsDetails = sorted
-        linkTreatments(sorted)
-        //the stages that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer): only moves forward here, the events were not read in this run
-        if (applyStages()) nameTheMothers(sorted)
-        _cowsDetails.postValue(sorted.toList())
-        refreshLocalTourState()
-    }
-
-    //the list is read from the server by one request at a time
-    private val pullMutex = Mutex()
-
     // ----- the stages of the animals (the document "טבלת המעברים") -----
 
     //true after the events of the animals were read from the server in this run: only then is "not pregnant" known, and a first-cow may go back to a heifer
@@ -785,6 +826,35 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         dbUpdateCowDetails(calf, TYPE_COW)
         dbUpdateCowDetails(calf, WEANED_TYPE, callback)
     }
+
+    /**
+     * get details of all cows: the cows that are saved on the phone are shown at once (also without a network), then the waiting
+     * changes are sent and, when nothing waits any more, the list is read from the server and saved on the phone
+     */
+    fun dbGetCowsDetails() {
+        if (cowsDetails.isNullOrEmpty()) loadCowsFromLocal()
+        viewModelScope.launch(Dispatchers.IO) { refreshFromServer() }
+    }
+
+    //publishes the cows that are saved on the phone (nothing when the app was never online with this user)
+    private fun loadCowsFromLocal() {
+        //the treatments that were read the last time (they are not in the json of a cow)
+        treatments = TreatmentJson.listFromText(db.kvGet("treatments"))
+        //an animal that left the herd is not shown
+        val saved = ArrayList(db.allCows().filter { it.leftHerdAt == null })
+        if (saved.isEmpty()) return
+        val sorted = ArrayList(sortByCalfNumber(saved) ?: saved)
+        nameTheMothers(sorted)
+        cowsDetails = sorted
+        linkTreatments(sorted)
+        //the stages that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer): only moves forward here, the events were not read in this run
+        if (applyStages()) nameTheMothers(sorted)
+        _cowsDetails.postValue(sorted.toList())
+        refreshLocalTourState()
+    }
+
+    //the list is read from the server by one request at a time
+    private val pullMutex = Mutex()
 
     /**
      * with a network: the waiting changes are sent first (the list of the server must not replace a change that was not sent),
@@ -1131,6 +1201,12 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             TYPE_COW -> fields.put("cow_type", cow.cowType ?: JSONObject.NULL)
             //a calf was weaned: the day (the mother is not "calving" any more, see Mom.nursingMotherIds)
             WEANED_TYPE -> fields.put("weaned_at", (cow as? Calf)?.weanedAt?.let { com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) } ?: JSONObject.NULL)
+            //the place of the animal was taken off the map: the three columns of the place are cleared (the animal stays in the herd)
+            com.israel.cowboyfriend.global.CLEAR_LOCATION_TYPE -> {
+                fields.put("latitude", JSONObject.NULL)
+                fields.put("longitude", JSONObject.NULL)
+                fields.put("location_updated_at", JSONObject.NULL)
+            }
             //the animal left the herd: the day and why; it is taken out of the list below
             LEFT_HERD_TYPE -> {
                 fields.put("left_at", cow.leftHerdAt?.let { com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) } ?: JSONObject.NULL)

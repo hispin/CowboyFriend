@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window that opens when a grazing area is finished: its name and its color (the swatches are added by the code), and the buttons save and cancel -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/shape_ww_dialog_card_bg"
+        android:elevation="12dp"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="26dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_extrabold"
+            android:gravity="center"
+            android:text="@string/map_pasture_name_title"
+            android:textColor="@color/ww_ink"
+            android:textSize="22sp" />
+
+        <EditText
+            android:id="@+id/etPastureName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/shape_ww_dialog_row_bg"
+            android:fontFamily="@font/heebo_bold"
+            android:hint="@string/map_pasture_name_hint"
+            android:imeOptions="actionDone"
+            android:inputType="textCapSentences"
+            android:maxLength="40"
+            android:maxLines="1"
+            android:padding="14dp"
+            android:textColor="@color/ww_ink"
+            android:textColorHint="@color/ww_ink_soft"
+            android:textSize="20sp" />
+
+        <!-- the colors to choose from: round swatches, the chosen one has a dark ring -->
+        <LinearLayout
+            android:id="@+id/llPastureColors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnPastureSave"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/shape_ww_btn_rect_brass"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:paddingTop="11dp"
+                android:paddingBottom="11dp"
+                android:text="@string/map_pasture_save"
+                android:textColor="@color/ww_iron"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/btnPastureNameCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_bold"
+                android:gravity="center"
+                android:paddingStart="22dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="22dp"
+                android:paddingBottom="11dp"
+                android:text="@string/voice_cancel"
+                android:textColor="@color/ww_ink"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

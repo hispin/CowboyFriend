@@ -552,6 +552,37 @@
     <string name="delete_cow_done">The animal was deleted</string>
     <string name="card_calf_chip">Calf %1$s</string>
     <string name="card_calf_seen_mom_not">Calf seen, mom not</string>
+    <!-- the map: bones of a dead cow as an element, dragging an element, and taking the place of a cow off the map (the cow is not deleted) -->
+    <string name="map_element_bones">Bones</string>
+    <string name="map_element_drag_hint">Drag to move it</string>
+    <string name="map_cow_remove_title">Remove from the map?</string>
+    <string name="map_cow_remove_message">The place of %1$s will be removed from the map. The animal is not deleted, and it can get a new place later.</string>
+    <string name="map_cow_remove_yes">Remove from the map</string>
+    <string name="map_cow_removed">The place was removed from the map</string>
+    <!-- a long press on a gate / bones: asks before deleting (a press that stays still before a drag must not delete) -->
+    <string name="map_element_remove_title">Delete %1$s?</string>
+    <string name="map_element_remove_message">The item will be removed from the map.</string>
+    <!-- the grazing areas (pastures) on the map: drawing, saving, editing and deleting an area -->
+    <string name="map_element_pasture">Pasture</string>
+    <string name="map_draw_hint">Pasture · tap the map to add a corner, drag a corner to move it, long press a corner to delete it</string>
+    <string name="map_draw_undo">Undo corner</string>
+    <string name="map_draw_cancel">Cancel</string>
+    <string name="map_draw_done">Done</string>
+    <string name="map_draw_need_three">At least 3 corners are needed</string>
+    <string name="map_draw_crosses">The lines of the area cross each other</string>
+    <string name="map_draw_overlap">The area overlaps another area: %1$s</string>
+    <string name="map_pasture_name_title">Pasture</string>
+    <string name="map_pasture_name_hint">Name of the area</string>
+    <string name="map_pasture_name_missing">Please give the area a name</string>
+    <string name="map_pasture_save">Save</string>
+    <string name="map_pasture_edit">Edit</string>
+    <string name="map_pasture_saved">The area was saved</string>
+    <string name="map_pasture_deleted">The area was deleted</string>
+    <string name="map_pasture_delete_title">Delete the area %1$s?</string>
+    <string name="map_pasture_delete_message">The area will be removed from the map.</string>
+    <string name="map_pasture_area">%1$s ha</string>
+    <string name="map_pasture_area_divisor" translatable="false">10000</string>
+    <string name="map_element_pen">Pen</string>
     <!-- the actions that move an animal to another stage by the user: make it a bull, castration, fix the status (the document "טבלת המעברים") -->
     <string name="action_make_bull">Make it a bull</string>
     <string name="action_make_bull_hint">A male with testicles that can mate</string>

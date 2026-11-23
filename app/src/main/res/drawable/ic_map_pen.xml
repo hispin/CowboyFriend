@@ -1,0 +1,46 @@
+<!-- Map element "pen" (a corral): a fenced square (two rails around it and a post at each corner and in the middle of each side, parchment color with a dark
+     outline) on a wooden coin with a dark border, like the gate. the coin is centered on the place that was long-pressed on the map -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- the wooden coin -->
+    <path
+        android:pathData="M5,50 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="5">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="36"
+                android:centerY="28"
+                android:gradientRadius="78">
+                <item android:offset="0.0" android:color="#B98550" />
+                <item android:offset="0.55" android:color="@color/ww_saddle" />
+                <item android:offset="1.0" android:color="@color/ww_saddle_dark" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the rails: a dark outline first, then the parchment boards on top of it -->
+    <path
+        android:pathData="M28,31 H72 V69 H28 Z M28,40 H72 M28,60 H72"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="8.5"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"/>
+    <path
+        android:pathData="M28,31 H72 V69 H28 Z M28,40 H72 M28,60 H72"
+        android:strokeColor="@color/ww_parchment"
+        android:strokeWidth="4.5"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"/>
+    <!-- the posts: the four corners and the middle of the top and bottom sides -->
+    <path
+        android:pathData="M23,26 H33 V36 H23 Z M67,26 H77 V36 H67 Z M23,64 H33 V74 H23 Z M67,64 H77 V74 H67 Z M45,26 H55 V36 H45 Z M45,64 H55 V74 H45 Z"
+        android:fillColor="@color/ww_parchment"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"/>
+</vector>

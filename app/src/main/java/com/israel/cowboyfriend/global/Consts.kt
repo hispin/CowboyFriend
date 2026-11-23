@@ -25,6 +25,8 @@ package com.israel.cowboyfriend.global
    const val WEANED_TYPE = 6
    //update of an animal that left the herd: the day and why (the action "exit from the herd" of the menu of the card)
    const val LEFT_HERD_TYPE = 7
+   //the place of an animal was taken off the map (a long press on its pin): the latitude, the longitude and the day of the place are cleared (the animal stays)
+   const val CLEAR_LOCATION_TYPE = 12
    const val ACTION_UPDATE_TYPE = 0
    const val ACTION_SHOW_LARGE_TYPE = 1
    //tap on the comment mark of a cow card: open the comment window and read it aloud

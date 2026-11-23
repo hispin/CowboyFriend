@@ -82,6 +82,13 @@ class SyncEngine(private val db: LocalDb) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                //the table of the grazing areas does not exist yet (supabase/pastures.sql was not run): the change is put aside as failed at once, and the changes
+                //behind it (a cow, an event) are sent; it is sent when the table exists and the failed changes are tried again
+                if (op.type.startsWith("pasture_") && e is RestException && (e.statusCode == 404 || e.message?.contains("PGRST205") == true)) {
+                    Log.w(TAG, "the table pastures does not exist yet, ${op.type} waits as failed", e)
+                    db.markAttempt(op.seq, e.message, 1)
+                    continue
+                }
                 if (isTransient(e)) {
                     Log.w(TAG, "no connection for ${op.type}, will try again", e)
                 } else {
@@ -139,6 +146,8 @@ class SyncEngine(private val db: LocalDb) {
             OP_TOUR_END -> tourEnd(client, op)
             OP_EVENT_SAVE -> eventSave(client, op)
             OP_TREATMENT_SAVE -> treatmentSave(client, op)
+            OP_PASTURE_SAVE -> pastureSave(client, op)
+            OP_PASTURE_DELETE -> pastureDelete(client, op)
             else -> Log.w(TAG, "unknown change ${op.type} is dropped")
         }
     }
@@ -514,6 +523,32 @@ class SyncEngine(private val db: LocalDb) {
         }
     }
 
+    // ----- the grazing areas (pastures) -----
+
+    //every column is written (also the ones that have their default value), so a change of the color or the archive mark reaches the server
+    private val pastureJson = Json { encodeDefaults = true }
+
+    /**
+     * saves one grazing area: the row is written as a whole and its id is made on the phone, so a second try writes the same row and not a second one. the
+     * columns that are not in the row (the ranch, who recorded it) are left to the database
+     */
+    private suspend fun pastureSave(client: SupabaseClient, op: LocalDb.Op) {
+        val pasture = Json.decodeFromString<com.israel.cowboyfriend.classes.Pasture>(op.payload.getString("pasture"))
+        val row = pastureJson.encodeToJsonElement(com.israel.cowboyfriend.classes.Pasture.serializer(), pasture) as JsonObject
+        client.from("pastures").upsert(row) {
+            onConflict = "id"
+            defaultToNull = false
+        }
+    }
+
+    //an area that was deleted on the phone is deleted from the table (a row that is already gone is fine)
+    private suspend fun pastureDelete(client: SupabaseClient, op: LocalDb.Op) {
+        val id = op.payload.getString("id")
+        client.from("pastures").delete {
+            filter { eq("id", id) }
+        }
+    }
+
     // ----- the elements the user added to the map -----
 
     private suspend fun mapElements(client: SupabaseClient, op: LocalDb.Op) {
@@ -634,5 +669,8 @@ class SyncEngine(private val db: LocalDb) {
         const val OP_EVENT_SAVE = "event_save"
         //a treatment or a vaccine that was added on the phone (saved as a whole, see treatmentSave)
         const val OP_TREATMENT_SAVE = "treatment_save"
+        //a grazing area was added or changed (saved as a whole), or deleted (see pastureSave and pastureDelete)
+        const val OP_PASTURE_SAVE = "pasture_save"
+        const val OP_PASTURE_DELETE = "pasture_delete"
     }
 }

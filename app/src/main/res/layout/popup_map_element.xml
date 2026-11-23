@@ -21,6 +21,17 @@
         android:textColor="@color/ww_ink"
         android:textSize="22sp" />
 
+    <!-- the element can be dragged to another place with a finger -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/heebo_medium"
+        android:text="@string/map_element_drag_hint"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="14sp" />
+
     <!-- removes the element from the map (and from the database) -->
     <TextView
         android:id="@+id/btnElementDelete"

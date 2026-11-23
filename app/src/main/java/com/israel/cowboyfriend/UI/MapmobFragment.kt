@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -25,8 +26,12 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.MAP_ELEMENT_BONES
 import com.israel.cowboyfriend.classes.MAP_ELEMENT_GATE
+import com.israel.cowboyfriend.classes.MAP_ELEMENT_PEN
 import com.israel.cowboyfriend.classes.MapElement
+import com.israel.cowboyfriend.classes.Pasture
+import com.israel.cowboyfriend.classes.PastureGeometry
 import com.israel.cowboyfriend.classes.RanchStats
 import com.israel.cowboyfriend.global.CowIssues
 import com.israel.cowboyfriend.global.CowLabels
@@ -65,7 +70,23 @@ import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
 import com.mapbox.maps.extension.style.sources.getSourceAs
 import com.mapbox.maps.extension.style.style
 import com.mapbox.maps.plugin.annotation.annotations
+import com.mapbox.maps.plugin.annotation.generated.CircleAnnotation
+import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.OnCircleAnnotationDragListener
+import com.mapbox.maps.plugin.annotation.generated.OnCircleAnnotationLongClickListener
+import com.mapbox.maps.plugin.annotation.generated.OnPolygonAnnotationClickListener
+import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotation
+import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createCircleAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.createPolygonAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.createPolylineAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.OnPointAnnotationClickListener
+import com.mapbox.maps.plugin.annotation.generated.OnPointAnnotationDragListener
+import com.mapbox.maps.plugin.annotation.generated.OnPointAnnotationLongClickListener
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
@@ -193,6 +214,8 @@ class MapmobFragment : Fragment() {
                 showMarkers(it)
             }
         }
+        //the grazing areas are drawn again whenever the list changes
+        myViewModelSupbase?._pastures?.observe(viewLifecycleOwner) { showPastures(it) }
         //the elements of the user (gates, ...) are drawn again whenever the list changes
         myViewModelSupbase?._mapElements?.observe(viewLifecycleOwner) {
             if (it != null) showElements(it)
@@ -212,6 +235,7 @@ class MapmobFragment : Fragment() {
         ivResultIcon = view.findViewById(R.id.ivResultIcon)
         tvResultText = view.findViewById(R.id.tvResultText)
         resultBanner?.setOnClickListener { hideResult() }
+        initDrawBar(view)
         popupLayer = view.findViewById(R.id.flPopupLayer)
         //the layer is positioned in screen coordinates (left to right) whatever the direction of the language
         popupLayer?.layoutDirection = View.LAYOUT_DIRECTION_LTR
@@ -254,6 +278,19 @@ class MapmobFragment : Fragment() {
      * a tap on the empty map closes the popup
      */
     private fun initializeAnnotation() {
+        //the grazing areas are drawn under everything else: the fill, the outline and the name of each area (their managers are created first)
+        pastureFillManager = mapView?.annotations?.createPolygonAnnotationManager()
+        pastureLineManager = mapView?.annotations?.createPolylineAnnotationManager()
+        pastureLabelManager = mapView?.annotations?.createPointAnnotationManager()
+        //a tap on an area opens its popup (while an area is drawn the tap goes to the map and adds a corner)
+        pastureFillManager?.addClickListener(OnPolygonAnnotationClickListener { annotation ->
+            if (drawing) {
+                false
+            } else {
+                showPasturePopup(annotation)
+                true
+            }
+        })
         //the plates have no click listener: a tap goes to the pin (or to the map), so the tap on a pin works as before
         labelsManager = mapView?.annotations?.createPointAnnotationManager()
         pointAnnotationManager = mapView?.annotations?.createPointAnnotationManager()
@@ -261,20 +298,75 @@ class MapmobFragment : Fragment() {
             showCowPopup(annotation)
             true
         })
-        //the elements (gates, ...) have their own manager, created after the cows so they are drawn above them
+        //a long press on a pin takes the place of its cow off the map (after a question; the cow itself is not deleted)
+        pointAnnotationManager?.addLongClickListener(OnPointAnnotationLongClickListener { annotation ->
+            askRemoveCowFromMap(annotation)
+            true
+        })
+        //the elements (gates, bones, ...) have their own manager, created after the cows so they are drawn above them
         elementsManager = mapView?.annotations?.createPointAnnotationManager()
         elementsManager?.addClickListener(OnPointAnnotationClickListener { annotation ->
             showElementPopup(annotation)
             true
         })
-        mapView?.mapboxMap?.addOnMapClickListener {
-            closePopup()
-            false
+        //a long press on an element (a gate, bones) asks whether to delete it, and a yes deletes it
+        elementsManager?.addLongClickListener(OnPointAnnotationLongClickListener { annotation ->
+            askDeleteElement(annotation)
+            true
+        })
+        //an element can be dragged with a finger: its popup closes while it moves, and its new place is saved when the finger is lifted
+        elementsManager?.addDragListener(object : OnPointAnnotationDragListener {
+            override fun onAnnotationDragStarted(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {
+                closePopup()
+            }
+
+            override fun onAnnotationDrag(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {}
+
+            override fun onAnnotationDragFinished(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {
+                (annotation as? PointAnnotation)?.let { moveElementTo(it) }
+            }
+        })
+        //the drawing of a grazing area is on top of everything: the preview of the area and its corners (a corner can be dragged and deleted)
+        draftFillManager = mapView?.annotations?.createPolygonAnnotationManager()
+        draftLineManager = mapView?.annotations?.createPolylineAnnotationManager()
+        draftVertexManager = mapView?.annotations?.createCircleAnnotationManager()
+        draftVertexManager?.addDragListener(object : OnCircleAnnotationDragListener {
+            override fun onAnnotationDragStarted(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {}
+
+            override fun onAnnotationDrag(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {
+                (annotation as? CircleAnnotation)?.let { moveDraftCorner(it) }
+            }
+
+            override fun onAnnotationDragFinished(annotation: com.mapbox.maps.plugin.annotation.Annotation<*>) {
+                (annotation as? CircleAnnotation)?.let { moveDraftCorner(it) }
+            }
+        })
+        draftVertexManager?.addLongClickListener(OnCircleAnnotationLongClickListener { annotation ->
+            removeDraftCorner(annotation)
+            true
+        })
+        //the style has a dusk light that darkens the layers that have no emissive strength: the colors of the areas and of the corners must stay as they are
+        pastureFillManager?.fillEmissiveStrength = 1.0
+        pastureLineManager?.lineEmissiveStrength = 1.0
+        draftFillManager?.fillEmissiveStrength = 1.0
+        draftLineManager?.lineEmissiveStrength = 1.0
+        draftVertexManager?.circleEmissiveStrength = 1.0
+        //a tap on the empty map closes the popup, or adds a corner while an area is drawn
+        mapView?.mapboxMap?.addOnMapClickListener { point ->
+            if (drawing) {
+                addDraftCorner(point)
+                true
+            } else {
+                closePopup()
+                false
+            }
         }
-        //a long press on the empty map opens the list of the elements that can be added there
+        //a long press on the empty map opens the list of the elements that can be added there (nothing while an area is drawn)
         mapView?.mapboxMap?.addOnMapLongClickListener { point ->
-            closePopup()
-            showAddElementDialog(point)
+            if (!drawing) {
+                closePopup()
+                showAddElementDialog(point)
+            }
             true
         }
         //keep the popup above its pin while the map moves
@@ -805,18 +897,98 @@ class MapmobFragment : Fragment() {
     private fun getCowDetails() {
         myViewModelSupbase?.dbGetCowsDetails()
         myViewModelSupbase?.dbGetMapElements()
+        myViewModelSupbase?.dbGetPastures()
     }
+
+    private val bonesBitmap by lazy { AppCompatResources.getDrawable(requireContext(), R.drawable.ic_map_bones)!!.toBitmap() }
+    private val penBitmap by lazy { AppCompatResources.getDrawable(requireContext(), R.drawable.ic_map_pen)!!.toBitmap() }
 
     //the icon of an element by its type (unknown types, for example from a newer version of the app, show as a gate)
     private fun elementBitmap(type: String) = when (type) {
         MAP_ELEMENT_GATE -> gateBitmap
+        MAP_ELEMENT_BONES -> bonesBitmap
+        MAP_ELEMENT_PEN -> penBitmap
         else -> gateBitmap
     }
 
     //the name of an element by its type
     private fun elementNameRes(type: String) = when (type) {
         MAP_ELEMENT_GATE -> R.string.map_element_gate
+        MAP_ELEMENT_BONES -> R.string.map_element_bones
+        MAP_ELEMENT_PEN -> R.string.map_element_pen
         else -> R.string.map_element_gate
+    }
+
+    /**
+     * a long press on the pin of a cow: asks whether to take its place off the map. a yes clears the place of the cow (the cow is not deleted, it just has no
+     * pin any more), a no changes nothing
+     */
+    private fun askRemoveCowFromMap(annotation: PointAnnotation) {
+        val cow = cowsByAnnotation[annotation.id] ?: return
+        val ctx = context ?: return
+        closePopup()
+        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
+        content.findViewById<TextView>(R.id.tvConfirmTitle).setText(R.string.map_cow_remove_title)
+        content.findViewById<TextView>(R.id.tvConfirmMessage).text = getString(R.string.map_cow_remove_message, CowLabels.cowIdLabel(cow))
+        content.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.map_cow_remove_yes)
+        content.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
+        val dialog = android.app.Dialog(ctx).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setContentView(content)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            DialogSizing.apply(this, 0.9f)
+            window?.setDimAmount(0.55f)
+        }
+        content.findViewById<View>(R.id.btnConfirmNo).setOnClickListener { dialog.dismiss() }
+        content.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
+            dialog.dismiss()
+            myViewModelSupbase?.dbClearCowLocation(cow) { ok ->
+                if (isAdded) showResult(if (ok) R.string.map_cow_removed else R.string.map_element_failed, ok)
+            }
+        }
+        dialog.show()
+    }
+
+    /**
+     * a long press on a gate or on bones: asks "delete?" and a yes deletes the element (the same deletion as the button of its popup). it asks because a finger
+     * that rests on an element for a moment before dragging it is also a long press, and must not delete it
+     */
+    private fun askDeleteElement(annotation: PointAnnotation) {
+        val element = elementsByAnnotation[annotation.id] ?: return
+        val ctx = context ?: return
+        closePopup()
+        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
+        content.findViewById<TextView>(R.id.tvConfirmTitle).text = getString(R.string.map_element_remove_title, getString(elementNameRes(element.type)))
+        content.findViewById<TextView>(R.id.tvConfirmMessage).setText(R.string.map_element_remove_message)
+        content.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.map_element_delete)
+        content.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
+        val dialog = android.app.Dialog(ctx).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setContentView(content)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            DialogSizing.apply(this, 0.9f)
+            window?.setDimAmount(0.55f)
+        }
+        content.findViewById<View>(R.id.btnConfirmNo).setOnClickListener { dialog.dismiss() }
+        content.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
+            dialog.dismiss()
+            deleteElement(element)
+        }
+        dialog.show()
+    }
+
+    /**
+     * the finger was lifted after dragging an element: its new place is saved (the list of the elements is saved as one value, like for an addition or a
+     * deletion). the icons are drawn again from the saved list
+     */
+    private fun moveElementTo(annotation: PointAnnotation) {
+        val element = elementsByAnnotation[annotation.id] ?: return
+        val point = annotation.point
+        myViewModelSupbase?.dbChangeMapElements({ list ->
+            list.map { if (it.id == element.id) it.copy(lat = point.latitude(), lng = point.longitude()) else it }
+        }) { ok ->
+            if (isAdded && !ok) showResult(R.string.map_element_failed, false)
+        }
     }
 
     /**
@@ -831,6 +1003,8 @@ class MapmobFragment : Fragment() {
                 .withPoint(Point.fromLngLat(element.lng, element.lat))
                 .withIconImage(elementBitmap(element.type))
                 .withIconAnchor(IconAnchor.CENTER)
+                //a finger can drag it to another place (see the drag listener)
+                .withDraggable(true)
             elementsManager?.create(options)?.let { elementsByAnnotation[it.id] = element }
         }
     }
@@ -851,6 +1025,18 @@ class MapmobFragment : Fragment() {
         content.findViewById<View>(R.id.llAddGate).setOnClickListener {
             dialog.dismiss()
             addElement(MAP_ELEMENT_GATE, point)
+        }
+        content.findViewById<View>(R.id.llAddBones).setOnClickListener {
+            dialog.dismiss()
+            addElement(MAP_ELEMENT_BONES, point)
+        }
+        content.findViewById<View>(R.id.llAddPen).setOnClickListener {
+            dialog.dismiss()
+            addElement(MAP_ELEMENT_PEN, point)
+        }
+        content.findViewById<View>(R.id.llAddPasture).setOnClickListener {
+            dialog.dismiss()
+            startDrawing(null)
         }
         content.findViewById<View>(R.id.btnAddCancel).setOnClickListener { dialog.dismiss() }
         dialog.show()
@@ -874,10 +1060,13 @@ class MapmobFragment : Fragment() {
     /**
      * message at the bottom of the map: slides in and hides itself after a few seconds, or when tapped
      */
-    private fun showResult(messageRes: Int, success: Boolean) {
+    private fun showResult(messageRes: Int, success: Boolean) = showResultText(getString(messageRes), success)
+
+    //the same message with a text that was made by the code (for example with the name of an area)
+    private fun showResultText(message: String, success: Boolean) {
         val banner = resultBanner ?: return
         ivResultIcon?.setImageResource(if (success) R.drawable.ic_banner_success else R.drawable.ic_banner_fail)
-        tvResultText?.setText(messageRes)
+        tvResultText?.text = message
         resultHandler.removeCallbacks(hideResultRunnable)
         banner.visibility = View.VISIBLE
         banner.alpha = 0f
@@ -907,6 +1096,347 @@ class MapmobFragment : Fragment() {
         //the plates under the pins grow and shrink together with the pins
         labelsManager?.iconSize = LABEL_BASE_SCALE * scale
         elementsManager?.iconSize = ELEMENT_BASE_SCALE * scale
+        //the names of the grazing areas grow and shrink with the map too
+        pastureLabelManager?.iconSize = LABEL_BASE_SCALE * scale
+    }
+
+    // ----- the grazing areas (pastures) -----
+
+    //the managers of the areas: the fill, the outline and the name (under the cows) and the drawing of an area that is being made or edited (on top)
+    private var pastureFillManager: PolygonAnnotationManager? = null
+    private var pastureLineManager: PolylineAnnotationManager? = null
+    private var pastureLabelManager: PointAnnotationManager? = null
+    private var draftFillManager: PolygonAnnotationManager? = null
+    private var draftLineManager: PolylineAnnotationManager? = null
+    private var draftVertexManager: CircleAnnotationManager? = null
+    //the area behind every fill (by the id of the annotation), so a tap on an area can show its popup
+    private val pasturesByAnnotation = HashMap<String, Pasture>()
+    private var pastures: List<Pasture> = emptyList()
+    private val pastureBitmaps = HashMap<String, android.graphics.Bitmap>()
+
+    //the drawing: true while an area is drawn or edited; the corners so far (in order); the area that is edited (null for a new one); and the corner
+    //behind every circle of the drawing (by the id of the annotation)
+    private var drawing = false
+    private var draftPasture: Pasture? = null
+    private val draft = ArrayList<PastureGeometry.Pt>()
+    private val draftCornerIndex = HashMap<String, Int>()
+    private var llDrawBar: View? = null
+
+    private fun colorOf(text: String): Int = try {
+        android.graphics.Color.parseColor(text)
+    } catch (e: IllegalArgumentException) {
+        android.graphics.Color.parseColor(Pasture.DEFAULT_COLOR)
+    }
+
+    //the buttons of the bar of the drawing
+    private fun initDrawBar(view: View) {
+        llDrawBar = view.findViewById(R.id.llDrawBar)
+        view.findViewById<View>(R.id.btnDrawDone).setOnClickListener { finishDrawing() }
+        view.findViewById<View>(R.id.btnDrawUndo).setOnClickListener { undoDraftCorner() }
+        view.findViewById<View>(R.id.btnDrawCancel).setOnClickListener { stopDrawing() }
+    }
+
+    /** draws all the areas (the fill, the outline and the name on its middle); the area that is being edited is not drawn here, the drawing shows it */
+    private fun showPastures(list: List<Pasture>) {
+        pastures = list
+        drawPastures()
+    }
+
+    private fun drawPastures() {
+        pastureFillManager?.deleteAll()
+        pastureLineManager?.deleteAll()
+        pastureLabelManager?.deleteAll()
+        pasturesByAnnotation.clear()
+        for (pasture in pastures) {
+            if (drawing && pasture.id == draftPasture?.id) continue
+            val corners = pasture.corners()
+            if (corners.size < 3) continue
+            val color = colorOf(pasture.color)
+            val ring = corners.map { Point.fromLngLat(it.lng, it.lat) }
+            val closed = ring + ring.first()
+            pastureFillManager?.create(PolygonAnnotationOptions().withPoints(listOf(closed)).withFillColor(color).withFillOpacity(0.28))
+                ?.let { pasturesByAnnotation[it.id] = pasture }
+            pastureLineManager?.create(PolylineAnnotationOptions().withPoints(closed).withLineColor(color).withLineWidth(3.0))
+            val center = PastureGeometry.centerOf(corners)
+            pastureLabelManager?.create(
+                PointAnnotationOptions()
+                    .withPoint(Point.fromLngLat(center.lng, center.lat))
+                    .withIconImage(pastureLabelBitmap(pasture.name, color))
+                    .withIconAnchor(IconAnchor.CENTER)
+            )
+        }
+    }
+
+    //the name of an area as a small plate (a picture, so it also shows without a network): parchment with a border in the color of the area
+    private fun pastureLabelBitmap(name: String, color: Int): android.graphics.Bitmap {
+        val key = "$color|$name"
+        pastureBitmaps[key]?.let { return it }
+        val ctx = requireContext()
+        val density = resources.displayMetrics.density
+        val font = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.heebo_bold) ?: android.graphics.Typeface.DEFAULT_BOLD
+        val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = font
+            textSize = 13 * density
+            this.color = ContextCompat.getColor(ctx, R.color.ww_ink)
+        }
+        val padX = 8 * density
+        val padY = 3 * density
+        val stroke = 2 * density
+        val metrics = textPaint.fontMetrics
+        val width = Math.ceil((padX * 2 + textPaint.measureText(name)).toDouble()).toInt()
+        val height = Math.ceil((padY * 2 + metrics.descent - metrics.ascent).toDouble()).toInt()
+        val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val plate = android.graphics.RectF(stroke / 2, stroke / 2, width - stroke / 2, height - stroke / 2)
+        val radius = 6 * density
+        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.FILL
+            this.color = ContextCompat.getColor(ctx, R.color.ww_parchment)
+        })
+        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = stroke
+            this.color = color
+        })
+        canvas.drawText(name, padX, padY - metrics.ascent, textPaint)
+        pastureBitmaps[key] = bitmap
+        return bitmap
+    }
+
+    //the size of an area as text: dunams in Hebrew, hectares in English (the divisor and the unit are in the strings)
+    private fun pastureAreaText(pasture: Pasture): String {
+        val divisor = getString(R.string.map_pasture_area_divisor).toDouble()
+        val value = String.format(java.util.Locale.US, "%.1f", PastureGeometry.areaSquareMeters(pasture.corners()) / divisor)
+        return getString(R.string.map_pasture_area, value)
+    }
+
+    //the popup of a tapped area: its name, its size, and the buttons edit and delete
+    private fun showPasturePopup(annotation: PolygonAnnotation) {
+        val pasture = pasturesByAnnotation[annotation.id] ?: return
+        val mapView = mapView ?: return
+        closePopup()
+        val popup = LayoutInflater.from(requireContext()).inflate(R.layout.popup_pasture, mapView, false)
+        popup.findViewById<TextView>(R.id.tvPastureName).text = pasture.name
+        popup.findViewById<TextView>(R.id.tvPastureArea).text = pastureAreaText(pasture)
+        popup.findViewById<View>(R.id.btnPastureEdit).setOnClickListener {
+            closePopup()
+            startDrawing(pasture)
+        }
+        popup.findViewById<View>(R.id.btnPastureDelete).setOnClickListener {
+            closePopup()
+            askDeletePasture(pasture)
+        }
+        val center = PastureGeometry.centerOf(pasture.corners())
+        attachPopup(popup, Point.fromLngLat(center.lng, center.lat), 0, 1.0)
+    }
+
+    //asks before deleting an area; a yes deletes it (from the phone at once and from the server when there is a network)
+    private fun askDeletePasture(pasture: Pasture) {
+        val ctx = context ?: return
+        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
+        content.findViewById<TextView>(R.id.tvConfirmTitle).text = getString(R.string.map_pasture_delete_title, pasture.name)
+        content.findViewById<TextView>(R.id.tvConfirmMessage).setText(R.string.map_pasture_delete_message)
+        content.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.map_element_delete)
+        content.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
+        val dialog = android.app.Dialog(ctx).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setContentView(content)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            DialogSizing.apply(this, 0.9f)
+            window?.setDimAmount(0.55f)
+        }
+        content.findViewById<View>(R.id.btnConfirmNo).setOnClickListener { dialog.dismiss() }
+        content.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
+            dialog.dismiss()
+            myViewModelSupbase?.dbDeletePasture(pasture.id) { ok ->
+                if (isAdded) showResult(if (ok) R.string.map_pasture_deleted else R.string.map_element_failed, ok)
+            }
+        }
+        dialog.show()
+    }
+
+    /**
+     * starts drawing a grazing area: a new one ([existing] null) or the editing of [existing]. a tap on the map adds a corner (a new area: after the last one;
+     * an area that is edited: between the two corners that the tap is closest to), a corner is dragged with a finger and deleted with a long press, and the bar at
+     * the bottom has the buttons done, undo and cancel
+     */
+    private fun startDrawing(existing: Pasture?) {
+        closePopup()
+        drawing = true
+        draftPasture = existing
+        draft.clear()
+        existing?.let { draft.addAll(it.corners()) }
+        llDrawBar?.visibility = View.VISIBLE
+        //the area that is edited is shown by the drawing, not by the list
+        drawPastures()
+        redrawDraft(withCorners = true)
+    }
+
+    private fun stopDrawing() {
+        drawing = false
+        draftPasture = null
+        draft.clear()
+        draftCornerIndex.clear()
+        draftFillManager?.deleteAll()
+        draftLineManager?.deleteAll()
+        draftVertexManager?.deleteAll()
+        llDrawBar?.visibility = View.GONE
+        drawPastures()
+    }
+
+    //draws the preview of the area from the corners; [withCorners] draws the circles of the corners again (not while a corner is dragged: it would stop the drag)
+    private fun redrawDraft(withCorners: Boolean) {
+        draftFillManager?.deleteAll()
+        draftLineManager?.deleteAll()
+        val color = colorOf(draftPasture?.color ?: Pasture.DEFAULT_COLOR)
+        val ring = draft.map { Point.fromLngLat(it.lng, it.lat) }
+        if (ring.size >= 3) {
+            draftFillManager?.create(PolygonAnnotationOptions().withPoints(listOf(ring + ring.first())).withFillColor(color).withFillOpacity(0.3))
+        }
+        if (ring.size >= 2) {
+            draftLineManager?.create(
+                PolylineAnnotationOptions().withPoints(if (ring.size >= 3) ring + ring.first() else ring).withLineColor(color).withLineWidth(4.0)
+            )
+        }
+        if (withCorners) {
+            draftVertexManager?.deleteAll()
+            draftCornerIndex.clear()
+            val parchment = ContextCompat.getColor(requireContext(), R.color.ww_parchment)
+            val iron = ContextCompat.getColor(requireContext(), R.color.ww_iron)
+            ring.forEachIndexed { index, point ->
+                draftVertexManager?.create(
+                    CircleAnnotationOptions().withPoint(point).withCircleRadius(11.0).withCircleColor(parchment)
+                        .withCircleStrokeColor(iron).withCircleStrokeWidth(3.0).withDraggable(true)
+                )?.let { draftCornerIndex[it.id] = index }
+            }
+        }
+    }
+
+    //a tap on the map while drawing: a corner is added
+    private fun addDraftCorner(point: Point) {
+        val corner = PastureGeometry.Pt(point.latitude(), point.longitude())
+        //a new area grows corner after corner; an area that is edited gets the corner between the two closest ones
+        if (draftPasture == null || draft.size < 3) draft.add(corner) else draft.add(PastureGeometry.nearestEdgeIndex(draft, corner) + 1, corner)
+        redrawDraft(withCorners = true)
+    }
+
+    //a corner is being dragged (or the finger was lifted): its place is changed in the list and the preview follows
+    private fun moveDraftCorner(circle: CircleAnnotation) {
+        val index = draftCornerIndex[circle.id] ?: return
+        if (index !in draft.indices) return
+        draft[index] = PastureGeometry.Pt(circle.point.latitude(), circle.point.longitude())
+        redrawDraft(withCorners = false)
+    }
+
+    //a long press on a corner deletes it (an area keeps at least 3 corners)
+    private fun removeDraftCorner(circle: CircleAnnotation) {
+        val index = draftCornerIndex[circle.id] ?: return
+        if (draft.size <= 3) {
+            showResult(R.string.map_draw_need_three, false)
+            return
+        }
+        draft.removeAt(index)
+        redrawDraft(withCorners = true)
+    }
+
+    //the button undo: the last corner is taken away (an area that is edited keeps its 3 corners)
+    private fun undoDraftCorner() {
+        if (draft.isEmpty()) return
+        if (draftPasture != null && draft.size <= 3) {
+            showResult(R.string.map_draw_need_three, false)
+            return
+        }
+        draft.removeAt(draft.size - 1)
+        redrawDraft(withCorners = true)
+    }
+
+    //the button done: the area is checked (3 corners, no crossing lines, no overlap with another area) and then its name and color are asked
+    private fun finishDrawing() {
+        if (draft.size < 3) {
+            showResult(R.string.map_draw_need_three, false)
+            return
+        }
+        if (PastureGeometry.crossesItself(draft)) {
+            showResult(R.string.map_draw_crosses, false)
+            return
+        }
+        val clash = pastures.firstOrNull { it.id != draftPasture?.id && PastureGeometry.overlap(draft, it.corners()) }
+        if (clash != null) {
+            showResultText(getString(R.string.map_draw_overlap, clash.name), false)
+            return
+        }
+        showPastureNameDialog()
+    }
+
+    //the window of the name and the color of the area that was drawn; save puts the area in the list (and sends it), cancel goes back to the drawing
+    private fun showPastureNameDialog() {
+        val ctx = context ?: return
+        val existing = draftPasture
+        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_pasture_name, null, false)
+        val etName = content.findViewById<android.widget.EditText>(R.id.etPastureName)
+        etName.setText(existing?.name.orEmpty())
+        etName.setSelection(etName.text.length)
+        var chosen = existing?.color ?: Pasture.COLORS.first()
+
+        //the swatches: a round dot of each color, the chosen one with a dark ring
+        val swatches = content.findViewById<LinearLayout>(R.id.llPastureColors)
+        val dots = ArrayList<Pair<String, View>>()
+        val size = (34 * resources.displayMetrics.density).toInt()
+        val gap = (3 * resources.displayMetrics.density).toInt()
+        fun showChosen() {
+            dots.forEach { (color, dot) ->
+                dot.background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(colorOf(color))
+                    setStroke(
+                        (if (color == chosen) 4 else 2) * resources.displayMetrics.density.toInt(),
+                        ContextCompat.getColor(ctx, if (color == chosen) R.color.ww_iron else R.color.ww_parchment_3)
+                    )
+                }
+            }
+        }
+        for (color in Pasture.COLORS) {
+            val dot = View(ctx)
+            dot.layoutParams = LinearLayout.LayoutParams(size, size).apply { setMargins(gap, 0, gap, 0) }
+            dot.setOnClickListener {
+                chosen = color
+                showChosen()
+            }
+            dots.add(color to dot)
+            swatches.addView(dot)
+        }
+        showChosen()
+
+        val dialog = android.app.Dialog(ctx).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setContentView(content)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            DialogSizing.apply(this, 0.9f)
+            window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            window?.setDimAmount(0.55f)
+        }
+        content.findViewById<View>(R.id.btnPastureNameCancel).setOnClickListener { dialog.dismiss() }
+        content.findViewById<View>(R.id.btnPastureSave).setOnClickListener {
+            val name = etName.text.toString().trim()
+            if (name.isEmpty()) {
+                etName.error = getString(R.string.map_pasture_name_missing)
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            val pasture = Pasture(
+                id = existing?.id ?: UUID.randomUUID().toString(),
+                name = name,
+                color = chosen,
+                points = Pasture.pointsOf(draft),
+                notes = existing?.notes
+            )
+            myViewModelSupbase?.dbSavePasture(pasture) { ok ->
+                if (!isAdded) return@dbSavePasture
+                stopDrawing()
+                showResult(if (ok) R.string.map_pasture_saved else R.string.map_element_failed, ok)
+            }
+        }
+        dialog.show()
     }
 
     private companion object {

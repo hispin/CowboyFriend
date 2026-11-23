@@ -82,6 +82,90 @@
             android:textSize="19sp" />
     </LinearLayout>
 
+    <!-- the bar of drawing a grazing area (shown only while an area is drawn or edited): what to do, and the buttons done, undo and cancel -->
+    <LinearLayout
+        android:id="@+id/llDrawBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/shape_ww_dialog_card_bg"
+        android:elevation="16dp"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_medium"
+            android:gravity="center"
+            android:text="@string/map_draw_hint"
+            android:textColor="@color/ww_ink"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnDrawDone"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/shape_ww_btn_rect_brass"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:text="@string/map_draw_done"
+                android:textColor="@color/ww_iron"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/btnDrawUndo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_bold"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
+                android:text="@string/map_draw_undo"
+                android:textColor="@color/ww_ink"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnDrawCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_bold"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
+                android:text="@string/map_draw_cancel"
+                android:textColor="@color/ww_ink"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <!-- result message of adding / removing an element (same plaque as the other screens): success / failure -->
     <LinearLayout
         android:id="@+id/resultBanner"
