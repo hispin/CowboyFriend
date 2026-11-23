@@ -4,4 +4,4 @@ src/main/java/com/israel/cowboyfriend/UI/CattleTourFragment.kt=1928
 src/main/java/com/israel/cowboyfriend/UI/MapmobFragment.kt=1473
 src/main/java/com/israel/cowboyfriend/UI/events/CowEventDialogs.kt=862
 src/main/java/com/israel/cowboyfriend/offline/SyncEngine.kt=676
-src/main/java/com/israel/cowboyfriend/viewmodel/MyViewModelSupbase.kt=1819
+src/main/java/com/israel/cowboyfriend/viewmodel/MyViewModelSupbase.kt=1104

@@ -1,35 +1,17 @@
 package com.israel.cowboyfriend.viewmodel
 
 import android.app.Application
-import android.content.Context
-import android.net.Uri
 import android.util.Log
-import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.israel.cowboyfriend.DB.CowDto
-import com.israel.cowboyfriend.DB.CalvingRowDto
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.classes.CowImageReplaceResult
 import com.israel.cowboyfriend.DB.UsersInfoDto
-import com.israel.cowboyfriend.DB.RanchRoleDto
-import com.israel.cowboyfriend.DB.TourFullDto
-import com.israel.cowboyfriend.DB.TourRowDto
-import com.israel.cowboyfriend.classes.TourHistory
-import com.israel.cowboyfriend.classes.TourHistoryItem
-import com.israel.cowboyfriend.DB.UsersInfoMapElementsDto
-import com.israel.cowboyfriend.classes.TourState
-import com.israel.cowboyfriend.classes.TourSummary
-import com.israel.cowboyfriend.global.parseTimestampMillis
-import com.israel.cowboyfriend.global.toCalving
-import com.israel.cowboyfriend.global.toEvent
-import com.israel.cowboyfriend.global.toTreatment
-import com.israel.cowboyfriend.DB.EventRowDto
-import com.israel.cowboyfriend.DB.TreatmentRowDto
 import com.israel.cowboyfriend.classes.Treatment
 import com.israel.cowboyfriend.classes.HealthEvents
 import com.israel.cowboyfriend.classes.Death
@@ -42,12 +24,9 @@ import com.israel.cowboyfriend.offline.EventJson
 import com.israel.cowboyfriend.offline.TreatmentJson
 import com.israel.cowboyfriend.classes.Calving
 import com.israel.cowboyfriend.classes.CalvingOutcome
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
-import com.israel.cowboyfriend.classes.MapElement
-import com.israel.cowboyfriend.classes.CowStages
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.global.CORPSE_TYPE
 import com.israel.cowboyfriend.global.ALL_FIELDS_TYPE
@@ -58,20 +37,15 @@ import com.israel.cowboyfriend.global.TYPE_COW
 import com.israel.cowboyfriend.global.WEANED_TYPE
 import com.israel.cowboyfriend.global.LEFT_HERD_TYPE
 import com.israel.cowboyfriend.interfaces.CowRepositoryCB
-import com.israel.cowboyfriend.interfaces.CowStorageRespose
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
-import io.github.jan.supabase.postgrest.query.Columns
 import com.israel.cowboyfriend.global.CowListMerge
-import com.israel.cowboyfriend.global.CowExtras
 import com.israel.cowboyfriend.offline.CowRealtime
 import kotlinx.coroutines.delay
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import io.github.jan.supabase.storage.storage
 import com.israel.cowboyfriend.offline.CowJson
@@ -82,27 +56,21 @@ import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
 import com.israel.cowboyfriend.offline.SyncEngine
 import com.israel.cowboyfriend.offline.SyncStatus
-import com.israel.cowboyfriend.offline.longOrNull
-import com.israel.cowboyfriend.offline.stringOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import org.json.JSONObject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.json.JSONArray
 import java.io.File
 import java.util.ArrayList
 import java.util.UUID
-import kotlin.collections.sortedBy
 import kotlin.runCatching
-import kotlin.text.toInt
 
 
 class MyViewModelSupbase (application: Application) : AndroidViewModel(application) {
@@ -131,6 +99,13 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
 
     //the database of the phone, the sync and the network monitor (started once for the whole app)
     private val db: LocalDb get() = OfflineHub.db
+
+    //the parts that were split out of this class (see the review of the architecture): what the map shows (elements, pastures), the cattle tours, what is read
+    //from the server about the cows, and the moving of the animals between the stages. the screens use [map] and [tours] directly
+    val map = MapRepository(viewModelScope) { currentEmail() }
+    val tours = ToursRepository(viewModelScope, { currentEmail() }, { cowsDetails })
+    private val reader = CowServerReader()
+    private val stages = CowStageMover { cow, type -> dbUpdateCowDetails(cow, type) }
 
     //the status of the work without a network (online, how many changes wait, ...) for the screens
     val syncStatus: LiveData<SyncStatus> = OfflineHub.status.asLiveData()
@@ -170,7 +145,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             OfflineHub.dataChanged.collect {
                 withContext(Dispatchers.IO) { loadCowsFromLocal() }
-                refreshLocalTourState()
+                tours.refreshLocalState()
             }
         }
         viewModelScope.launch {
@@ -247,73 +222,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         }
     }
 
-    //the elements the user added to the map (column map_element of UsersInfo); the map screen follows it
-    val _mapElements = MutableLiveData<List<MapElement>>()
-
-    //reads the list of the map elements of the user from the database (suspend: the caller decides where to wait)
-    private suspend fun readMapElements(email: String): List<MapElement> {
-        return supabase.from("UsersInfo").select(Columns.list("map_element")) {
-            filter {
-                eq("email", email)
-            }
-        }.decodeList<UsersInfoMapElementsDto>().firstOrNull()?.mapElement.orEmpty()
-    }
-
-    /**
-     * loads the map elements of the user and publishes them in [_mapElements]; a failure is only logged
-     * (the map is still usable without the elements)
-     */
-    fun dbGetMapElements() {
-        val email = currentEmail() ?: return
-        //the elements that are saved on the phone are shown at once
-        savedMapElements()?.let { _mapElements.postValue(it) }
-        //the list of the server replaces them only when no change of the elements waits to be sent
-        if (!OfflineHub.network.online.value || db.ops().any { it.type == SyncEngine.OP_MAP_ELEMENTS }) return
-        viewModelScope.launch {
-            runCatching {
-                if (!SupabaseProvider.awaitLogin()) error("no login")
-                readMapElements(email)
-            }
-                .onSuccess {
-                    if (db.ops().none { op -> op.type == SyncEngine.OP_MAP_ELEMENTS }) {
-                        db.kvSet("map_elements", Json.encodeToString(it))
-                        db.kvSet("map_elements_loaded", "1")
-                        _mapElements.postValue(it)
-                    }
-                }
-                .onFailure { Log.e("MapElements", "read failed", it) }
-        }
-    }
-
-    //the map elements that were saved on the phone (null when they were never saved)
-    private fun savedMapElements(): List<MapElement>? =
-        db.kvGet("map_elements")?.let { runCatching { Json.decodeFromString<List<MapElement>>(it) }.getOrNull() }
-
-    /**
-     * changes the list of the map elements: [change] makes the new list from the list on the phone, the new list is saved on the
-     * phone and shown at once, and it waits in the outbox to be written to the column map_element of the server (a newer change
-     * replaces a waiting one). [callback] gets true when the new list was saved on the phone
-     */
-    fun dbChangeMapElements(change: (List<MapElement>) -> List<MapElement>, callback: (Boolean) -> Unit) {
-        val email = currentEmail()
-        if (email == null) {
-            callback(false)
-            return
-        }
-        val updated = change(_mapElements.value ?: savedMapElements().orEmpty())
-        val text = Json.encodeToString(updated)
-        db.kvSet("map_elements", text)
-        _mapElements.postValue(updated)
-        db.deleteOpsOfType(SyncEngine.OP_MAP_ELEMENTS)
-        db.enqueue(
-            SyncEngine.OP_MAP_ELEMENTS,
-            //"merge": the list of the server was never read on this phone, so the sync adds the elements that the server holds
-            JSONObject().put("email", email).put("elements", text).put("merge", db.kvGet("map_elements_loaded") == null)
-        )
-        callback(true)
-        OfflineHub.requestSync()
-    }
-
     /**
      * takes the place of [cow] off the map (a long press on its pin): it has no place any more, so no pin is drawn for it. the animal is not deleted. saved on the
      * phone at once and sent like every change. [callback] gets true when it was saved on the phone
@@ -327,302 +235,18 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         })
     }
 
-    // ----- the grazing areas (pastures) drawn on the map -----
-
-    //the grazing areas of the ranch; the map screen follows it. kept on the phone (the key "pastures") and in the table pastures (supabase/pastures.sql)
-    val _pastures = MutableLiveData<List<com.israel.cowboyfriend.classes.Pasture>>()
-
-    //the areas that were saved on the phone (null when they were never saved)
-    private fun savedPastures(): List<com.israel.cowboyfriend.classes.Pasture>? =
-        db.kvGet("pastures")?.let { runCatching { Json.decodeFromString<List<com.israel.cowboyfriend.classes.Pasture>>(it) }.getOrNull() }
-
-    /**
-     * shows the areas that are on the phone at once, and reads the list of the server when there is a network and no change of the areas waits to be
-     * sent (the table may not exist yet: the areas of the phone stay). a failure is only logged
-     */
-    fun dbGetPastures() {
-        savedPastures()?.let { _pastures.postValue(it) }
-        if (!OfflineHub.network.online.value || db.ops().any { it.type == SyncEngine.OP_PASTURE_SAVE || it.type == SyncEngine.OP_PASTURE_DELETE }) return
-        viewModelScope.launch {
-            runCatching {
-                if (!SupabaseProvider.awaitLogin()) error("no login")
-                supabase.from("pastures").select().decodeList<com.israel.cowboyfriend.classes.Pasture>()
-            }
-                .onSuccess { list ->
-                    //a change that was made while the list was read wins: the list of the server is not used then
-                    if (db.ops().none { it.type == SyncEngine.OP_PASTURE_SAVE || it.type == SyncEngine.OP_PASTURE_DELETE }) {
-                        val shown = list.filter { !it.archived }
-                        db.kvSet("pastures", Json.encodeToString(shown))
-                        _pastures.postValue(shown)
-                    }
-                }
-                .onFailure { Log.w("Pastures", "the pastures were not read", it) }
-        }
-    }
-
-    /**
-     * adds an area or replaces the one with the same id: saved on the phone and shown at once, and it waits in the outbox to be sent. [callback] gets true
-     * when it was saved on the phone
-     */
-    fun dbSavePasture(pasture: com.israel.cowboyfriend.classes.Pasture, callback: (Boolean) -> Unit) {
-        val list = _pastures.value ?: savedPastures().orEmpty()
-        val updated = if (list.any { it.id == pasture.id }) list.map { if (it.id == pasture.id) pasture else it } else list + pasture
-        db.kvSet("pastures", Json.encodeToString(updated))
-        _pastures.postValue(updated)
-        db.enqueue(SyncEngine.OP_PASTURE_SAVE, JSONObject().put("pasture", Json.encodeToString(pasture)))
-        callback(true)
-        OfflineHub.requestSync()
-    }
-
-    //deletes an area: gone from the phone and from the screen at once, and the deletion waits in the outbox to be sent
-    fun dbDeletePasture(id: String, callback: (Boolean) -> Unit) {
-        val updated = (_pastures.value ?: savedPastures().orEmpty()).filter { it.id != id }
-        db.kvSet("pastures", Json.encodeToString(updated))
-        _pastures.postValue(updated)
-        db.enqueue(SyncEngine.OP_PASTURE_DELETE, JSONObject().put("id", id))
-        callback(true)
-        OfflineHub.requestSync()
-    }
-
     //the heat map of the map screen: the mode asked by the ranch dashboard (HEAT_OFF / HEAT_ALL / HEAT_ATTENTION), read by the
     //map screen when it is shown
     var pendingHeatMode = HEAT_OFF
 
     companion object {
-        //what is read of the calvings and of the treatments: all the columns that the classes use, and the rows of the link tables (a calving with its
-        //calves, a treatment with its animals and its events) in the same request: PostgREST finds the link table by its foreign key
-        private const val CALVINGS_WITH_CALVES =
-            "id,mother_id,calf_id,calved_at,difficulty,calf_outcome,recorded_by,created_at,sire_id,litter_size,latitude,longitude,notes," +
-                "calving_calves(calf_id)"
-        private const val TREATMENTS_WITH_LINKS = "*,treatment_animals(animal_id),treatment_events(event_id)"
-
         const val HEAT_OFF = 0
         const val HEAT_ALL = 1
         const val HEAT_ATTENTION = 2
-        //how long the app waits before it asks the server again whether a tour of the user is open there
-        private const val TOUR_CHECK_MILLIS = 60_000L
         //a list that was read less than this ago is not read again when the channel of the changes is joined for the first time
         private const val RECENT_READ_MILLIS = 10_000L
         //the wait before the list is read again after a change that the row alone cannot show (a new calving)
         private const val SERVER_READ_DELAY_MILLIS = 1_500L
-    }
-
-    //the tour of the logged in user: no open tour, or the open one with its progress; the cattle tour screen follows it
-    val _tourState = MutableLiveData<TourState>()
-
-    /**
-     * the tour bar follows the tour that is kept on the phone (see [LocalTour]): no tour, or the open one with the number of
-     * the cows that were seen since it started, counted from the list on the phone. so it also works without a network
-     */
-    private fun refreshLocalTourState() {
-        val tour = LocalTour.get(db)
-        val cows = cowsDetails ?: emptyList()
-        _tourState.postValue(if (tour != null && tour.isOpen) tour.state(cows) else TourState())
-    }
-
-    //the last time the server was asked if a tour of this user is open (it is not asked after every change)
-    private var lastTourCheckAt = 0L
-
-    /**
-     * loads the state of the tour from the phone. when there is a network and the phone has no tour, the server is asked once in
-     * a while whether a tour of this user is open there (started on another device, or before the phone kept the tours): that
-     * tour is taken over
-     */
-    fun dbLoadTourState() {
-        refreshLocalTourState()
-        val now = System.currentTimeMillis()
-        if (!OfflineHub.network.online.value || LocalTour.get(db) != null || now - lastTourCheckAt < TOUR_CHECK_MILLIS) return
-        lastTourCheckAt = now
-        viewModelScope.launch(Dispatchers.IO) {
-            if (SupabaseProvider.awaitLogin()) adoptServerTour()
-        }
-    }
-
-    //a tour that is open on the server and not known to the phone becomes the tour of the phone
-    private suspend fun adoptServerTour() {
-        if (LocalTour.get(db) != null) return
-        val email = currentEmail()?.lowercase() ?: return
-        val open = runCatching {
-            supabase.from("tours").select(Columns.list("id", "started_at")) {
-                filter {
-                    eq("status", "open")
-                    eq("started_by", email)
-                }
-            }.decodeList<TourRowDto>().firstOrNull()
-        }.onFailure { Log.w("Tour", "the open tour was not read", it) }.getOrNull() ?: return
-        if (LocalTour.get(db) != null) return
-        LocalTour.save(db, LocalTour(open.id, open.id, parseTimestampMillis(open.started_at) ?: System.currentTimeMillis(), email, null))
-        refreshLocalTourState()
-    }
-
-    /**
-     * starts a tour (or continues the open one). the tour is kept on the phone at once and the start waits in the outbox to be
-     * sent with the database function start_tour. [callback] gets true when the tour started. a tour that ended on the phone and
-     * was not sent yet must be sent first, so a new tour needs a network in that case
-     */
-    fun dbStartTour(callback: (Boolean) -> Unit) {
-        val email = currentEmail()?.lowercase()
-        if (email == null) {
-            callback(false)
-            return
-        }
-        val existing = LocalTour.get(db)
-        if (existing != null && existing.isOpen) {
-            refreshLocalTourState()
-            callback(true)
-            return
-        }
-        fun startNow() {
-            val tour = LocalTour(UUID.randomUUID().toString(), null, System.currentTimeMillis(), email, null)
-            LocalTour.save(db, tour)
-            db.enqueue(SyncEngine.OP_TOUR_START, JSONObject().put("localId", tour.localId))
-            refreshLocalTourState()
-            callback(true)
-            OfflineHub.requestSync()
-        }
-        if (existing == null) {
-            startNow()
-            return
-        }
-        //the previous tour was ended on the phone and was not sent yet
-        viewModelScope.launch(Dispatchers.IO) {
-            if (OfflineHub.network.online.value) OfflineHub.engine.sync(announce = false)
-            withContext(Dispatchers.Main) {
-                if (LocalTour.get(db) == null) startNow() else callback(false)
-            }
-        }
-    }
-
-    /**
-     * ends the tour. the tour of the phone ends at once: a temporary summary is made from the cows of the phone and the end waits
-     * in the outbox to be sent with the database function end_tour (the server makes the real summary, which the tour history
-     * shows). [callback] gets the summary, or null when the tour could not be ended. a tour of another cowboy (ended by a
-     * coordinator) is ended on the server, so that needs a network
-     */
-    fun dbEndTour(tourId: String, callback: (TourSummary?) -> Unit) {
-        val tour = LocalTour.get(db)
-        if (tour != null && tour.isOpen && (tourId == tour.localId || tourId == tour.serverId)) {
-            val endedAt = System.currentTimeMillis()
-            val summary = LocalSummary.build(tour, cowsDetails ?: db.allCows(), endedAt)
-            tour.endedAt = endedAt
-            LocalTour.save(db, tour)
-            LocalTour.saveSummary(db, tour.localId, summary)
-            tour.serverId?.let { LocalTour.saveSummary(db, it, summary) }
-            db.enqueue(
-                SyncEngine.OP_TOUR_END,
-                JSONObject().put("localId", tour.localId).put("endedAt", endedAt).put("serverId", tour.serverId ?: "")
-            )
-            refreshLocalTourState()
-            callback(TourSummary.fromJson(summary.toString()))
-            OfflineHub.requestSync()
-            return
-        }
-        viewModelScope.launch {
-            val summary = runCatching {
-                if (!OfflineHub.network.online.value || !SupabaseProvider.awaitLogin()) error("no network")
-                val result = supabase.postgrest.rpc("end_tour", buildJsonObject { put("p_tour", tourId) })
-                TourSummary.fromJson(result.data) ?: error("the summary is not a json object")
-            }.onFailure { Log.e("Tour", "end failed", it) }.getOrNull()
-            callback(summary)
-        }
-    }
-
-    /**
-     * the summary of a tour (also of an open one, "so far"), for the history list. the temporary summary of a tour that was ended
-     * on the phone is returned from the phone; the others are read from the server. [callback] gets null on a failure
-     */
-    fun dbTourSummary(tourId: String, callback: (TourSummary?) -> Unit) {
-        LocalTour.getSummary(db, tourId)?.let { TourSummary.fromJson(it) }?.let {
-            callback(it)
-            return
-        }
-        viewModelScope.launch {
-            val summary = runCatching {
-                if (!OfflineHub.network.online.value || !SupabaseProvider.awaitLogin()) error("no network")
-                TourSummary.fromJson(supabase.postgrest.rpc("tour_summary", buildJsonObject { put("p_tour", tourId) }).data)
-            }.onFailure { Log.e("Tour", "summary failed", it) }.getOrNull()
-            callback(summary)
-        }
-    }
-
-    /**
-     * loads the tour history of the ranch (the last [limit] tours, newest first) and the role of the user. a coordinator
-     * sees the tours of all the cowboys; a cowboy sees the tours of his ranch as the database allows. without a network the
-     * history that was read the last time is shown. the tour of the phone that the server does not know yet is shown first.
-     * [callback] gets null when there is nothing to show
-     */
-    fun dbLoadTourHistory(limit: Int = 60, callback: (TourHistory?) -> Unit) {
-        val email = currentEmail()?.lowercase()
-        if (email == null) {
-            callback(null)
-            return
-        }
-        viewModelScope.launch {
-            //the server is read only when no start or end of a tour waits (it would not know that tour yet)
-            val canRead = OfflineHub.network.online.value && db.ops().none { it.type == SyncEngine.OP_TOUR_START || it.type == SyncEngine.OP_TOUR_END }
-            var history = if (canRead) runCatching {
-                if (!SupabaseProvider.awaitLogin()) error("no login")
-                val rows = supabase.from("tours").select {
-                    order("started_at", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
-                    limit(limit.toLong())
-                }.decodeList<TourFullDto>()
-                val items = rows.map { row ->
-                    TourHistoryItem(
-                        id = row.id,
-                        startedBy = row.started_by.orEmpty(),
-                        startedAtMillis = parseTimestampMillis(row.started_at),
-                        endedAtMillis = parseTimestampMillis(row.ended_at),
-                        status = row.status ?: "closed",
-                        summaryJson = (row.summary as? JsonObject)?.toString()
-                    )
-                }
-                //my role: only a coordinator or an owner may end the tours of other cowboys
-                val role = runCatching {
-                    supabase.from("ranch_members").select(Columns.list("role")) {
-                        filter { eq("user_email", email) }
-                    }.decodeList<RanchRoleDto>().mapNotNull { it.role }
-                }.getOrDefault(emptyList())
-                TourHistory(items, email, role.any { it == "coordinator" || it == "owner" })
-            }.onFailure { Log.e("Tour", "history failed", it) }.getOrNull()?.also { cacheHistory(it) } else null
-            if (history == null) history = cachedHistory(email)
-            callback(withLocalTour(history, email))
-        }
-    }
-
-    //the history that was read the last time is kept on the phone (also the summaries of the tours)
-    private fun cacheHistory(history: TourHistory) {
-        val items = JSONArray()
-        for (item in history.items) {
-            items.put(
-                JSONObject().put("id", item.id).put("startedBy", item.startedBy).put("startedAt", item.startedAtMillis ?: JSONObject.NULL)
-                    .put("endedAt", item.endedAtMillis ?: JSONObject.NULL).put("status", item.status)
-                    .put("summary", item.summaryJson ?: JSONObject.NULL)
-            )
-        }
-        db.kvSet("history_cache", JSONObject().put("items", items).put("canEndOthers", history.canEndOthers).toString())
-    }
-
-    private fun cachedHistory(email: String): TourHistory? = runCatching {
-        val json = JSONObject(db.kvGet("history_cache") ?: return null)
-        val array = json.getJSONArray("items")
-        val items = (0 until array.length()).map { i ->
-            val o = array.getJSONObject(i)
-            TourHistoryItem(o.getString("id"), o.optString("startedBy"), o.longOrNull("startedAt"), o.longOrNull("endedAt"),
-                o.optString("status", "closed"), o.stringOrNull("summary"))
-        }
-        TourHistory(items, email, json.optBoolean("canEndOthers", false))
-    }.getOrNull()
-
-    //the tour of the phone (open, or ended and not sent yet) is shown first, in place of the tour of the server with the same number
-    private fun withLocalTour(history: TourHistory?, email: String): TourHistory? {
-        val tour = LocalTour.get(db) ?: return history
-        val local = TourHistoryItem(
-            id = tour.shownId, startedBy = tour.startedBy, startedAtMillis = tour.startedAt, endedAtMillis = tour.endedAt,
-            status = if (tour.isOpen) "open" else "closed", summaryJson = LocalTour.getSummary(db, tour.localId)
-        )
-        val items = ArrayList<TourHistoryItem>(history?.items.orEmpty().filter { it.id != local.id })
-        items.add(0, local)
-        return TourHistory(items, email, history?.canEndOthers ?: false)
     }
 
     /**
@@ -760,42 +384,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     private fun publishCows() {
         localChanges++
         //a change of the animals (a weaning, a calving, a pregnancy, a birthday of 3 years) may move an animal to another stage: it is done before the list is published
-        if (applyStages()) cowsDetails?.let { nameTheMothers(it) }
+        if (stages.apply(cowsDetails)) cowsDetails?.let { MotherNames.apply(it) }
         _cowsDetails.postValue(cowsDetails?.toList())
-        refreshLocalTourState()
-    }
-
-    // ----- the stages of the animals (the document "טבלת המעברים") -----
-
-    //true after the events of the animals were read from the server in this run: only then is "not pregnant" known, and a first-cow may go back to a heifer
-    @Volatile private var eventsKnown = false
-    //the moving of the animals to their stages is not entered again while it runs (every move is a change of an animal that publishes the list)
-    private var applyingStages = false
-
-    /**
-     * moves every animal of the list to the stage that [CowStages.derive] says (a weaned calf to a heifer or a breeding calf, a heifer that is pregnant or
-     * nursing to a first-cow, a first-cow that is neither back to a heifer, a heifer or a first-cow of 3 years to a cow). a move is a change of the type of
-     * the animal: saved on the phone and sent like every change. gives back true when an animal moved
-     */
-    private fun applyStages(): Boolean {
-        val list = cowsDetails ?: return false
-        if (applyingStages) return false
-        applyingStages = true
-        try {
-            val nursing = Mom.nursingMotherIds(list)
-            val now = System.currentTimeMillis()
-            var moved = false
-            for (cow in ArrayList(list)) {
-                if (cow.id == null) continue
-                val target = CowStages.derive(cow, cow.id in nursing, eventsKnown, now) ?: continue
-                val stored = CowLabels.storedType(target) ?: continue
-                dbUpdateCowDetails(cow.convertTo(stored), TYPE_COW)
-                moved = true
-            }
-            return moved
-        } finally {
-            applyingStages = false
-        }
+        tours.refreshLocalState()
     }
 
     /**
@@ -843,14 +434,14 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         //an animal that left the herd is not shown
         val saved = ArrayList(db.allCows().filter { it.leftHerdAt == null })
         if (saved.isEmpty()) return
-        val sorted = ArrayList(sortByCalfNumber(saved) ?: saved)
-        nameTheMothers(sorted)
+        val sorted = ArrayList(MotherNames.sortByCalfNumber(saved) ?: saved)
+        MotherNames.apply(sorted)
         cowsDetails = sorted
         linkTreatments(sorted)
         //the stages that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer): only moves forward here, the events were not read in this run
-        if (applyStages()) nameTheMothers(sorted)
+        if (stages.apply(cowsDetails)) MotherNames.apply(sorted)
         _cowsDetails.postValue(sorted.toList())
-        refreshLocalTourState()
+        tours.refreshLocalState()
     }
 
     //the list is read from the server by one request at a time
@@ -875,65 +466,28 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         if (!SupabaseProvider.awaitLogin()) return
         val email = currentEmail() ?: return
         try {
-            val result = supabase.from("CowDetails").select(){
-                filter {
-                    eq("user_id", email)
-                }
-            }
-
-            //get the identity ids for each row and the add it to main array
-            val jsonArray =JSONArray(result.data)
-            val strArr =ArrayList<String>()
-            //the created_at column (the birth date) of each row, in the same order
-            val createdArr = ArrayList<String?>()
-            //the health problems (column health_issues, a json array of codes) of each row, in the same order; read from the
-            //raw json so the app also works before the column exists
-            val healthArr = ArrayList<List<String>>()
-            val momIdArr = ArrayList<Int?>()
-            //the columns of an animal that came from outside (where it came from, the purchase...), read from the raw json for the same reason
-            val extrasArr = ArrayList<CowExtras>()
-            for (i in 0 until jsonArray.length()){
-                val jsonObject = jsonArray.getJSONObject(i)
-                val id = jsonObject.getString("id")
-                strArr.add(id)
-                extrasArr.add(CowExtras.fromJson(jsonObject))
-                createdArr.add(if (jsonObject.isNull("created_at")) null else jsonObject.getString("created_at"))
-                val health = jsonObject.optJSONArray("health_issues")
-                healthArr.add(if (health == null) emptyList() else (0 until health.length()).map { health.getString(it) })
-                //the id of the mother of a calf (column mom_id), read from the raw json so the app also works before the column exists
-                momIdArr.add(if (jsonObject.isNull("mom_id")) null else jsonObject.optInt("mom_id", -1).takeIf { it >= 0 })
-            }
-
-            val cowsDto=result.decodeList<CowDto>()
-            val fresh = ArrayList<Cow>()
-
-            for ((idx, item) in cowsDto.withIndex()) {
-                //a row is turned into a cow in one place (buildCow), the same way as when a change comes from the server
-                fresh.add(
-                    buildCow(item, strArr[idx], createdArr.getOrNull(idx), healthArr.getOrNull(idx).orEmpty(), momIdArr.getOrNull(idx))
-                        .also { extrasArr.getOrNull(idx)?.applyTo(it) }
-                )
-            }
+            //the rows of the table, turned into cows (see CowServerReader)
+            val fresh = reader.fetchCows(email)
 
             //sort by calf number
             //the animals that left the herd (sold, given away) stay in the table but are not shown, so their mothers are not "calving" any more
             val inHerd = ArrayList(fresh.filter { it.leftHerdAt == null })
-            val sorted = ArrayList(sortByCalfNumber(inHerd) ?: inHerd)
-            nameTheMothers(sorted)
+            val sorted = ArrayList(MotherNames.sortByCalfNumber(inHerd) ?: inHerd)
+            MotherNames.apply(sorted)
             //how the last calving of every mother went (the table calvings may not exist yet: then nothing is shown)
-            runCatching { loadCalvings(sorted) }.onFailure {
+            runCatching { reader.loadCalvings(sorted) }.onFailure {
                 Log.w("Calvings", "the calvings were not read", it)
                 //a read that failed (no network) must not wipe what the phone knows: the calvings of the last list stay
-                keepCalvingsFromPrevious(sorted)
+                CowServerReader.keepCalvingsFromPrevious(sorted, cowsDetails)
             }
             //the events and the treatments (the tables may not exist yet: then there are none, and the health problems of the cows work as before)
             var eventsRead = true
-            runCatching { loadEvents(sorted) }.onFailure {
+            runCatching { reader.loadEvents(sorted) }.onFailure {
                 eventsRead = false
                 Log.w("Events", "the events were not read", it)
-                keepEventsFromPrevious(sorted)
+                CowServerReader.keepEventsFromPrevious(sorted, cowsDetails)
             }
-            runCatching { loadTreatments() }.onFailure { Log.w("Events", "the treatments were not read", it) }
+            runCatching { treatments = reader.loadTreatments() }.onFailure { Log.w("Events", "the treatments were not read", it) }
             linkTreatments(sorted)
             //the list is put in place on the main thread, where the changes of the user are made (a tap on an animal), so a change cannot slip in between the
             //check and the replacing: a tap while the list was being read made the animal go back to what the server held (and lose the day before its "seen today")
@@ -950,8 +504,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 cowsDetails = sorted
                 //the events were read from the server in this run: "not pregnant" is known now, so a first-cow may go back to a heifer. the animals move to the stages
                 //that the data says (a weaned calf, a heifer of 3 years, a pregnant heifer)
-                eventsKnown = eventsRead
-                if (applyStages()) nameTheMothers(sorted)
+                stages.eventsKnown = eventsRead
+                if (stages.apply(cowsDetails)) MotherNames.apply(sorted)
                 _cowsDetails.postValue(sorted.toList())
                 true
             }
@@ -961,47 +515,13 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 return
             }
             db.kvSet("last_pull", System.currentTimeMillis().toString())
-            refreshLocalTourState()
-            adoptServerTour()
+            tours.refreshLocalState()
+            tours.adoptServerTour()
         } catch (e: CancellationException) {
             throw e
         } catch (ex: Exception) {
             Log.w("Offline", "the list of the cows was not read", ex)
         }
-    }
-
-    /**
-     * reads the events of the ranch (the table events, see supabase/events.sql) and gives every animal in [cows] its events, the latest
-     * first. all of them are read at once, in one request, like the calvings. an animal without an event gets an empty list; an event of a
-     * kind that this version does not know is skipped
-     */
-    private suspend fun loadEvents(cows: List<Cow>) {
-        val rows = supabase.from("events").select().decodeList<EventRowDto>()
-        Log.d("Events", "the events were read: ${rows.size} rows")
-        val byAnimal = rows.mapNotNull { it.toEvent() }.groupBy { it.animalId }
-        for (cow in cows) cow.events = byAnimal[cow.id]?.sortedByDescending { it.openedAt } ?: emptyList()
-    }
-
-    /**
-     * reads the treatments of the ranch (the table treatments) and keeps them on the phone; they are one list for the whole ranch, because
-     * a treatment that was given to a group belongs to all the animals of it
-     */
-    private suspend fun loadTreatments() {
-        //the animals and the events of every treatment are read with it (the tables treatment_animals and treatment_events, embedded: one request);
-        //without those tables (herd_model_v2.sql was not run) the treatments are read with the arrays that they hold
-        val rows = runCatching {
-            supabase.from("treatments").select(Columns.raw(TREATMENTS_WITH_LINKS)).decodeList<TreatmentRowDto>()
-        }.getOrElse {
-            Log.w("Events", "the treatments with their links were not read, the arrays are read", it)
-            supabase.from("treatments").select().decodeList<TreatmentRowDto>()
-        }
-        val fromServer = rows.map { it.toTreatment() }
-        //a treatment that was added on the phone and was not sent yet is not on the server: it stays (and the phone's copy wins over the server's)
-        val waiting = db.ops().filter { it.type == SyncEngine.OP_TREATMENT_SAVE }.mapNotNull { op ->
-            runCatching { TreatmentJson.fromJson(op.payload.getJSONObject("treatment")) }.getOrNull()
-        }
-        treatments = waiting + fromServer.filter { server -> waiting.none { it.id == server.id } }
-        db.kvSet("treatments", TreatmentJson.listToText(treatments))
     }
 
     /**
@@ -1018,139 +538,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 (animalId != null && treatment.animalIds.any { (db.resolveId(it) ?: it) == animalId }) || treatment.eventIds.any { it in eventIds }
             }
         }
-    }
-
-    //a read of the calvings or the events that failed (for example without a network) does not wipe them: the ones of the list that was
-    //shown before stay on the animals of the new list (found by id)
-    private fun keepCalvingsFromPrevious(fresh: List<Cow>) {
-        val previous = cowsDetails?.associateBy { it.id } ?: return
-        for (cow in fresh) {
-            val old = previous[cow.id]
-            if (cow is Mom && old is Mom) {
-                cow.calvings = old.calvings
-                cow.lastCalvingAt = old.lastCalvingAt
-                cow.lastCalvingDifficulty = old.lastCalvingDifficulty
-                cow.hardCalvings = old.hardCalvings
-            }
-        }
-    }
-
-    private fun keepEventsFromPrevious(fresh: List<Cow>) {
-        val previous = cowsDetails?.associateBy { it.id } ?: return
-        for (cow in fresh) previous[cow.id]?.let { cow.events = it.events }
-    }
-
-    /**
-     * reads the calvings of the ranch and gives every mother in [cows] the day and the difficulty of her last calving and the
-     * number of her hard calvings (see [CalvingDifficulty.isHard]); a cow without a calving is left as it is
-     */
-    private suspend fun loadCalvings(cows: List<Cow>) {
-        //the calvings are read together with their calves (the table calving_calves, embedded: one request) and all the columns of the new
-        //model. when the database does not have them yet (herd_model.sql / herd_model_v2.sql were not run) the columns of before are read, and
-        //when even one of those is missing the three columns of the last calving, as before, so the last calving is still shown
-        val rows = runCatching {
-            supabase.from("calvings")
-                .select(Columns.raw(CALVINGS_WITH_CALVES))
-                .decodeList<CalvingRowDto>()
-        }.getOrElse { first ->
-            Log.w("Calvings", "the calvings with their calves were not read, the columns of before are read", first)
-            runCatching {
-                supabase.from("calvings")
-                    .select(Columns.list("id", "mother_id", "calf_id", "calved_at", "difficulty", "calf_outcome", "recorded_by", "created_at"))
-                    .decodeList<CalvingRowDto>()
-            }.getOrElse {
-                Log.w("Calvings", "the full columns of the calvings were not read, only the last calving is read", it)
-                supabase.from("calvings").select(Columns.list("mother_id", "calved_at", "difficulty")).decodeList<CalvingRowDto>()
-            }
-        }
-        val byMother = rows.groupBy { it.mother_id }
-        for (cow in cows) {
-            //only a mother has calvings
-            if (cow !is Mom) continue
-            val own = byMother[cow.id] ?: continue
-            //the list of the calvings of the mother (the last calving, the hard ones and her calves are worked out from it by the day)
-            cow.calvings = own.map { it.toCalving() }
-            val last = own.maxByOrNull { parseTimestampMillis(it.calved_at) ?: 0L } ?: continue
-            cow.lastCalvingAt = parseTimestampMillis(last.calved_at)
-            cow.lastCalvingDifficulty = last.difficulty
-            cow.hardCalvings = own.count { CalvingDifficulty.isHard(it.difficulty) }
-        }
-    }
-
-    /**
-     * the tour of the phone counts what changed in the cows (for its temporary summary): the cow that was changed, a comment that
-     * was added, a cow that died. [before] is the cow as it was saved before this change
-     */
-    private fun recordTourEdit(cow: Cow, before: Cow?) {
-        val tour = LocalTour.get(db)?.takeIf { it.isOpen } ?: return
-        cow.id?.let { tour.touched.add(it) }
-        if (!cow.comment.isNullOrBlank() && cow.comment != before?.comment) tour.commentsAdded++
-        if (cow.isCorpse && before?.isCorpse != true) tour.newCorpses++
-        LocalTour.save(db, tour)
-    }
-
-    /**
-     * gives every calf the name of its mother in the format of the mother list of the new cow screen ("12-24", number and the
-     * last two digits of the birth year). the mother is found by her id (column mom_id). a calf saved before that column existed
-     * has only the mother number: its mother is the cow with that number that was born before the calf, when there is exactly
-     * one such cow, otherwise only the number is shown
-     */
-    private fun nameTheMothers(cows: List<Cow>) {
-        val byId = cows.filter { it.id != null }.associateBy { it.id }
-        //the marks "mom seen, calf not" are worked out again below (see [Cow.momSeenCalfNot])
-        for (cow in cows) { cow.momSeenCalfNot = false; cow.calfNotSeen = false; cow.calfSeenMomNot = false; cow.momNotSeen = false }
-        val nowMillis = System.currentTimeMillis()
-        for (calf in cows) {
-            if (CowLabels.typeIndex(calf.cowType) != CowLabels.TYPE_CALF) {
-                calf.momLabel = null
-                continue
-            }
-            var mom = calf.momId?.let { byId[it] }
-            if (mom == null && calf.number_mom != null) {
-                val calfBorn = calf.created_at
-                val candidates = cows.filter {
-                    it.number == calf.number_mom &&
-                        CowLabels.isFemaleBreeder(CowLabels.typeIndex(it.cowType)) &&
-                        (calfBorn == null || it.created_at == null || it.created_at!! <= calfBorn)
-                }
-                mom = candidates.singleOrNull()
-            }
-            calf.momLabel = if (mom != null) CowLabels.momLabel(mom.number, mom.created_at) else calf.number_mom?.toString()
-            //the mother was seen today and her calf (alive, not weaned) was not: both are marked, so the cards say it
-            if (mom != null && !mom.isCorpse && !calf.isCorpse && !((calf as? Calf)?.isWeaned() ?: false) &&
-                com.israel.cowboyfriend.global.CowIssues.isSeenToday(mom, nowMillis) && !com.israel.cowboyfriend.global.CowIssues.isSeenToday(calf, nowMillis)
-            ) {
-                calf.momSeenCalfNot = true
-                mom.calfNotSeen = true
-            }
-            //the opposite: the calf was seen today and its mother was not
-            if (mom != null && !mom.isCorpse && !calf.isCorpse && !((calf as? Calf)?.isWeaned() ?: false) &&
-                com.israel.cowboyfriend.global.CowIssues.isSeenToday(calf, nowMillis) && !com.israel.cowboyfriend.global.CowIssues.isSeenToday(mom, nowMillis)
-            ) {
-                calf.calfSeenMomNot = true
-                mom.momNotSeen = true
-            }
-        }
-        //the mothers that are raising a calf (a living calf that is not weaned points to her): marked in the same pass, for the card and the filter
-        val nursing = Mom.nursingMotherIds(cows)
-        //the calves of every nursing mother, by the id of the mother: the animal the card of the mother links to
-        val calvesOfMom = cows.filterIsInstance<Calf>()
-            .filter { !it.isCorpse && !it.isWeaned() && it.id != null }
-            .groupBy { it.momId }
-        for (cow in cows) {
-            cow.nursingCalves = if (cow is Mom && !cow.isCorpse && cow.id != null) {
-                calvesOfMom[cow.id].orEmpty().sortedBy { it.created_at }.map { calf -> calf.id!! to (CowLabels.momLabel(calf.number, calf.created_at) ?: "-") }
-            } else emptyList()
-        }
-        for (cow in cows) cow.isNursing = cow is Mom && !cow.isCorpse && cow.id != null && cow.id in nursing
-    }
-
-    /**
-     * sort by number, and by the year of birth for animals with the same number
-     */
-    private fun sortByCalfNumber(cows: ArrayList<Cow>?): List<Cow>? {
-        return cows?.sortedWith(com.israel.cowboyfriend.global.CowLabels.byNumberThenBirth)
-
     }
 
 
@@ -1216,7 +603,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
 
         //the tour of the phone counts what changed (the cow as it was saved before is compared with the new one)
         val savedBefore = db.getCow(id)
-        recordTourEdit(cow, savedBefore)
+        tours.recordEdit(cow, savedBefore)
 
         if (cow is Mom) cow.calvingsChanged = false
         cow.pendingSync = true
@@ -1231,7 +618,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         //note after a tap; it is obvious that she was there, and the mark of the calf and hers then agree)
         if ((type == LAST_SEEN_AT_TYPE || type == ALL_FIELDS_TYPE) && cow is Calf && !cow.isCorpse && cow.with_mom != null && cow.with_mom == cow.last_seen_at &&
             com.israel.cowboyfriend.global.CowIssues.isSeenToday(cow)) {
-            val mom = momOf(cow, cowsDetails.orEmpty())
+            val mom = MotherNames.momOf(cow, cowsDetails.orEmpty())
             if (mom != null && !mom.isCorpse && !com.israel.cowboyfriend.global.CowIssues.isSeenToday(mom)) {
                 mom.markSeenNow()
                 dbUpdateCowDetails(mom, LAST_SEEN_AT_TYPE)
@@ -1253,7 +640,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         //an animal that left the herd is not in the list any more (it stays on the server with its history)
         if (type == LEFT_HERD_TYPE) cowsDetails?.removeAll { it.id == id }
         //a weaned calf, or one that left, changes whether its mother is "calving": the marks of the list are worked out again
-        if (type == LEFT_HERD_TYPE || type == WEANED_TYPE || type == LAST_SEEN_AT_TYPE || type == ALL_FIELDS_TYPE || type == CORPSE_TYPE) cowsDetails?.let { nameTheMothers(it) }
+        if (type == LEFT_HERD_TYPE || type == WEANED_TYPE || type == LAST_SEEN_AT_TYPE || type == ALL_FIELDS_TYPE || type == CORPSE_TYPE) cowsDetails?.let { MotherNames.apply(it) }
         linkTreatments()
         publishCows()
         cowRepositoryCallback?.onRequestResult(1)
@@ -1275,7 +662,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         db.deleteCow(id)
         cowsDetails?.let { list ->
             list.removeAll { it.id == id }
-            nameTheMothers(list)
+            MotherNames.apply(list)
         }
         linkTreatments()
         publishCows()
@@ -1315,14 +702,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         if (calf.isCorpse || !com.israel.cowboyfriend.global.CowIssues.isSeenToday(calf)) return
         calf.with_mom = if (withMom) calf.last_seen_at else null
         dbUpdateCowDetails(calf, LAST_SEEN_AT_TYPE)
-    }
-
-    //the mother of a calf in [list]: by the id of her row, or (a calf that has only her number) the one cow of that number that was born before the calf
-    fun momOf(calf: Cow, list: List<Cow> = cowsDetails.orEmpty()): Cow? {
-        calf.momId?.let { id -> list.firstOrNull { it.id == id }?.let { return it } }
-        val number = calf.number_mom ?: return null
-        val born = calf.created_at
-        return list.filter { it.number == number && it is Mom && (born == null || it.created_at == null || it.created_at!! <= born) }.singleOrNull()
     }
 
     /**
@@ -1408,7 +787,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         if (corpseChanged) fields.put("corpse", cow.isCorpse)
         if (mirrorChanged) fields.put("health_issues", JSONArray(cow.mirroredHealthIssues))
 
-        recordTourEdit(cow, before)
+        tours.recordEdit(cow, before)
         cow.pendingSync = true
         db.saveCow(cow)
         if (fields.length() > 0) db.enqueue(SyncEngine.OP_COW_UPDATE, JSONObject().put("cowId", id).put("fields", fields))
@@ -1512,7 +891,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
 
         list.add(cow)
         cowsDetails = ArrayList(list.sortedWith(com.israel.cowboyfriend.global.CowLabels.byNumberThenBirth))
-        nameTheMothers(cowsDetails!!)
+        MotherNames.apply(cowsDetails!!)
         db.saveCow(cow)
         db.enqueue(
             SyncEngine.OP_COW_INSERT, JSONObject()
@@ -1538,37 +917,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         cowRepositoryCallback.onRequestResult(1)
         OfflineHub.requestSync()
     }
-
-    /**
-     * the picture of a new cow: it is copied to a file of the app and [cowStorageRespose] gets the path of the copy at once. the
-     * picture goes to the storage later, with the cow, when there is a network (the name stays from the time the picture went to
-     * the storage directly)
-     */
-    fun uploadCowImage(src: Uri?, context: Context, cowStorageRespose: CowStorageRespose) {
-        val path = copyImageToLocal(src, context)
-        if (path != null) cowStorageRespose.onRequestResult(path) else cowStorageRespose.onError()
-    }
-
-    /**
-     * copies the picture that the camera took to a file of the app, so it is kept until it is sent (the camera file can be removed
-     * by the phone). gives back the path of the copy, or null when it could not be copied
-     */
-    fun copyImageToLocal(src: Uri?, context: Context): String? = runCatching {
-        val folder = File(context.filesDir, "offline_images").apply { mkdirs() }
-        val file = File(folder, UUID.randomUUID().toString() + ".jpg")
-        context.contentResolver.openInputStream(src!!)!!.use { input ->
-            file.outputStream().use { output -> input.copyTo(output) }
-        }
-        file.absolutePath
-    }.onFailure { Log.e("Offline", "the picture was not copied", it) }.getOrNull()
-
-    /**
-     * records a calving whose calf was born dead (the calf is not registered in the app): the mother has one more calving on the
-     * phone at once, and the calving (without a calf, with the difficulty) waits in the outbox. [callback] gets the new number of
-     * calvings of the cow, or null when the cow is not known
-     */
-    fun dbRecordStillbirth(cowId: Int, difficulty: Int, callback: (Int?) -> Unit) =
-        dbRecordCalvingWithoutCalf(cowId, CalvingOutcome.DEAD, difficulty, callback)
 
     /**
      * records a calving that gave no calf for the herd: a calf that was born dead, or an abortion ([outcome]). the calving is in the list of the mother
@@ -1665,69 +1013,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         ).start(viewModelScope)
     }
 
-    //how the rows that come from the server are read (the table has more columns than the app uses)
-    private val rowJson = Json { ignoreUnknownKeys = true }
-
-    /**
-     * a cow, from the columns of its row: [item] holds the usual columns, the others are read from the raw row (they are not in
-     * the dto, so the app also works before they exist). one place for the list that is read from the server and for a change that
-     * comes from it
-     */
-    private fun buildCow(item: CowDto, idText: String?, createdText: String?, health: List<String>, momId: Int?): Cow {
-        val cow = Cow.create(
-            number = item.number,
-            number_mom = item.number_mom,
-            gender = item.gender,
-            image_url = item.image_url,
-            user_id = item.user_id,
-            comment = item.comment,
-            latitude = item.latitude,
-            longitude = item.longitude,
-            location_updated_at = item.location_updated_at,
-            last_seen_at = item.last_seen_at,
-            cowType = item.cow_type,
-            with_mom = item.with_mom,
-            isMarkedTag = item.marked_tag
-        )
-        if (idText != null && idText.isDigitsOnly()) {
-            cow.id = idText.toInt()
-        }
-        if (item.corpse != null) {
-            cow.isCorpse = item.corpse
-        }
-        if (item.marked_tag != null) {
-            cow.isMarkedTag = item.marked_tag
-        }
-        //the number of calvings is a field of a mother only
-        if (cow is Mom) cow.num_of_calvings = item.num_of_calvings
-        cow.created_at = com.israel.cowboyfriend.global.parseTimestampMillis(createdText)
-        cow.mirroredHealthIssues = health
-        cow.momId = momId
-        return cow
-    }
-
-    //a cow from a row that came with a change from the server, or null when the row cannot be read
-    private fun cowFromRecord(record: JsonObject): Cow? {
-        val item = runCatching { rowJson.decodeFromJsonElement(CowDto.serializer(), record) }
-            .onFailure { Log.w("Realtime", "a row of a cow was not read", it) }
-            .getOrNull() ?: return null
-        //the health problems are a json array of codes (as text when the column is sent as text)
-        val health = when (val element = record["health_issues"]) {
-            is JsonArray -> element.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            is JsonPrimitive -> runCatching {
-                (rowJson.parseToJsonElement(element.content) as JsonArray).mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            }.getOrDefault(emptyList())
-            else -> emptyList()
-        }
-        return buildCow(
-            item,
-            record["id"]?.jsonPrimitive?.contentOrNull,
-            record["created_at"]?.jsonPrimitive?.contentOrNull,
-            health,
-            record["mom_id"]?.jsonPrimitive?.intOrNull
-        ).also { CowExtras.fromRecord(record).applyTo(it) }
-    }
-
     /**
      * a cow was added or changed on the server: it is put into the list of the cows, saved on the phone and shown at once. nothing
      * happens when a change waits on the phone to be sent (the phone is the truth, the server is read again after it was sent), when
@@ -1737,7 +1022,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         val email = currentEmail() ?: return
         val owner = record["user_id"]?.jsonPrimitive?.contentOrNull
         if (!email.equals(owner, ignoreCase = true)) return
-        val cow = cowFromRecord(record) ?: return
+        val cow = reader.cowFromRecord(record) ?: return
         val id = cow.id ?: return
         //an animal that left the herd (on another phone): it is taken out of the list like a deleted one
         if (cow.leftHerdAt != null) {
@@ -1754,11 +1039,11 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             val before = current.firstOrNull { it.id == id }
             val merged = CowListMerge.upsert(current, cow) ?: run { outcome = "ignored, the list shows it already"; return@withLock }
             val named = ArrayList(merged)
-            nameTheMothers(named)
+            MotherNames.apply(named)
             db.saveCow(cow)
             cowsDetails = named
             _cowsDetails.postValue(named.toList())
-            refreshLocalTourState()
+            tours.refreshLocalState()
             //a new calving of a mother: the last calving is in another table, so the list is read again
             readAgain = before != null && (before as? Mom)?.num_of_calvings != (cow as? Mom)?.num_of_calvings
         }
@@ -1772,11 +1057,11 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         val current = cowsDetails ?: return@withLock
         val merged = CowListMerge.delete(current, id) ?: return@withLock
         val named = ArrayList(merged)
-        nameTheMothers(named)
+        MotherNames.apply(named)
         db.deleteCow(id)
         cowsDetails = named
         _cowsDetails.postValue(named.toList())
-        refreshLocalTourState()
+        tours.refreshLocalState()
     }
 
     /**

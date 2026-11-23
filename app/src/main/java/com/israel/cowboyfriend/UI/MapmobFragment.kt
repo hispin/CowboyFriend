@@ -215,9 +215,9 @@ class MapmobFragment : Fragment() {
             }
         }
         //the grazing areas are drawn again whenever the list changes
-        myViewModelSupbase?._pastures?.observe(viewLifecycleOwner) { showPastures(it) }
+        myViewModelSupbase?.map?.pastures?.observe(viewLifecycleOwner) { showPastures(it) }
         //the elements of the user (gates, ...) are drawn again whenever the list changes
-        myViewModelSupbase?._mapElements?.observe(viewLifecycleOwner) {
+        myViewModelSupbase?.map?.mapElements?.observe(viewLifecycleOwner) {
             if (it != null) showElements(it)
         }
     }
@@ -896,8 +896,8 @@ class MapmobFragment : Fragment() {
      */
     private fun getCowDetails() {
         myViewModelSupbase?.dbGetCowsDetails()
-        myViewModelSupbase?.dbGetMapElements()
-        myViewModelSupbase?.dbGetPastures()
+        myViewModelSupbase?.map?.dbGetMapElements()
+        myViewModelSupbase?.map?.dbGetPastures()
     }
 
     private val bonesBitmap by lazy { AppCompatResources.getDrawable(requireContext(), R.drawable.ic_map_bones)!!.toBitmap() }
@@ -984,7 +984,7 @@ class MapmobFragment : Fragment() {
     private fun moveElementTo(annotation: PointAnnotation) {
         val element = elementsByAnnotation[annotation.id] ?: return
         val point = annotation.point
-        myViewModelSupbase?.dbChangeMapElements({ list ->
+        myViewModelSupbase?.map?.dbChangeMapElements({ list ->
             list.map { if (it.id == element.id) it.copy(lat = point.latitude(), lng = point.longitude()) else it }
         }) { ok ->
             if (isAdded && !ok) showResult(R.string.map_element_failed, false)
@@ -1045,14 +1045,14 @@ class MapmobFragment : Fragment() {
     //adds an element of the type at the point: saved in the database, drawn when the saved list comes back, then a message
     private fun addElement(type: String, point: Point) {
         val element = MapElement(UUID.randomUUID().toString(), type, point.latitude(), point.longitude())
-        myViewModelSupbase?.dbChangeMapElements({ it + element }) { ok ->
+        myViewModelSupbase?.map?.dbChangeMapElements({ it + element }) { ok ->
             if (isAdded) showResult(if (ok) R.string.map_element_added else R.string.map_element_failed, ok)
         }
     }
 
     //removes the element from the database (and so from the map), then shows a message
     private fun deleteElement(element: MapElement) {
-        myViewModelSupbase?.dbChangeMapElements({ list -> list.filter { it.id != element.id } }) { ok ->
+        myViewModelSupbase?.map?.dbChangeMapElements({ list -> list.filter { it.id != element.id } }) { ok ->
             if (isAdded) showResult(if (ok) R.string.map_element_deleted else R.string.map_element_failed, ok)
         }
     }
@@ -1248,7 +1248,7 @@ class MapmobFragment : Fragment() {
         content.findViewById<View>(R.id.btnConfirmNo).setOnClickListener { dialog.dismiss() }
         content.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
             dialog.dismiss()
-            myViewModelSupbase?.dbDeletePasture(pasture.id) { ok ->
+            myViewModelSupbase?.map?.dbDeletePasture(pasture.id) { ok ->
                 if (isAdded) showResult(if (ok) R.string.map_pasture_deleted else R.string.map_element_failed, ok)
             }
         }
@@ -1430,7 +1430,7 @@ class MapmobFragment : Fragment() {
                 points = Pasture.pointsOf(draft),
                 notes = existing?.notes
             )
-            myViewModelSupbase?.dbSavePasture(pasture) { ok ->
+            myViewModelSupbase?.map?.dbSavePasture(pasture) { ok ->
                 if (!isAdded) return@dbSavePasture
                 stopDrawing()
                 showResult(if (ok) R.string.map_pasture_saved else R.string.map_element_failed, ok)

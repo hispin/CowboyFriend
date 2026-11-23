@@ -203,7 +203,7 @@ class CattleTourFragment : Fragment() {
             updateAttentionChip()
         }
         //the tour bar follows the state of the tour (no tour, or the progress of the open tour)
-        myViewModelSupbase?._tourState?.observe(viewLifecycleOwner) {
+        myViewModelSupbase?.tours?.tourState?.observe(viewLifecycleOwner) {
             tourState = it
             updateTourBar()
         }
@@ -300,7 +300,7 @@ class CattleTourFragment : Fragment() {
         myViewModelSupbase?.dbUpdateCowDetails(cow, LAST_SEEN_AT_TYPE, object : CowRepositoryCB {
             override fun onRequestResult(result: Int) {
                 //the progress of the tour changed
-                if (isAdded && result == 1) myViewModelSupbase?.dbLoadTourState()
+                if (isAdded && result == 1) myViewModelSupbase?.tours?.dbLoadTourState()
             }
         })
     }
@@ -387,7 +387,7 @@ class CattleTourFragment : Fragment() {
 
     private fun startTour() {
         tourBusy = true
-        myViewModelSupbase?.dbStartTour { ok ->
+        myViewModelSupbase?.tours?.dbStartTour { ok ->
             tourBusy = false
             if (!isAdded) return@dbStartTour
             if (ok) showTourMessage(R.string.tour_started, true) else showTourMessage(R.string.tour_start_failed, false)
@@ -398,7 +398,7 @@ class CattleTourFragment : Fragment() {
     private fun endTour(tourId: String) {
         tourBusy = true
         showLoading()
-        myViewModelSupbase?.dbEndTour(tourId) { summary ->
+        myViewModelSupbase?.tours?.dbEndTour(tourId) { summary ->
             tourBusy = false
             if (!isAdded) return@dbEndTour
             hideLoading()
@@ -515,7 +515,7 @@ class CattleTourFragment : Fragment() {
     fun getCowDetails(){
         myViewModelSupbase?.dbGetCowsDetails()
         //the state of the tour (an open tour and its progress) is loaded together with the cows
-        myViewModelSupbase?.dbLoadTourState()
+        myViewModelSupbase?.tours?.dbLoadTourState()
     }
 
 //    private fun getCowDetails1() {
@@ -687,7 +687,7 @@ class CattleTourFragment : Fragment() {
             dialog.dismiss()
             plan.toMark.forEach { myViewModelSupbase?.dbQuickMarkSeen(it) }
             //the progress of an open tour changed
-            myViewModelSupbase?.dbLoadTourState()
+            myViewModelSupbase?.tours?.dbLoadTourState()
             Toast.makeText(ctx, getString(R.string.voice_mark_done, plan.toMark.size), Toast.LENGTH_SHORT).show()
             if (!gridLocked) restartAutoLock()
         }
@@ -921,7 +921,7 @@ class CattleTourFragment : Fragment() {
                     showResult(result == 1)
                     if (result != 1) getCowDetails()
                     //the cow was changed: the progress of an open tour changed too
-                    else myViewModelSupbase?.dbLoadTourState()
+                    else myViewModelSupbase?.tours?.dbLoadTourState()
                 }
             })
         }, 500)
@@ -1120,7 +1120,7 @@ class CattleTourFragment : Fragment() {
         myViewModelSupbase?.dbQuickMarkSeen(cow, object : CowRepositoryCB {
             override fun onRequestResult(result: Int) {
                 //the progress of an open tour changed
-                if (isAdded && result == 1) myViewModelSupbase?.dbLoadTourState()
+                if (isAdded && result == 1) myViewModelSupbase?.tours?.dbLoadTourState()
             }
         })
         //a quick mark does not guess "with mom" (the calf is saved as without): the small choice next to the tile lets the user say that it was with its mother
@@ -1151,7 +1151,7 @@ class CattleTourFragment : Fragment() {
         val anchor = tileViewOf(cow.id) ?: return
         withMomPopup?.dismiss()
         val content = LayoutInflater.from(ctx).inflate(R.layout.popup_with_mom, null)
-        val mom = myViewModelSupbase?.momOf(cow)
+        val mom = myViewModelSupbase?.let { com.israel.cowboyfriend.viewmodel.MotherNames.momOf(cow, it.cowsDetails.orEmpty()) }
         val withMom = cow.with_mom != null && cow.with_mom == cow.last_seen_at
         val rowWith = content.findViewById<View>(R.id.rowWithMom)
         val rowWithout = content.findViewById<View>(R.id.rowNoMom)
@@ -1241,7 +1241,7 @@ class CattleTourFragment : Fragment() {
         val now = calf.with_mom != null && calf.with_mom == calf.last_seen_at
         if (now == withMom) return
         if (withMom) {
-            val mom = viewModel.momOf(calf)
+            val mom = com.israel.cowboyfriend.viewmodel.MotherNames.momOf(calf, viewModel.cowsDetails.orEmpty())
             val momWasSeen = mom != null && isSeenToday(mom)
             viewModel.dbSetWithMom(calf, true)
             //her mark came from this choice
@@ -1628,8 +1628,8 @@ class CattleTourFragment : Fragment() {
             //one tap records one calving: the buttons wait for the answer
             btnSave.isEnabled = false
             btnCancel.isEnabled = false
-            myViewModelSupbase?.dbRecordStillbirth(cowId, difficulty) { count ->
-                if (!isAdded) return@dbRecordStillbirth
+            myViewModelSupbase?.dbRecordCalvingWithoutCalf(cowId, com.israel.cowboyfriend.classes.CalvingOutcome.DEAD, difficulty) { count ->
+                if (!isAdded) return@dbRecordCalvingWithoutCalf
                 if (count != null) {
                     dialog.dismiss()
                     onRecorded(count)

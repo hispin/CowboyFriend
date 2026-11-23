@@ -138,7 +138,7 @@ class RanchDashboardDialogFragment : DialogFragment() {
 
     //the trend of the tour coverage: the saved summaries of the closed tours (the last ones), oldest first
     private fun loadTrend() {
-        viewModel?.dbLoadTourHistory { history ->
+        viewModel?.tours?.dbLoadTourHistory { history ->
             if (!isAdded) return@dbLoadTourHistory
             val view = rootView ?: return@dbLoadTourHistory
             val closed = history?.items.orEmpty()

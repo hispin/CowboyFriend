@@ -277,7 +277,7 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         progress.showLoading()
         //a short delay so the loading overlay is drawn before the save blocks the screen
         handler.postDelayed({
-            viewModel?.uploadCowImage(picture, requireContext(), object : CowStorageRespose {
+            if (viewModel != null) com.israel.cowboyfriend.viewmodel.CowImageFiles.upload(picture, requireContext(), object : CowStorageRespose {
                 //the picture is on the phone (a path of a file): it is sent to the storage together with the animal when there is a network
                 override fun onRequestResult(url: String) = insert(url)
 

@@ -324,7 +324,7 @@ class CowEventDialogs(
                 if (count != null) {
                     dialog.dismiss()
                     Toast.makeText(activity, if (aborted) R.string.calving_aborted_saved else R.string.calving_dead_saved, Toast.LENGTH_SHORT).show()
-                    viewModel.dbLoadTourState()
+                    viewModel.tours.dbLoadTourState()
                 } else {
                     btnSave.isEnabled = true
                     btnCancel.isEnabled = true
@@ -573,7 +573,7 @@ class CowEventDialogs(
                 override fun onRequestResult(result: Int) {
                     if (result == 1) {
                         Toast.makeText(activity, R.string.event_closed, Toast.LENGTH_SHORT).show()
-                        viewModel.dbLoadTourState()
+                        viewModel.tours.dbLoadTourState()
                         onClosed()
                     }
                 }
@@ -596,7 +596,7 @@ class CowEventDialogs(
                 override fun onRequestResult(result: Int) {
                     if (result == 1) {
                         Toast.makeText(activity, R.string.event_closed, Toast.LENGTH_SHORT).show()
-                        viewModel.dbLoadTourState()
+                        viewModel.tours.dbLoadTourState()
                         onDone()
                     }
                 }
@@ -744,7 +744,7 @@ class CowEventDialogs(
         override fun onRequestResult(result: Int) {
             if (result == 1) {
                 Toast.makeText(activity, messageRes, Toast.LENGTH_SHORT).show()
-                viewModel.dbLoadTourState()
+                viewModel.tours.dbLoadTourState()
             } else {
                 Toast.makeText(activity, R.string.history_save_failed, Toast.LENGTH_LONG).show()
             }

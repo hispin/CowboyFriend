@@ -55,7 +55,7 @@ class TourHistoryDialogFragment : DialogFragment() {
     private fun loadHistory() {
         setLoading(true)
         tvEmpty?.visibility = View.GONE
-        viewModel?.dbLoadTourHistory { loaded ->
+        viewModel?.tours?.dbLoadTourHistory { loaded ->
             if (!isAdded) return@dbLoadTourHistory
             setLoading(false)
             history = loaded
@@ -91,7 +91,7 @@ class TourHistoryDialogFragment : DialogFragment() {
             showSummary(saved)
             return
         }
-        viewModel?.dbTourSummary(item.id) { summary ->
+        viewModel?.tours?.dbTourSummary(item.id) { summary ->
             if (!isAdded) return@dbTourSummary
             if (summary != null) showSummary(summary) else showMessage(R.string.history_open_failed)
         }
@@ -121,7 +121,7 @@ class TourHistoryDialogFragment : DialogFragment() {
         content.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
             dialog.dismiss()
             setLoading(true)
-            viewModel?.dbEndTour(item.id) { summary ->
+            viewModel?.tours?.dbEndTour(item.id) { summary ->
                 if (!isAdded) return@dbEndTour
                 setLoading(false)
                 loadHistory()

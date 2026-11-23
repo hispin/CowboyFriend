@@ -8,6 +8,5 @@
     <ID>LongMethod:SyncEngine.kt$SyncEngine$private suspend fun cowInsert(client: SupabaseClient, op: LocalDb.Op)</ID>
     <ID>TooManyFunctions:CattleTourFragment.kt$CattleTourFragment : Fragment</ID>
     <ID>TooManyFunctions:MapmobFragment.kt$MapmobFragment : Fragment</ID>
-    <ID>TooManyFunctions:MyViewModelSupbase.kt$MyViewModelSupbase : AndroidViewModel</ID>
   </CurrentIssues>
 </SmellBaseline>
