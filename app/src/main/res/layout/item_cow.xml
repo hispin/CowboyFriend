@@ -338,7 +338,7 @@
                 style="@style/Ww.StatusChip"
                 android:background="@drawable/shape_ww_chip_add_bg"
                 android:fontFamily="@font/heebo_extrabold"
-                android:text="@string/card_add_event"
+                android:text="@string/card_add_action"
                 android:textColor="@color/ww_iron" />
 
             <androidx.constraintlayout.helper.widget.Flow

@@ -1,0 +1,4 @@
+<!-- A soft round badge behind an icon of the settings: the color of the icon with a low opacity -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#40C9A94E" />
+</shape>

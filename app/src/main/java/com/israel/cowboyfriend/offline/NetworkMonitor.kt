@@ -26,7 +26,11 @@ class NetworkMonitor(context: Context) {
                 }
 
                 override fun onLost(network: Network) {
-                    _online.value = currentlyOnline()
+                    //the network that was just lost can still be the "active" one for a moment (airplane mode or no Wi-Fi left stayed "online" and the plate of the
+                    //changes never said that there is no network): it does not count, only another network that is still there does
+                    val active = manager.activeNetwork
+                    val capabilities = active?.let { manager.getNetworkCapabilities(it) }
+                    _online.value = active != null && active != network && capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
                 }
 
                 override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {

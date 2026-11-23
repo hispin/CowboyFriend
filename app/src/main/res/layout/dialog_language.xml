@@ -17,7 +17,9 @@
         android:paddingEnd="24dp"
         android:paddingBottom="22dp">
 
+        <!-- the same window is used for the choice of the time of the lock of the grid (the code changes the title) -->
         <TextView
+            android:id="@+id/tvLanguageDialogTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/heebo_extrabold"

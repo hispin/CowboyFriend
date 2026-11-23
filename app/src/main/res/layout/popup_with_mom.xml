@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small choice next to the tile of a calf that was tapped in the grid: "with mom · 13 ’26" and "without mom", in the look of the choices of the plus
+     (a label and a round button), on a solid parchment card (what is under it must not show through). the row of the state now is dark with a colored
+     button, the other one is sand (the code sets the colors, nothing is see-through). a tap on a row chooses -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/shape_ww_popup_bg"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:id="@+id/rowWithMom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvWithMomLabel"
+            style="@style/Ww.StatusChip"
+            android:background="@drawable/shape_ww_menu_label_bg"
+            android:textColor="@color/ww_brass_light"
+            android:textSize="15sp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabWithMom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:clickable="false"
+            android:contentDescription="@string/status_with_mom"
+            android:src="@drawable/ic_chip_cow"
+            app:backgroundTint="@color/ww_turquoise"
+            app:borderWidth="0dp"
+            app:compatShadowEnabled="false"
+            app:elevation="0dp"
+            app:hoveredFocusedTranslationZ="0dp"
+            app:pressedTranslationZ="0dp"
+            app:fabCustomSize="34dp"
+            app:maxImageSize="18dp"
+            app:tint="@color/ww_parchment" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rowNoMom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvNoMomLabel"
+            style="@style/Ww.StatusChip"
+            android:background="@drawable/shape_ww_menu_label_bg"
+            android:text="@string/status_no_mom"
+            android:textColor="@color/ww_brass_light"
+            android:textSize="15sp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabNoMom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:clickable="false"
+            android:contentDescription="@string/status_no_mom"
+            android:src="@drawable/ic_chip_cow"
+            app:backgroundTint="@color/ww_rust"
+            app:borderWidth="0dp"
+            app:compatShadowEnabled="false"
+            app:elevation="0dp"
+            app:hoveredFocusedTranslationZ="0dp"
+            app:pressedTranslationZ="0dp"
+            app:fabCustomSize="34dp"
+            app:maxImageSize="18dp"
+            app:tint="@color/ww_parchment" />
+    </LinearLayout>
+</LinearLayout>

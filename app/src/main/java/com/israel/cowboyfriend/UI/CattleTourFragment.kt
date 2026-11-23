@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.Manifest
 import android.content.pm.PackageManager
@@ -111,6 +112,8 @@ class CattleTourFragment : Fragment() {
     private var tvResultText: TextView? = null
     //how long the result banner stays on the screen
     private val RESULT_BANNER_MILLIS = 3200L
+    //the id of the reading aloud of the question of the voice marking
+    private val VOICE_MARK_UTTERANCE = "voice_mark_confirm"
     //the most calvings the stepper of the edit window goes up to
     private val MAX_CALVINGS = 30
     //hides the result banner by itself after RESULT_BANNER_MILLIS
@@ -156,7 +159,13 @@ class CattleTourFragment : Fragment() {
                 //the voice speaks in the language chosen in the app
                 val result = textToSpeech?.setLanguage(AppLanguage.speechLocale())
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED
-                //no progress listener is needed: the speech is only used to read a comment aloud
+                //the end of the reading aloud of the question of the voice marking starts the listening for the answer (the reading of a comment needs nothing)
+                textToSpeech?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) = voiceMarkSpeechEnded(utteranceId)
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) = voiceMarkSpeechEnded(utteranceId)
+                })
             }
         }
     }
@@ -168,6 +177,10 @@ class CattleTourFragment : Fragment() {
         val view= inflater.inflate(R.layout.fragment_cattle_tour, container, false)
 
         initViews(view)
+
+        //the plate of the changes that were not sent: a tap sends them again. it is set here on the inflated view - inside setObservers the property "view" is
+        //still null (onCreateView did not return yet), so the tap was never connected and the plate did nothing
+        view.findViewById<View>(R.id.tvSyncStatus).setOnClickListener { myViewModelSupbase?.syncNow() }
 
         myViewModelSupbase = ViewModelProvider(requireActivity())[MyViewModelSupbase::class.java]
 
@@ -196,7 +209,6 @@ class CattleTourFragment : Fragment() {
         }
         //work without a network: the plate under the tabs shows that there is no network, and how many changes wait to be sent
         myViewModelSupbase?.syncStatus?.observe(viewLifecycleOwner) { showSyncStatus(it) }
-        view?.findViewById<View>(R.id.tvSyncStatus)?.setOnClickListener { myViewModelSupbase?.syncNow() }
         //the cow picture window replaced the picture of a cow
         activity?.supportFragmentManager?.setFragmentResultListener(CowPhotoDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, result ->
             showPhotoReplaced(result.getBoolean(CowPhotoDialogFragment.RESULT_OLD_DELETED, true))
@@ -213,20 +225,31 @@ class CattleTourFragment : Fragment() {
         }
     }
 
+    //the last state of the work without a network, kept so the plate can be decided again when the view (grid or cards) is changed
+    private var lastSyncStatus: com.israel.cowboyfriend.offline.SyncStatus? = null
+    //when the changes that wait started to wait (0 = nothing waits), and the check that shows the plate in the grid when they wait too long
+    private var syncPendingSince = 0L
+    private val recheckSyncPlate = Runnable { lastSyncStatus?.let { showSyncStatus(it) } }
+    //in the grid a change that is sent within this time does not show the plate
+    private val SYNC_QUIET_MILLIS = 6000L
+
     /**
-     * the plate of the work without a network: no network (amber), changes that are being sent or wait (sand), changes that gave up
+     * the plate of the work without a network (it floats over the top of the screen and takes no room): no network (amber), changes that are being sent or wait (sand), changes that gave up
      * (rust), or nothing (hidden)
      */
     private fun showSyncStatus(status: com.israel.cowboyfriend.offline.SyncStatus) {
         lastSyncStatus = status
         val plate = view?.findViewById<TextView>(R.id.tvSyncStatus) ?: return
-        //in the grid every tap saves and sends a change, and the plate that came for a few seconds pushed the whole grid down and up again (the tiles jumped under
-        //the finger). while a change is only being sent (there is a network, nothing failed) the plate stays away and the refresh button turns slowly instead;
-        //the plate still shows for the states that need the user: no network, or changes that were not sent
-        val quiet = gridMode && status.online && status.failed == 0 && (status.syncing || status.pending > 0)
-        spinRefreshButton(quiet)
-        if (quiet) {
+        //since when changes have been waiting without a break (0 = nothing waits)
+        val now = System.currentTimeMillis()
+        if (status.pending == 0) syncPendingSince = 0L else if (syncPendingSince == 0L) syncPendingSince = now
+        //in the grid every tap saves and sends a change, and a plate that came with every tap was noise: while there is a network, nothing failed and the change is
+        //sent in a moment, it is not shown there. it still floats when it matters: no network (the changes wait on the phone), changes that were not sent, or a change
+        //that is still waiting after a few seconds (the network is on but the server is not reached)
+        resultHandler.removeCallbacks(recheckSyncPlate)
+        if (gridMode && status.online && status.failed == 0 && now - syncPendingSince < SYNC_QUIET_MILLIS) {
             plate.visibility = View.GONE
+            if (status.pending > 0) resultHandler.postDelayed(recheckSyncPlate, SYNC_QUIET_MILLIS + 100)
             return
         }
         val color = when {
@@ -247,34 +270,14 @@ class CattleTourFragment : Fragment() {
         }
         plate.text = text
         plate.setTextColor(ContextCompat.getColor(plate.context, color))
-        plate.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            if (status.online) R.drawable.ic_chip_sync else R.drawable.ic_chip_offline, 0, 0, 0
-        )
+        //a small icon (12dp): the plate is thin, it sits in the narrow space between the counter and the filters
+        val iconSize = (12 * plate.resources.displayMetrics.density).toInt()
+        val icon = ContextCompat.getDrawable(plate.context, if (status.online) R.drawable.ic_chip_sync else R.drawable.ic_chip_offline)?.mutate()
+        icon?.setBounds(0, 0, iconSize, iconSize)
+        plate.setCompoundDrawablesRelative(icon, null, null, null)
         TextViewCompat.setCompoundDrawableTintList(plate, android.content.res.ColorStateList.valueOf(ContextCompat.getColor(plate.context, color)))
         plate.setBackgroundResource(if (status.failed > 0) R.drawable.shape_ww_chip_bad_bg else R.drawable.shape_ww_chip_warn_bg)
         plate.visibility = View.VISIBLE
-    }
-
-    //the last state of the work without a network, kept so the plate can be drawn again when the view (grid or cards) is changed
-    private var lastSyncStatus: com.israel.cowboyfriend.offline.SyncStatus? = null
-    private var refreshSpin: android.animation.ObjectAnimator? = null
-
-    //the refresh button turns slowly while changes are being sent in the grid (a quiet sign that takes no room), and stands still again when they are sent
-    private fun spinRefreshButton(spin: Boolean) {
-        val button = fbRefreshCows ?: return
-        if (spin) {
-            if (refreshSpin?.isRunning == true) return
-            refreshSpin = android.animation.ObjectAnimator.ofFloat(button, View.ROTATION, 0f, 360f).apply {
-                duration = 1200
-                repeatCount = android.animation.ValueAnimator.INFINITE
-                interpolator = android.view.animation.LinearInterpolator()
-                start()
-            }
-        } else {
-            refreshSpin?.cancel()
-            refreshSpin = null
-            button.rotation = 0f
-        }
     }
 
     //the cow picture window replaced the picture of a cow: the list is already refreshed, the banner tells how it went
@@ -554,6 +557,8 @@ class CattleTourFragment : Fragment() {
     private fun selectFilter(filter: CowFilter) {
         currentFilter = filter
         searchQueries = emptyList()
+        //a new filter works out again who is hidden
+        hideSeenIds = null
         //the row positions change with the filter, so the last edited row is no longer valid
         lastPosition = null
         updateFilterChips()
@@ -580,8 +585,9 @@ class CattleTourFragment : Fragment() {
      */
     private fun applyFilter() {
         //the cow type is saved as Hebrew text whatever the language of the app is, so it is compared by its position
-        val isCalf = { cow: Cow -> CowLabels.typeIndex(cow.cowType) == CowLabels.TYPE_CALF }
-        val isBull = { cow: Cow -> CowLabels.typeIndex(cow.cowType) == CowLabels.TYPE_BULL }
+        //"calves" are the young animals: a calf, a breeding calf and a heifer; "bulls" are the grown males: a bull and a steer
+        val isCalf = { cow: Cow -> CowLabels.typeIndex(cow.cowType).let { it == CowLabels.TYPE_CALF || it == CowLabels.TYPE_BREEDING_CALF || it == CowLabels.TYPE_HEIFER } }
+        val isBull = { cow: Cow -> CowLabels.typeIndex(cow.cowType).let { it == CowLabels.TYPE_BULL || it == CowLabels.TYPE_STEER } }
         val queries = searchQueries
         val filtered = if (queries.isNotEmpty()) {
             //every cow that matches one of the asked cows is shown, in the order they were said: the number must be
@@ -608,25 +614,193 @@ class CattleTourFragment : Fragment() {
             CowFilter.NURSING -> allCows.filter { it.isNursing }
         }
         showCowsDetails(ArrayList(filtered))
-        //the same cows as tiles in the grid (the grid is only drawn while it is chosen, but it is kept current)
-        val tiles = filtered.mapNotNull { com.israel.cowboyfriend.adapter.CowTileAdapter.Tile.of(it) }
+        //the same cows as tiles in the grid (the grid is only drawn while it is chosen, but it is kept current). with "hide the animals that were seen" the
+        //animals that were seen (and the dead ones) when the list was last worked out are left out; one that is marked now stays until then, so the tiles do
+        //not move under the finger (see hideSeenIds)
+        if (hideSeen && hideSeenIds == null && allCows.isNotEmpty()) {
+            hideSeenIds = allCows.filter { it.isCorpse || isSeenToday(it) }.mapNotNull { it.id }.toSet()
+        }
+        val hiddenIds = if (hideSeen) hideSeenIds.orEmpty() else emptySet()
+        val tiles = filtered.filter { it.id !in hiddenIds }.mapNotNull { com.israel.cowboyfriend.adapter.CowTileAdapter.Tile.of(it) }
         tileAdapter?.submitList(tiles)
         //the key stays on the screen all the time in the grid: when it came and went, the tiles below it jumped by a line, and a tap landed on another animal
         tvGridLegend?.visibility = if (gridMode) View.VISIBLE else View.GONE
 
-        //the counter: "12 cows" for all of them, "showing 3 of 12" under a filter or a search
-        tvCowsCount?.text = if (gridMode) {
-            //the grid is for marking who was seen: "seen 12 of 40" (dead animals are not counted)
-            val alive = filtered.filter { !it.isCorpse }
-            getString(R.string.cows_count_seen, alive.count { CowIssues.isSeenToday(it) }, alive.size)
-        } else if (currentFilter == CowFilter.ALL && queries.isEmpty()) {
-            getString(R.string.cows_count_all, filtered.size)
-        } else {
-            getString(R.string.cows_count_filtered, filtered.size, allCows.size)
-        }
+        //the counter is the same in the grid and in the cards (it showed "7/9" in the grid and "10 of 14" in the cards for the same filter): "seen 12 of 40", for
+        //the animals of the filter or the search (dead animals are not counted)
+        val alive = filtered.filter { !it.isCorpse }
+        tvCowsCount?.text = getString(R.string.cows_count_seen, alive.count { CowIssues.isSeenToday(it) }, alive.size)
         //nothing matches: a message instead of an empty screen
-        tvEmptyList?.setText(if (queries.isNotEmpty()) R.string.no_cow_with_number else R.string.no_cows_match_filter)
-        tvEmptyList?.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        //(in the grid with the seen ones hidden, an empty grid means that all of them were seen)
+        val allHidden = gridMode && hideSeen && tiles.isEmpty() && filtered.isNotEmpty()
+        tvEmptyList?.setText(
+            when {
+                allHidden -> R.string.grid_all_seen
+                queries.isNotEmpty() -> R.string.no_cow_with_number
+                else -> R.string.no_cows_match_filter
+            }
+        )
+        tvEmptyList?.visibility = if (filtered.isEmpty() || allHidden) View.VISIBLE else View.GONE
+    }
+
+    // ----- the voice marking (the grid) -----
+
+    /**
+     * in the grid, the animals that were said with the voice ("12 26 פסיק 7 24 סוף") are shown in a window, one row for each, before anything is marked: the ones
+     * that will be marked as seen, the ones that were already seen, a dead one, a number that no animal has, and a number that several animals have without a
+     * year said (it is not guessed which one). "mark" marks the first kind (a quick mark, like a tap on the tile) and "show only them" is the voice search of
+     * the cards. it is a confirmed action in a window, so it works also while the grid is locked (the lock is against touches by mistake)
+     */
+    private fun showVoiceMarkDialog(queries: List<CowQuery>) {
+        val ctx = context ?: return
+        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_voice_mark, null, false)
+        val list = content.findViewById<LinearLayout>(R.id.llVoiceMarkRows)
+        val plan = com.israel.cowboyfriend.global.VoiceMarkPlan.of(queries, allCows)
+
+        //one row for each spoken animal: an icon and a few words of what happens to it
+        for (row in plan.rows) {
+            val (iconRes, tintRes, noteRes) = when (row.kind) {
+                com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.WILL_MARK -> Triple(R.drawable.ic_chip_check, R.color.ww_turquoise_dark, R.string.voice_mark_will)
+                com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.ALREADY_SEEN -> Triple(R.drawable.ic_chip_eye, R.color.ww_saddle_dark, R.string.voice_mark_already)
+                com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.DEAD -> Triple(R.drawable.ic_chip_skull, R.color.ww_saddle_dark, R.string.voice_mark_dead)
+                com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.MISSING -> Triple(R.drawable.ic_chip_warning, R.color.ww_rust_dark, R.string.voice_mark_missing)
+                com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.AMBIGUOUS -> Triple(R.drawable.ic_chip_warning, R.color.ww_rust_dark, R.string.voice_mark_ambiguous)
+            }
+            val view = LayoutInflater.from(ctx).inflate(R.layout.item_voice_mark_row, list, false)
+            view.findViewById<ImageView>(R.id.ivVoiceMarkIcon).apply {
+                setImageResource(iconRes)
+                imageTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(ctx, tintRes))
+            }
+            view.findViewById<TextView>(R.id.tvVoiceMarkName).text = row.name
+            view.findViewById<TextView>(R.id.tvVoiceMarkNote).setText(noteRes)
+            list.addView(view)
+        }
+        //many rows: the list scrolls inside the window (the buttons stay in view)
+        if (list.childCount > 6) {
+            content.findViewById<View>(R.id.svVoiceMark).layoutParams.height = (300 * resources.displayMetrics.density).toInt()
+        }
+
+        val dialog = newAppDialog(ctx, content, 0.92f, null)
+        val yes = content.findViewById<TextView>(R.id.btnVoiceMarkYes)
+        //the marking itself: the same for the button "mark" and for a spoken "yes"
+        val markThem = {
+            dialog.dismiss()
+            plan.toMark.forEach { myViewModelSupbase?.dbQuickMarkSeen(it) }
+            //the progress of an open tour changed
+            myViewModelSupbase?.dbLoadTourState()
+            Toast.makeText(ctx, getString(R.string.voice_mark_done, plan.toMark.size), Toast.LENGTH_SHORT).show()
+            if (!gridLocked) restartAutoLock()
+        }
+        if (plan.toMark.isEmpty()) {
+            yes.visibility = View.GONE
+        } else {
+            yes.text = getString(R.string.voice_mark_yes, plan.toMark.size)
+            yes.setOnClickListener { markThem() }
+        }
+        content.findViewById<View>(R.id.btnVoiceMarkShow).setOnClickListener {
+            dialog.dismiss()
+            applySearch(queries)
+        }
+        content.findViewById<View>(R.id.btnVoiceMarkCancel).setOnClickListener { dialog.dismiss() }
+        //whatever closes the window (a button, a touch outside, a spoken answer) stops the voice
+        dialog.setOnDismissListener { stopVoiceConfirmation() }
+        dialog.show()
+        //the window is on the screen and, at the same time, the app reads the animals aloud and asks; a spoken yes marks them, a spoken no closes the window
+        //without a change
+        if (plan.toMark.isNotEmpty()) {
+            startVoiceConfirmation(plan, content.findViewById(R.id.tvVoiceMarkStatus), onYes = markThem, onNo = { dialog.dismiss() })
+        }
+    }
+
+    // ----- the confirmation of the voice marking by voice -----
+
+    //the listening for the spoken yes or no, and what to do when the reading aloud ends (null when nothing waits)
+    private var yesNoListener: com.israel.cowboyfriend.UI.widget.VoiceYesNoListener? = null
+    private var afterVoiceMarkSpeech: (() -> Unit)? = null
+
+    /**
+     * reads the animals that will be marked aloud ("לסמן כנראו: 12 שנה 26, 7 שנה 24. לאשר?"), and when the reading ends, listens for a yes or a no. the window of
+     * the marking stays on the screen all the time (its line of status says what the voice does), and its buttons work too. when the answer is not understood
+     * after a few tries, the line says so and the buttons are what is left. nothing is done without the answer: it is only a "yes" that marks
+     */
+    private fun startVoiceConfirmation(plan: com.israel.cowboyfriend.global.VoiceMarkPlan, status: TextView, onYes: () -> Unit, onNo: () -> Unit) {
+        val ctx = context ?: return
+        //without the microphone or a recognizer there is no voice confirmation: the window is used with its buttons
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+        if (!SpeechRecognizer.isRecognitionAvailable(ctx)) return
+        stopVoiceConfirmation()
+        val listener = com.israel.cowboyfriend.UI.widget.VoiceYesNoListener(
+            ctx,
+            onAnswer = { yes -> if (yes) onYes() else onNo() },
+            onGiveUp = { status.setText(R.string.voice_mark_status_unclear) }
+        )
+        yesNoListener = listener
+        status.visibility = View.VISIBLE
+        val listen = {
+            status.setText(R.string.voice_mark_status_listening)
+            listener.start()
+        }
+        val tts = textToSpeech
+        if (ttsReady && tts != null) {
+            status.setText(R.string.voice_mark_status_speaking)
+            //the microphone starts when the reading ends, so it does not hear the voice of the app
+            afterVoiceMarkSpeech = listen
+            val yearWord = getString(R.string.voice_mark_say_year)
+            val named = plan.rows.filter { it.kind == com.israel.cowboyfriend.global.VoiceMarkPlan.Kind.WILL_MARK }
+                .joinToString(", ") { it.name.replace("’", "$yearWord ") }
+            val skipped = plan.rows.size - plan.toMark.size
+            val skippedText = if (skipped > 0) " " + getString(R.string.voice_mark_say_skipped, skipped) + "." else ""
+            val text = getString(R.string.voice_mark_say_intro) + ": " + named + "." + skippedText + " " + getString(R.string.voice_mark_say_ask)
+            val params = Bundle().apply { putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, VOICE_MARK_UTTERANCE) }
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, VOICE_MARK_UTTERANCE)
+        } else {
+            listen()
+        }
+    }
+
+    //the reading aloud ended (it runs on another thread): when it was the question of the voice marking, the listening starts
+    private fun voiceMarkSpeechEnded(utteranceId: String?) {
+        if (utteranceId != VOICE_MARK_UTTERANCE) return
+        activity?.runOnUiThread {
+            val next = afterVoiceMarkSpeech
+            afterVoiceMarkSpeech = null
+            next?.invoke()
+        }
+    }
+
+    //the window closed (or the screen is left): the reading aloud and the listening stop
+    private fun stopVoiceConfirmation() {
+        afterVoiceMarkSpeech = null
+        yesNoListener?.stop()
+        yesNoListener = null
+        textToSpeech?.stop()
+    }
+
+    // ----- hide the animals that were seen (the grid) -----
+
+    //true while the grid leaves out the animals that were seen today and the dead ones (a choice that is kept)
+    private var hideSeen = false
+    //the animals that were left out when the grid was last worked out (null = to be worked out at the next drawing). one that is marked after that stays in
+    //the grid with its check until the next time (the filter is changed, the lock closes, the button is tapped), so the tiles do not jump under the finger
+    private var hideSeenIds: Set<Int>? = null
+    private var btnHideSeen: ImageView? = null
+
+    private fun toggleHideSeen() {
+        val ctx = context ?: return
+        hideSeen = !hideSeen
+        com.israel.cowboyfriend.global.AppSettings.setGridHideSeen(ctx, hideSeen)
+        hideSeenIds = null
+        showHideSeenButton()
+        applyFilter()
+    }
+
+    //the button: sand when everybody is shown, turquoise while the seen ones are hidden
+    private fun showHideSeenButton() {
+        val button = btnHideSeen ?: return
+        val ctx = button.context
+        button.setBackgroundResource(if (hideSeen) R.drawable.shape_ww_chip_ok_bg else R.drawable.shape_ww_chip_bg)
+        button.imageTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(ctx, if (hideSeen) R.color.ww_turquoise_dark else R.color.ww_saddle_dark))
+        button.contentDescription = getString(if (hideSeen) R.string.grid_show_all else R.string.grid_hide_seen)
     }
 
     /**
@@ -664,6 +838,9 @@ class CattleTourFragment : Fragment() {
                 val queries = VoiceNumbers.parseCowQueries(text)
                 if (queries.isEmpty()) {
                     Toast.makeText(ctx, R.string.voice_search_not_understood, Toast.LENGTH_SHORT).show()
+                } else if (gridMode) {
+                    //in the grid the spoken animals can be marked as seen (after the user confirms), or shown as a search
+                    showVoiceMarkDialog(queries)
                 } else {
                     applySearch(queries)
                 }
@@ -825,7 +1002,84 @@ class CattleTourFragment : Fragment() {
             applyViewMode()
             applyFilter()
         }
+        //hide the animals that were seen: the last choice is kept
+        hideSeen = com.israel.cowboyfriend.global.AppSettings.gridHideSeen(ctx)
+        btnHideSeen = view.findViewById(R.id.btnHideSeen)
+        btnHideSeen?.setOnClickListener { toggleHideSeen() }
+        showHideSeenButton()
+        //the lock of the grid: it opens locked; a tap on the lock opens it for marking, and it locks again by itself (see restartAutoLock)
+        btnGridLock = view.findViewById(R.id.btnGridLock)
+        btnGridLock?.setOnClickListener { if (gridLocked) unlockGrid() else lockGrid() }
+        //every touch on the grid (a tap, a scroll, a long tap) keeps it open for a while longer; the touch is not taken, it goes on to the tile
+        rcGrid?.addOnItemTouchListener(object : androidx.recyclerview.widget.RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: androidx.recyclerview.widget.RecyclerView, e: android.view.MotionEvent): Boolean {
+                if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && !gridLocked) restartAutoLock()
+                return false
+            }
+        })
         applyViewMode()
+    }
+
+    // ----- the lock of the grid -----
+
+    //true while the grid does not take taps on the tiles (it opens locked: a touch by mistake, in a pocket or when the screen wakes, must not mark an animal)
+    private var gridLocked = true
+    private var btnGridLock: ImageView? = null
+    //locks the grid after the time without touches that is chosen in the settings
+    private val autoLockRunnable = Runnable { lockGrid() }
+
+    private fun unlockGrid() {
+        gridLocked = false
+        showGridLock()
+        restartAutoLock()
+    }
+
+    private fun lockGrid() {
+        gridLocked = true
+        resultHandler.removeCallbacks(autoLockRunnable)
+        //a choice that is open next to a tile closes with the lock
+        withMomPopup?.dismiss()
+        showGridLock()
+        //with the seen ones hidden, the animals that were marked while it was open leave the grid now (nobody is touching it)
+        if (hideSeen && gridMode && hideSeenIds != null) {
+            hideSeenIds = null
+            if (allCows.isNotEmpty() && view != null) applyFilter()
+        }
+    }
+
+    //the time without touches starts again (the time is read from the settings each time, so a change there is used at once)
+    private fun restartAutoLock() {
+        val ctx = context ?: return
+        resultHandler.removeCallbacks(autoLockRunnable)
+        resultHandler.postDelayed(autoLockRunnable, com.israel.cowboyfriend.global.AppSettings.gridLockMillis(ctx))
+    }
+
+    //the button of the lock: a closed lock (sand) while it is locked, an open lock (turquoise) while the grid takes taps
+    private fun showGridLock() {
+        val button = btnGridLock ?: return
+        val ctx = button.context
+        button.setImageResource(if (gridLocked) R.drawable.ic_lock_closed else R.drawable.ic_lock_open)
+        button.setBackgroundResource(if (gridLocked) R.drawable.shape_ww_chip_bg else R.drawable.shape_ww_chip_ok_bg)
+        button.imageTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(ctx, if (gridLocked) R.color.ww_saddle_dark else R.color.ww_turquoise_dark))
+        button.contentDescription = getString(if (gridLocked) R.string.grid_unlock else R.string.grid_lock)
+    }
+
+    //a tap on a tile while the grid is locked: nothing is marked; the lock shakes a little and a short note says why
+    private fun showGridLockedNote() {
+        val button = btnGridLock
+        if (button != null) {
+            val distance = 6 * resources.displayMetrics.density
+            android.animation.ObjectAnimator.ofFloat(button, View.TRANSLATION_X, 0f, -distance, distance, -distance * 0.6f, distance * 0.6f, 0f).setDuration(350).start()
+        }
+        rcGrid?.performHapticFeedback(android.view.HapticFeedbackConstants.REJECT)
+        context?.let { Toast.makeText(it, R.string.grid_locked_hint, Toast.LENGTH_SHORT).show() }
+    }
+
+    //the screen is left (another tab, the app in the background, the screen off): the grid locks, so it opens locked again
+    override fun onPause() {
+        stopVoiceConfirmation()
+        lockGrid()
+        super.onPause()
     }
 
     //shows the grid or the cards, and the icon of the button shows what a tap switches to
@@ -833,7 +1087,12 @@ class CattleTourFragment : Fragment() {
         rcShowCows?.visibility = if (gridMode) View.GONE else View.VISIBLE
         rcGrid?.visibility = if (gridMode) View.VISIBLE else View.GONE
         btnViewMode?.setImageResource(if (gridMode) R.drawable.ic_view_list else R.drawable.ic_view_grid)
-        //the plate of the changes that are being sent shows in the cards and is replaced by the turning refresh button in the grid
+        //the lock is only for the grid; leaving the grid locks it, so it is locked when the user comes back to it
+        btnGridLock?.visibility = if (gridMode) View.VISIBLE else View.GONE
+        if (!gridMode) lockGrid() else showGridLock()
+        //coming to the grid works out again who is hidden
+        if (gridMode) hideSeenIds = null
+        //the plate of the changes that are being sent shows in the cards and not in the grid (see showSyncStatus)
         lastSyncStatus?.let { showSyncStatus(it) }
     }
 
@@ -843,6 +1102,12 @@ class CattleTourFragment : Fragment() {
      * window (a long tap), in the edit window. a dead animal is not marked
      */
     private fun quickMark(id: Int) {
+        //the grid is locked: nothing is marked (a long tap, which opens the window of the animal, is not affected)
+        if (gridLocked) {
+            showGridLockedNote()
+            return
+        }
+        restartAutoLock()
         val cow = allCows.firstOrNull { it.id == id } ?: return
         if (cow.isCorpse) return
         //an animal that was already seen today is not changed, but a tap on a calf still opens the small choice "with mom / without mom"
@@ -911,25 +1176,44 @@ class CattleTourFragment : Fragment() {
 
         //under the tile, centered on it (above it when there is no room below), and inside the screen
         val density = resources.displayMetrics.density
-        content.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        val width = content.measuredWidth
-        val height = content.measuredHeight
+        val screen = resources.displayMetrics
+        val margin = (16 * density).toInt()
+        val gap = (4 * density).toInt()
         val location = IntArray(2)
         anchor.getLocationOnScreen(location)
-        val screen = resources.displayMetrics
-        val margin = (8 * density).toInt()
-        val gap = (4 * density).toInt()
-        var xOffset = anchor.width / 2 - width / 2
-        xOffset = xOffset.coerceIn(margin - location[0], screen.widthPixels - margin - width - location[0])
-        val below = location[1] + anchor.height + gap + height < screen.heightPixels - (96 * density).toInt()
-        val yOffset = if (below) gap else -(anchor.height + height + gap)
-        //a left-to-right gravity: the offsets are from the left edge of the tile, whatever the language is
-        popup.showAsDropDown(anchor, xOffset, yOffset, android.view.Gravity.TOP or android.view.Gravity.LEFT)
+        //the offsets from the left edge of the tile (a left-to-right gravity, whatever the language is) for a window of this size
+        fun offsetsFor(width: Int, height: Int): Pair<Int, Int> {
+            val x = (anchor.width / 2 - width / 2).coerceIn(margin - location[0], screen.widthPixels - margin - width - location[0])
+            val below = location[1] + anchor.height + gap + height < screen.heightPixels - (96 * density).toInt()
+            return x to (if (below) gap else -(anchor.height + height + gap))
+        }
+        content.measure(
+            View.MeasureSpec.makeMeasureSpec(screen.widthPixels, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(screen.heightPixels, View.MeasureSpec.AT_MOST)
+        )
+        val first = offsetsFor(content.measuredWidth, content.measuredHeight)
+        popup.showAsDropDown(anchor, first.first, first.second, android.view.Gravity.TOP or android.view.Gravity.LEFT)
+        //the real size is known only when the window is drawn (the round buttons are wider there than in the measure, and the window went out of the screen): the
+        //place is worked out again with it
+        content.post {
+            if (!popup.isShowing) return@post
+            val real = offsetsFor(content.width, content.height)
+            if (real != first) popup.update(anchor, real.first, real.second, -1, -1)
+        }
     }
 
     //a row of the small choice: the state now is a dark label with a colored round button, the other is a sand label with a sand button (both solid)
     private fun styleChoiceRow(label: TextView, button: com.google.android.material.floatingactionbutton.FloatingActionButton, selected: Boolean, colorRes: Int) {
         val ctx = label.context
+        //the state now is marked with a check in front of its label (not only a darker row), so it is clear which one is chosen
+        val checkSize = (16 * ctx.resources.displayMetrics.density).toInt()
+        val check = if (selected) ContextCompat.getDrawable(ctx, R.drawable.ic_chip_check)?.mutate()?.apply { setBounds(0, 0, checkSize, checkSize) } else null
+        label.compoundDrawablePadding = (6 * ctx.resources.displayMetrics.density).toInt()
+        label.setCompoundDrawablesRelative(check, null, null, null)
+        //the style of the label tints its icons dark: the check is the light brass of the label, so it can be seen on the dark row
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
+            label, android.content.res.ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ww_brass_light))
+        )
         if (selected) {
             label.setBackgroundResource(R.drawable.shape_ww_menu_label_bg)
             label.setTextColor(ContextCompat.getColor(ctx, R.color.ww_brass_light))
@@ -949,6 +1233,8 @@ class CattleTourFragment : Fragment() {
      * this choice goes too
      */
     private fun setWithMom(calfId: Int?, withMom: Boolean) {
+        //a choice in the small window is a touch too: the grid stays open for a while longer
+        if (!gridLocked) restartAutoLock()
         val viewModel = myViewModelSupbase ?: return
         val id = calfId ?: return
         val calf = allCows.firstOrNull { it.id == id } as? Calf ?: return
@@ -1135,13 +1421,17 @@ class CattleTourFragment : Fragment() {
         typeAdapter.setDropDownViewResource(R.layout.item_spinner_mom)
         spType.adapter = typeAdapter
         spType.setSelection(CowLabels.typeIndex(cow.cowType).coerceAtLeast(0))
+        //the stage of an animal is not edited here: it moves by the events (weaned, pregnancy, calving, age) and by the actions "make it a bull", "castration" and
+        //"fix the status" (the menu "+ action"); the list only shows it
+        spType.isEnabled = false
+        spType.alpha = 0.75f
         spType.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
                 val isCalf = pos == CowLabels.TYPE_CALF
                 llWithMom.visibility = if (isCalf) View.VISIBLE else View.GONE
                 llEarTag.visibility = if (isCalf) View.VISIBLE else View.GONE
                 //the number of calvings follows the type: a first-cow and a cow have it
-                val hasCalvings = pos == CowLabels.TYPE_FIRST_COW || pos == CowLabels.TYPE_COW
+                val hasCalvings = CowLabels.isFemaleBreeder(pos)
                 llCalvings.visibility = if (hasCalvings) View.VISIBLE else View.GONE
                 btnCalvingDead.visibility = if (hasCalvings) View.VISIBLE else View.GONE
             }
@@ -1279,7 +1569,7 @@ class CattleTourFragment : Fragment() {
             }
 
             //the number of calvings is saved only for a first-cow / cow, and only when it was changed in the window
-            val hasCalvings = spType.selectedItemPosition == CowLabels.TYPE_FIRST_COW || spType.selectedItemPosition == CowLabels.TYPE_COW
+            val hasCalvings = CowLabels.isFemaleBreeder(spType.selectedItemPosition)
             if (hasCalvings && cow is Mom && calvings != (cow.num_of_calvings ?: 0)) {
                 cow.num_of_calvings = calvings
                 cow.calvingsChanged = true
@@ -1485,10 +1775,11 @@ class CattleTourFragment : Fragment() {
 
     //the banner timer must not fire after the view is gone
     override fun onDestroyView() {
+        stopVoiceConfirmation()
+        resultHandler.removeCallbacks(autoLockRunnable)
         resultHandler.removeCallbacks(hideResultRunnable)
         withMomPopup?.dismiss()
-        refreshSpin?.cancel()
-        refreshSpin = null
+        resultHandler.removeCallbacks(recheckSyncPlate)
         super.onDestroyView()
     }
 

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One animal said in the voice marking (see the window of the voice marking): a small icon of what will happen to it, its name ("12 ’26"), and a few words
+     about it (will be marked / was already seen / dead / not found / which one?) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:background="@drawable/shape_ww_dialog_row_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="9dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="9dp">
+
+    <ImageView
+        android:id="@+id/ivVoiceMarkIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/tvVoiceMarkName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:fontFamily="@font/heebo_extrabold"
+        android:textColor="@color/ww_ink"
+        android:textDirection="ltr"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/tvVoiceMarkNote"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/heebo_medium"
+        android:textAlignment="viewStart"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="15sp" />
+</LinearLayout>

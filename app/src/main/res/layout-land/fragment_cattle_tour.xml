@@ -14,31 +14,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- work without a network: a thin plate that shows when the phone has no network, and how many changes wait to be sent
-             (tap = send now); hidden when there is a network and nothing waits -->
-        <TextView
-            android:id="@+id/tvSyncStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/shape_ww_chip_warn_bg"
-            android:drawablePadding="8dp"
-            app:drawableStartCompat="@drawable/ic_chip_offline"
-            app:drawableTint="@color/ww_saddle_dark"
-            android:fontFamily="@font/heebo_bold"
-            android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="4dp"
-            android:textColor="@color/ww_saddle_dark"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:text="אין חיבור - 3 שינויים ממתינים לשליחה"
-            tools:visibility="visible" />
-
         <!-- one row: counter, guide "?", voice search and, taking the rest of the width, the filter chips -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -86,6 +61,19 @@
                 android:contentDescription="@string/view_mode_button"
                 android:padding="9dp"
                 android:src="@drawable/ic_view_grid"
+                app:tint="@color/ww_saddle_dark" />
+
+            <!-- the lock of the grid (only in the grid): the grid opens locked, a tap on a tile does nothing until this is tapped; it locks again by itself -->
+            <ImageView
+                android:id="@+id/btnGridLock"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/shape_ww_chip_bg"
+                android:contentDescription="@string/grid_unlock"
+                android:padding="9dp"
+                android:src="@drawable/ic_lock_closed"
+                android:visibility="gone"
                 app:tint="@color/ww_saddle_dark" />
 
             <TextView
@@ -178,14 +166,22 @@
 
         <!-- the key of the amber tile of the grid, shown only while such a tile is on the screen -->
         <!-- one row for each sign, each with its own icon (a single icon for two lines showed only the eye, and in the middle) -->
+        <!-- the key of the signs and, at its other end, the button "hide the animals that were seen" (both only in the grid) -->
         <LinearLayout
             android:id="@+id/tvGridLegend"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
-            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
@@ -209,6 +205,19 @@
                 android:textSize="13sp"
                 app:drawableStartCompat="@drawable/ic_chip_warning"
                 app:drawableTint="@color/ww_rust_dark" />
+        </LinearLayout>
+
+            <!-- hide the animals that were seen today (and the dead ones): only those that are left to see stay in the grid. a tap turns it on and off -->
+            <ImageView
+                android:id="@+id/btnHideSeen"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/shape_ww_chip_bg"
+                android:contentDescription="@string/grid_hide_seen"
+                android:padding="8dp"
+                android:src="@drawable/ic_hide_seen"
+                app:tint="@color/ww_saddle_dark" />
         </LinearLayout>
 
         <FrameLayout
@@ -432,6 +441,33 @@
                 android:textSize="18sp" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- work without a network: a plate that floats over the top of the screen (it takes no room, so nothing moves when it comes and goes). it shows when
+         the phone has no network, and how many changes are being sent or wait to be sent (tap = send now); hidden when there is a network and nothing waits -->
+    <TextView
+        android:id="@+id/tvSyncStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="54dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/shape_ww_chip_warn_bg"
+        android:drawablePadding="5dp"
+        android:elevation="16dp"
+        android:fontFamily="@font/heebo_bold"
+        android:gravity="center"
+        android:paddingStart="8dp"
+        android:paddingTop="1dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="1dp"
+        android:textColor="@color/ww_saddle_dark"
+        android:textSize="11sp"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_chip_offline"
+        app:drawableTint="@color/ww_saddle_dark"
+        tools:text="אין חיבור - 3 שינויים ממתינים לשליחה"
+        tools:visibility="visible" />
 
     <!-- fixed result message after the save (same plaque as on the new cow screen): success / failure -->
     <LinearLayout

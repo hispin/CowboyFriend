@@ -298,11 +298,11 @@
     <string name="calving_dead_failed">תיעוד ההמלטה נכשל, נסה שוב</string>
     <string name="attention_hard_calving">אחרי המלטה קשה</string>
     <!-- Work without a network: the plate on the cow list, the mark on a cow card and the note of a temporary summary -->
-    <string name="sync_offline">אין חיבור - השינויים נשמרים בטלפון</string>
-    <string name="sync_offline_pending">אין חיבור - %1$d שינויים ממתינים לשליחה</string>
-    <string name="sync_sending">שולח %1$d שינויים…</string>
-    <string name="sync_waiting">%1$d שינויים ממתינים לשליחה (לחץ לשליחה עכשיו)</string>
-    <string name="sync_failed">%1$d שינויים לא נשלחו (לחץ לנסות שוב)</string>
+    <string name="sync_offline">אין חיבור · נשמר בטלפון</string>
+    <string name="sync_offline_pending">אין חיבור · %1$d ממתינים</string>
+    <string name="sync_sending">שולח %1$d…</string>
+    <string name="sync_waiting">%1$d ממתינים · לחץ לשליחה</string>
+    <string name="sync_failed">%1$d לא נשלחו · לחץ לנסות</string>
     <string name="card_pending">ממתין לשליחה</string>
     <string name="summary_provisional">סיכום זמני (יתעדכן אחרי השליחה)</string>
     <string name="mom_number_several">יש כמה פרות עם המספר הזה, בחר מהרשימה</string>
@@ -314,6 +314,8 @@
 
     <!-- אירועים וטיפולים של בהמה: הצ'יפים בכרטיס, תפריט "+ אירוע", הטפסים וההיסטוריה של הבהמה -->
     <string name="card_add_event">+ אירוע</string>
+    <!-- the chip of the card that opens the menu of actions (an event, a treatment, weaned, leave the herd): not "+ event", it has an "event" inside -->
+    <string name="card_add_action">+ פעולה</string>
     <string name="event_chip_more">+%1$d</string>
     <string name="event_chip_untreated">%1$s · לא מטופל</string>
     <string name="event_chip_treated">%1$s · בטיפול</string>
@@ -334,7 +336,7 @@
     <string name="treatment_type_vaccine">חיסון</string>
     <string name="treatment_type_medicine">תרופה</string>
     <string name="treatment_type_action">פעולה</string>
-    <string name="actions_title">הוספה ל-%1$s</string>
+    <string name="actions_title">פעולות ל-%1$s</string>
     <string name="action_event">אירוע</string>
     <string name="action_event_hint">בעיה, פציעה, תקיפה, מוות</string>
     <string name="action_treatment">טיפול / חיסון</string>
@@ -552,6 +554,38 @@
     <string name="delete_cow_done">הפרה נמחקה</string>
     <string name="card_calf_chip">עגל %1$s</string>
     <string name="card_calf_seen_mom_not">העגל נראה, האמא לא</string>
+    <!-- the lock of the grid of the quick mark (the grid opens locked; it locks again after a time without touches, chosen in the settings) -->
+    <string name="grid_unlock">פתח את הגריד לסימון</string>
+    <string name="grid_lock">נעל את הגריד</string>
+    <string name="grid_locked_hint">הגריד נעול · לחץ על המנעול כדי לסמן</string>
+    <string name="settings_grid_lock_title">נעילת הגריד</string>
+    <string name="settings_grid_lock_dialog_title">נעילה אחרי חוסר פעילות</string>
+    <string name="grid_lock_30s">30 שניות</string>
+    <string name="grid_lock_60s">דקה</string>
+    <string name="grid_lock_90s">דקה וחצי</string>
+    <string name="grid_lock_120s">2 דקות</string>
+    <!-- the button "hide the animals that were seen" of the grid -->
+    <string name="grid_hide_seen">הסתר את מי שנראה</string>
+    <string name="grid_show_all">הצג את כולם</string>
+    <string name="grid_all_seen">כולם נראו היום</string>
+    <!-- the voice marking of the grid: the animals that were said are marked as seen after the user confirms -->
+    <string name="voice_mark_title">סימון בקול</string>
+    <string name="voice_mark_yes">סמן %1$d כנראו</string>
+    <string name="voice_mark_show_only">הצג רק אותם</string>
+    <string name="voice_mark_will">יסומן כנראה</string>
+    <string name="voice_mark_already">כבר נראה</string>
+    <string name="voice_mark_dead">מת, לא מסומן</string>
+    <string name="voice_mark_missing">אין חיה כזו</string>
+    <string name="voice_mark_ambiguous">יש כמה חיות, אמור גם שנה</string>
+    <string name="voice_mark_done">סומנו: %1$d</string>
+    <!-- the confirmation of the voice marking by voice: the app reads the animals aloud and asks, and listens for yes or no -->
+    <string name="voice_mark_say_intro">לסמן כנראו</string>
+    <string name="voice_mark_say_year">שנה</string>
+    <string name="voice_mark_say_skipped">ועוד %1$d שלא יסומנו</string>
+    <string name="voice_mark_say_ask">לאשר?</string>
+    <string name="voice_mark_status_speaking">מקריא…</string>
+    <string name="voice_mark_status_listening">מקשיב · אמור כן או לא</string>
+    <string name="voice_mark_status_unclear">לא הבנתי · לחץ על אחד הכפתורים</string>
     <!-- the map: bones of a dead cow as an element, dragging an element, and taking the place of a cow off the map (the cow is not deleted) -->
     <string name="map_element_bones">עצמות</string>
     <string name="map_element_drag_hint">אפשר לגרור כדי להזיז</string>

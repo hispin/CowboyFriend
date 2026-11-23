@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The view window of an animal (opened from the list of the calvings of a mother, from the "mom" chip of a calf, and from the chip of the calf of a nursing
+     mother): only the card of the animal, the same card as in the list of the cows. the code adds the card, and the "edit" and "close" buttons inside it
+     (see view_cow_buttons), so everything is in one frame: no frame of its own here, and no card inside a card -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp">
+
+    <!-- the card scrolls when the screen is short (landscape) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:fillViewport="false">
+
+        <FrameLayout
+            android:id="@+id/flCowViewCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
+</FrameLayout>

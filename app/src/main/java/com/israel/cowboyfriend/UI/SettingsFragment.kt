@@ -32,6 +32,7 @@ class SettingsFragment : Fragment() {
     private var tvLoginValue: TextView? = null
     private var tvLanguageValue: TextView? = null
     private var tvClosedDays: TextView? = null
+    private var tvGridLockValue: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -41,9 +42,11 @@ class SettingsFragment : Fragment() {
         tvLoginValue = view.findViewById(R.id.tvSettingsLoginValue)
         tvLanguageValue = view.findViewById(R.id.tvSettingsLanguageValue)
         tvClosedDays = view.findViewById(R.id.tvClosedDays)
+        tvGridLockValue = view.findViewById(R.id.tvSettingsGridLockValue)
 
         view.findViewById<View>(R.id.rowSettingsLogin).setOnClickListener { showLogin() }
         view.findViewById<View>(R.id.rowSettingsLanguage).setOnClickListener { showLanguageDialog() }
+        view.findViewById<View>(R.id.rowSettingsGridLock).setOnClickListener { showGridLockDialog() }
         view.findViewById<View>(R.id.btnLoginBack).setOnClickListener { hideLogin() }
         view.findViewById<View>(R.id.btnClosedDaysMinus).setOnClickListener { changeClosedDays(-1) }
         view.findViewById<View>(R.id.btnClosedDaysPlus).setOnClickListener { changeClosedDays(+1) }
@@ -82,7 +85,53 @@ class SettingsFragment : Fragment() {
         val email = viewModel?.currentEmail()
         tvLoginValue?.text = if (email.isNullOrBlank()) getString(R.string.settings_not_logged_in) else email
         tvLanguageValue?.text = AppLanguage.current().nativeName
+        tvGridLockValue?.text = gridLockLabel(AppSettings.gridLockMillis(requireContext()))
         showClosedDays()
+    }
+
+    // ----- the lock of the grid -----
+
+    //the name of a choice of the time of the lock
+    private fun gridLockLabel(millis: Long): String = getString(
+        when (millis) {
+            30_000L -> R.string.grid_lock_30s
+            90_000L -> R.string.grid_lock_90s
+            120_000L -> R.string.grid_lock_120s
+            else -> R.string.grid_lock_60s
+        }
+    )
+
+    /**
+     * the window of the time after which the grid of the quick mark locks again: a row for each choice (30 seconds, 1 minute, 1.5 minutes, 2 minutes), a check
+     * on the one in use. it is the window of the languages with another title. the choice is saved at once
+     */
+    private fun showGridLockDialog() {
+        val context = requireContext()
+        val content = LayoutInflater.from(context).inflate(R.layout.dialog_language, null, false)
+        content.findViewById<TextView>(R.id.tvLanguageDialogTitle).setText(R.string.settings_grid_lock_dialog_title)
+        val list = content.findViewById<LinearLayout>(R.id.llLanguages)
+        val current = AppSettings.gridLockMillis(context)
+
+        val dialog = android.app.Dialog(context).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(content)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            DialogSizing.apply(this, 0.86f)
+            window?.setDimAmount(0.55f)
+        }
+        for (millis in AppSettings.GRID_LOCK_CHOICES_MILLIS) {
+            val row = LayoutInflater.from(context).inflate(R.layout.item_language_option, list, false)
+            row.findViewById<TextView>(R.id.tvLanguageName).text = gridLockLabel(millis)
+            row.findViewById<View>(R.id.ivLanguageCheck).visibility = if (millis == current) View.VISIBLE else View.INVISIBLE
+            row.setOnClickListener {
+                dialog.dismiss()
+                AppSettings.setGridLockMillis(context, millis)
+                showValues()
+            }
+            list.addView(row)
+        }
+        content.findViewById<View>(R.id.btnLanguageCancel).setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     // ----- the login -----

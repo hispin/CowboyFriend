@@ -298,11 +298,11 @@
     <string name="calving_dead_failed">Recording the calving failed, please try again</string>
     <string name="attention_hard_calving">After a hard calving</string>
     <!-- Work without a network: the plate on the cow list, the mark on a cow card and the note of a temporary summary -->
-    <string name="sync_offline">No network - changes are kept on the phone</string>
-    <string name="sync_offline_pending">No network - %1$d changes wait to be sent</string>
-    <string name="sync_sending">Sending %1$d changes…</string>
-    <string name="sync_waiting">%1$d changes wait to be sent (tap to send now)</string>
-    <string name="sync_failed">%1$d changes were not sent (tap to try again)</string>
+    <string name="sync_offline">No network · kept on the phone</string>
+    <string name="sync_offline_pending">No network · %1$d waiting</string>
+    <string name="sync_sending">Sending %1$d…</string>
+    <string name="sync_waiting">%1$d waiting · tap to send</string>
+    <string name="sync_failed">%1$d not sent · tap to retry</string>
     <string name="card_pending">Waiting to be sent</string>
     <string name="summary_provisional">Temporary summary (updated after sending)</string>
     <string name="mom_number_several">Several cows have this number, choose from the list</string>
@@ -314,6 +314,8 @@
 
     <!-- events and treatments of a cow: the chips of the card, the menu of "+ event", the forms and the history of the animal -->
     <string name="card_add_event">+ Event</string>
+    <!-- the chip of the card that opens the menu of actions (an event, a treatment, weaned, leave the herd): not "+ event", it has an "event" inside -->
+    <string name="card_add_action">+ Action</string>
     <string name="event_chip_more">+%1$d</string>
     <string name="event_chip_untreated">%1$s · not treated</string>
     <string name="event_chip_treated">%1$s · in treatment</string>
@@ -334,7 +336,7 @@
     <string name="treatment_type_vaccine">Vaccine</string>
     <string name="treatment_type_medicine">Medicine</string>
     <string name="treatment_type_action">Action</string>
-    <string name="actions_title">Add to %1$s</string>
+    <string name="actions_title">Actions for %1$s</string>
     <string name="action_event">Event</string>
     <string name="action_event_hint">A problem, an injury, an attack, a death</string>
     <string name="action_treatment">Treatment / vaccine</string>
@@ -552,6 +554,38 @@
     <string name="delete_cow_done">The animal was deleted</string>
     <string name="card_calf_chip">Calf %1$s</string>
     <string name="card_calf_seen_mom_not">Calf seen, mom not</string>
+    <!-- the lock of the grid of the quick mark (the grid opens locked; it locks again after a time without touches, chosen in the settings) -->
+    <string name="grid_unlock">Unlock the grid to mark</string>
+    <string name="grid_lock">Lock the grid</string>
+    <string name="grid_locked_hint">The grid is locked · tap the lock to mark</string>
+    <string name="settings_grid_lock_title">Grid lock</string>
+    <string name="settings_grid_lock_dialog_title">Lock after no activity</string>
+    <string name="grid_lock_30s">30 seconds</string>
+    <string name="grid_lock_60s">1 minute</string>
+    <string name="grid_lock_90s">1.5 minutes</string>
+    <string name="grid_lock_120s">2 minutes</string>
+    <!-- the button "hide the animals that were seen" of the grid -->
+    <string name="grid_hide_seen">Hide the animals that were seen</string>
+    <string name="grid_show_all">Show all</string>
+    <string name="grid_all_seen">All were seen today</string>
+    <!-- the voice marking of the grid: the animals that were said are marked as seen after the user confirms -->
+    <string name="voice_mark_title">Voice marking</string>
+    <string name="voice_mark_yes">Mark %1$d as seen</string>
+    <string name="voice_mark_show_only">Show only them</string>
+    <string name="voice_mark_will">Will be marked as seen</string>
+    <string name="voice_mark_already">Already seen</string>
+    <string name="voice_mark_dead">Dead, not marked</string>
+    <string name="voice_mark_missing">No such animal</string>
+    <string name="voice_mark_ambiguous">Several animals, say the year too</string>
+    <string name="voice_mark_done">Marked: %1$d</string>
+    <!-- the confirmation of the voice marking by voice: the app reads the animals aloud and asks, and listens for yes or no -->
+    <string name="voice_mark_say_intro">Mark as seen</string>
+    <string name="voice_mark_say_year">year</string>
+    <string name="voice_mark_say_skipped">and %1$d that will not be marked</string>
+    <string name="voice_mark_say_ask">Confirm?</string>
+    <string name="voice_mark_status_speaking">Reading aloud…</string>
+    <string name="voice_mark_status_listening">Listening · say yes or no</string>
+    <string name="voice_mark_status_unclear">Not understood · tap a button</string>
     <!-- the map: bones of a dead cow as an element, dragging an element, and taking the place of a cow off the map (the cow is not deleted) -->
     <string name="map_element_bones">Bones</string>
     <string name="map_element_drag_hint">Drag to move it</string>
