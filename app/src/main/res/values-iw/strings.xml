@@ -89,7 +89,17 @@
     <string name="filter_all">הכל</string>
     <string name="filter_calves">עגלים</string>
     <string name="filter_calves_not_seen">עגלים שלא נראו היום</string>
-    <string name="filter_bulls">זכרים</string>
+    <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
+    <string name="filter_groups">קבוצות</string>
+    <string name="filter_calves_menu">עגלים ▾</string>
+    <string name="filter_cows_menu">פרות ▾</string>
+    <string name="filter_bulls_menu">פרים ▾</string>
+    <string name="filter_breeding_calves">עגלי רביה</string>
+    <string name="filter_heifers">עגלות גידול</string>
+    <string name="filter_first_cows">מבכירות</string>
+    <string name="filter_empty_cows">פרות ריקות</string>
+    <string name="filter_breeding_bulls">פרי רביה</string>
+    <string name="filter_steers">שוורים</string>
     <string name="no_cows_match_filter">אין פרות שמתאימות לסינון</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">אמור מספר פרה ושנת לידה, פסיק בין פרות, וסוף לסיום</string>
@@ -464,7 +474,6 @@
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
     <string name="filter_bar_attention">טיפול</string>
     <string name="filter_bar_calves_not_seen">עגלים לא נראו</string>
-    <string name="filter_bar_with_count">%1$s\n%2$d</string>
     <!-- the screen of the added animal: the fields of the list of fields for Ofer (where it came from, its age, the purchase, its state, group, tag, health) -->
     <string name="birth_date_unknown">לא ידוע</string>
     <string name="add_origin_label">מקור</string>

@@ -1,0 +1,69 @@
+package com.israel.cowboyfriend.UI
+
+import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.Mom
+import com.israel.cowboyfriend.classes.PregnancyEvents
+import com.israel.cowboyfriend.global.CowIssues
+import com.israel.cowboyfriend.global.CowLabels
+
+/** the segments of the bar of the filters of the list of the cows (the main bar: all, groups, calves, cows, bulls) */
+enum class FilterGroup { ALL, GROUPS, CALVES, COWS, BULLS }
+
+/**
+ * what the list of the cows can show. [group] is the segment of the bar that the filter belongs to (null: no segment, for example the cows that need
+ * attention, opened from the summary of a tour); [labelRes] is its name in the menu of its segment. the stage of an animal is compared by its position
+ * in the array of the types (the type is saved as Hebrew text whatever the language of the app is)
+ */
+enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
+    ALL(FilterGroup.ALL, R.string.filter_all),
+    ATTENTION(null, R.string.filter_bar_attention),
+    CALVES_NOT_SEEN_TODAY(null, R.string.filter_calves_not_seen),
+    HEALTH(null, R.string.filter_all),
+
+    //calves: a calf that is not weaned, and a male that was weaned and stayed in the herd
+    CALF(FilterGroup.CALVES, R.string.filter_calves),
+    BREEDING_CALF(FilterGroup.CALVES, R.string.filter_breeding_calves),
+
+    //cows: nursing (a living calf of hers is not weaned), pregnant (an open pregnancy: also a heifer), heifers, first-cows, and cows that are neither
+    NURSING(FilterGroup.COWS, R.string.filter_nursing),
+    PREGNANT(FilterGroup.COWS, R.string.filter_pregnant),
+    HEIFER(FilterGroup.COWS, R.string.filter_heifers),
+    FIRST_COW(FilterGroup.COWS, R.string.filter_first_cows),
+    EMPTY_COW(FilterGroup.COWS, R.string.filter_empty_cows),
+
+    //bulls: a bull (breeding), and a steer (castrated)
+    BULL(FilterGroup.BULLS, R.string.filter_breeding_bulls),
+    STEER(FilterGroup.BULLS, R.string.filter_steers);
+
+    /** true when [cow] is shown by this filter */
+    fun matches(cow: Cow): Boolean {
+        val stage = CowLabels.typeIndex(cow.cowType)
+        return when (this) {
+            ALL -> true
+            //the cows that need attention (see CowIssues: the same rules as the tour summary)
+            ATTENTION -> CowIssues.needsAttention(cow)
+            //the young animals: a calf, a breeding calf and a heifer
+            CALVES_NOT_SEEN_TODAY ->
+                (stage == CowLabels.TYPE_CALF || stage == CowLabels.TYPE_BREEDING_CALF || stage == CowLabels.TYPE_HEIFER) && !CowIssues.isSeenToday(cow)
+            //the cows with a health problem (a corpse is not shown)
+            HEALTH -> cow.hasHealthProblem() && !cow.isCorpse
+            CALF -> stage == CowLabels.TYPE_CALF
+            BREEDING_CALF -> stage == CowLabels.TYPE_BREEDING_CALF
+            //the mark is worked out for the whole list when it is loaded
+            NURSING -> cow.isNursing
+            //an open pregnancy event (a corpse is not shown)
+            PREGNANT -> PregnancyEvents.isPregnant(cow) && cow is Mom && !cow.isCorpse
+            HEIFER -> stage == CowLabels.TYPE_HEIFER
+            FIRST_COW -> stage == CowLabels.TYPE_FIRST_COW
+            EMPTY_COW -> stage == CowLabels.TYPE_COW && !cow.isCorpse && !cow.isNursing && !PregnancyEvents.isPregnant(cow)
+            BULL -> stage == CowLabels.TYPE_BULL
+            STEER -> stage == CowLabels.TYPE_STEER
+        }
+    }
+
+    companion object {
+        /** the filters of the menu that a segment opens (empty for a segment without a menu) */
+        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group }
+    }
+}

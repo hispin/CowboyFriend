@@ -94,11 +94,9 @@ class CattleTourFragment : Fragment() {
     private var myCowsAdapter: MyCowAdapter?=null
     private var fbRefreshCows: View? = null
 
-    //the list filters: all cows, only calves, only calves not seen today, only bulls
-    //the segments of the bar are: all, calves, bulls, pregnant, nursing. ATTENTION, CALVES_NOT_SEEN_TODAY and HEALTH have no segment now (ATTENTION is still
-    //opened from the summary of the tour)
-    private enum class CowFilter { ALL, ATTENTION, CALVES, CALVES_NOT_SEEN_TODAY, BULLS, HEALTH, PREGNANT, NURSING }
+    //the list filter (see CowFilter) and the bar that chooses it (all, groups, calves / cows / bulls with their menus; see CowFilterBar)
     private var currentFilter = CowFilter.ALL
+    private var filterBar: CowFilterBar? = null
     //all the cows from the database, the list on the screen is this list after the filter
     private var allCows = ArrayList<Cow>()
     //counter of the cows shown, the message for an empty result and the filter chips
@@ -119,7 +117,6 @@ class CattleTourFragment : Fragment() {
     //hides the result banner by itself after RESULT_BANNER_MILLIS
     private val resultHandler = Handler(Looper.getMainLooper())
     private val hideResultRunnable = Runnable { hideResult() }
-    private var filterChips: Map<CowFilter, TextView> = emptyMap()
     //the tour bar: the state of the tour and its button (start / end), and the last state loaded from the database
     private var llTourPill: View? = null
     private var ivTourPill: ImageView? = null
@@ -200,7 +197,6 @@ class CattleTourFragment : Fragment() {
             //keep the full list and show it through the selected filter
             allCows = ArrayList(it)
             applyFilter()
-            updateAttentionChip()
         }
         //the tour bar follows the state of the tour (no tour, or the progress of the open tour)
         myViewModelSupbase?.tours?.tourState?.observe(viewLifecycleOwner) {
@@ -303,13 +299,6 @@ class CattleTourFragment : Fragment() {
                 if (isAdded && result == 1) myViewModelSupbase?.tours?.dbLoadTourState()
             }
         })
-    }
-
-    //the segment "needs attention" shows how many cows need attention (its short name, and the number under it: the segment is narrow)
-    private fun updateAttentionChip() {
-        val count = allCows.count { CowIssues.needsAttention(it) }
-        filterChips[CowFilter.ATTENTION]?.text =
-            if (count > 0) getString(R.string.filter_bar_with_count, getString(R.string.filter_bar_attention), count) else getString(R.string.filter_bar_attention)
     }
 
     /**
@@ -488,20 +477,8 @@ class CattleTourFragment : Fragment() {
                 }
             }
         )
-        //each chip selects its filter; tapping the selected chip again goes back to showing all the cows
-        filterChips = mapOf(
-            CowFilter.ALL to view.findViewById<TextView>(R.id.chipFilterAll),
-            CowFilter.CALVES to view.findViewById<TextView>(R.id.chipFilterCalves),
-            CowFilter.BULLS to view.findViewById<TextView>(R.id.chipFilterBulls),
-            CowFilter.PREGNANT to view.findViewById<TextView>(R.id.chipFilterPregnant),
-            CowFilter.NURSING to view.findViewById<TextView>(R.id.chipFilterNursing)
-        )
-        filterChips.forEach { (filter, chip) ->
-            chip.setOnClickListener {
-                selectFilter(if (currentFilter == filter && searchQueries.isEmpty()) CowFilter.ALL else filter)
-            }
-        }
-        //the filters are one bar of equal segments (nothing scrolls), so there is no need to scroll to the first one
+        //the bar of the filters: "all", "groups" (nothing yet) and the menus of the calves, the cows and the bulls (see CowFilterBar)
+        filterBar = CowFilterBar(view) { filter -> selectFilter(filter) }
         updateFilterChips()
         fbRefreshCows?.setOnClickListener {
             myCowsAdapter=null
@@ -565,10 +542,10 @@ class CattleTourFragment : Fragment() {
         applyFilter()
     }
 
-    //only the chip of the current filter is selected (dark), the others are sand colored;
+    //only the segment of the current filter is selected (dark), the others are sand colored;
     //during a voice search none of them is selected and the search chip shows the searched number
     private fun updateFilterChips() {
-        filterChips.forEach { (filter, chip) -> chip.isSelected = searchQueries.isEmpty() && filter == currentFilter }
+        filterBar?.update(currentFilter, searchQueries.isNotEmpty())
         chipSearch?.let { chip ->
             val queries = searchQueries
             chip.visibility = if (queries.isNotEmpty()) View.VISIBLE else View.GONE
@@ -584,10 +561,6 @@ class CattleTourFragment : Fragment() {
      * the last one is the bull
      */
     private fun applyFilter() {
-        //the cow type is saved as Hebrew text whatever the language of the app is, so it is compared by its position
-        //"calves" are the young animals: a calf, a breeding calf and a heifer; "bulls" are the grown males: a bull and a steer
-        val isCalf = { cow: Cow -> CowLabels.typeIndex(cow.cowType).let { it == CowLabels.TYPE_CALF || it == CowLabels.TYPE_BREEDING_CALF || it == CowLabels.TYPE_HEIFER } }
-        val isBull = { cow: Cow -> CowLabels.typeIndex(cow.cowType).let { it == CowLabels.TYPE_BULL || it == CowLabels.TYPE_STEER } }
         val queries = searchQueries
         val filtered = if (queries.isNotEmpty()) {
             //every cow that matches one of the asked cows is shown, in the order they were said: the number must be
@@ -599,20 +572,7 @@ class CattleTourFragment : Fragment() {
                     .forEach { matches.add(it) }
             }
             matches.toList()
-        } else when (currentFilter) {
-            CowFilter.ALL -> allCows
-            //the cows that need attention (see CowIssues: the same rules as the tour summary)
-            CowFilter.ATTENTION -> allCows.filter { CowIssues.needsAttention(it) }
-            CowFilter.CALVES -> allCows.filter { isCalf(it) }
-            CowFilter.CALVES_NOT_SEEN_TODAY -> allCows.filter { isCalf(it) && !isSeenToday(it) }
-            CowFilter.BULLS -> allCows.filter { isBull(it) }
-            //the cows with a health problem (a corpse is not shown)
-            CowFilter.HEALTH -> allCows.filter { it.hasHealthProblem() && !it.isCorpse }
-            //the pregnant cows: an open pregnancy event (a corpse is not shown)
-            CowFilter.PREGNANT -> allCows.filter { PregnancyEvents.isPregnant(it) && it is Mom && !it.isCorpse }
-            //the nursing mothers: she calved and a living calf of hers is not weaned yet (the mark is worked out for the whole list when it is loaded)
-            CowFilter.NURSING -> allCows.filter { it.isNursing }
-        }
+        } else allCows.filter { currentFilter.matches(it) }
         showCowsDetails(ArrayList(filtered))
         //the same cows as tiles in the grid (the grid is only drawn while it is chosen, but it is kept current). with "hide the animals that were seen" the
         //animals that were seen (and the dead ones) when the list was last worked out are left out; one that is marked now stays until then, so the tiles do

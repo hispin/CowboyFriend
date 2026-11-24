@@ -89,7 +89,17 @@
     <string name="filter_all">All</string>
     <string name="filter_calves">Calves</string>
     <string name="filter_calves_not_seen">Calves not seen today</string>
-    <string name="filter_bulls">Males</string>
+    <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
+    <string name="filter_groups">Groups</string>
+    <string name="filter_calves_menu">Calves ▾</string>
+    <string name="filter_cows_menu">Cows ▾</string>
+    <string name="filter_bulls_menu">Bulls ▾</string>
+    <string name="filter_breeding_calves">Breeding calves</string>
+    <string name="filter_heifers">Heifers</string>
+    <string name="filter_first_cows">First-cows</string>
+    <string name="filter_empty_cows">Empty cows</string>
+    <string name="filter_breeding_bulls">Breeding bulls</string>
+    <string name="filter_steers">Steers</string>
     <string name="no_cows_match_filter">No cows match the filter</string>
     <!-- Cattle tour voice search: spoken prompt, errors, the search chip and the empty result message -->
     <string name="voice_prompt_search_cow">Say a cow number and birth year, comma between cows, end to finish</string>
@@ -464,7 +474,6 @@
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
     <string name="filter_bar_attention">Care</string>
     <string name="filter_bar_calves_not_seen">Calves not seen</string>
-    <string name="filter_bar_with_count">%1$s\n%2$d</string>
     <!-- the screen of the added animal: the fields of the list of fields for Ofer (where it came from, its age, the purchase, its state, group, tag, health) -->
     <string name="birth_date_unknown">Unknown</string>
     <string name="add_origin_label">Origin</string>

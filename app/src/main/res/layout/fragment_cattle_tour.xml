@@ -142,13 +142,31 @@
                 android:layout_weight="1"
                 android:text="@string/filter_all" />
 
+            <!-- the groups of the herd: nothing happens on a tap for now (coming later) -->
+            <TextView
+                android:id="@+id/chipFilterGroups"
+                style="@style/Ww.Segment.Tight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/filter_groups" />
+
+            <!-- calves, cows and bulls: a tap opens a small menu with the kinds of each (see CowFilterBar) -->
             <TextView
                 android:id="@+id/chipFilterCalves"
                 style="@style/Ww.Segment.Tight"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:text="@string/filter_calves" />
+                android:text="@string/filter_calves_menu" />
+
+            <TextView
+                android:id="@+id/chipFilterCows"
+                style="@style/Ww.Segment.Tight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/filter_cows_menu" />
 
             <TextView
                 android:id="@+id/chipFilterBulls"
@@ -156,25 +174,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:text="@string/filter_bulls" />
-
-            <!-- the pregnant cows (an open pregnancy) -->
-            <TextView
-                android:id="@+id/chipFilterPregnant"
-                style="@style/Ww.Segment.Tight"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="@string/filter_pregnant" />
-
-            <!-- the cows that are raising a calf now (nursing mothers) -->
-            <TextView
-                android:id="@+id/chipFilterNursing"
-                style="@style/Ww.Segment.Tight"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="@string/filter_nursing" />
+                android:text="@string/filter_bulls_menu" />
         </LinearLayout>
 
         <!-- the key of the amber tile of the grid, shown only while such a tile is on the screen -->
