@@ -169,7 +169,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             tvHealth = itemView.findViewById(R.id.tvHealth);
             eventChips = new CowCardEvents.Chips(
                     itemView.findViewById(R.id.tvEvent1), itemView.findViewById(R.id.tvEvent2), itemView.findViewById(R.id.tvEventMore),
-                    itemView.findViewById(R.id.tvLastTreatment), itemView.findViewById(R.id.tvAddEvent));
+                    itemView.findViewById(R.id.tvLastTreatment), itemView.findViewById(R.id.tvAddEvent), itemView.findViewById(R.id.tvWeight));
             vSeenStrip = itemView.findViewById(R.id.vSeenStrip);
         }
 

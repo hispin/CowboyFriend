@@ -3,5 +3,7 @@
 <resources>
     <declare-styleable name="OdometerNumberView">
         <attr name="digitCount" format="integer" />
+        <!-- the highest value (all nines of the digits when it is not given) -->
+        <attr name="maxNumber" format="integer" />
     </declare-styleable>
 </resources>

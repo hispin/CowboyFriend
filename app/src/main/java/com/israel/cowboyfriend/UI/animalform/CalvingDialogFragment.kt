@@ -9,10 +9,14 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.helper.FarmNameLabelBinder
 import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.MotherSearch
+import com.israel.cowboyfriend.classes.Weighing
+import com.israel.cowboyfriend.classes.WeighingKind
+import com.israel.cowboyfriend.classes.Weighings
 import com.israel.cowboyfriend.global.CowLabels
 
 /**
@@ -33,6 +37,9 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
     private var cbWithMom: CheckBox? = null
     private var calvingDifficulty = CalvingDifficulty.NONE
     private var difficultyChips: ViewGroup? = null
+    private var birthWeightField: WeightField? = null
+    //the mother as a second title, in the look of the name of the ranch
+    private var motherTitle: FarmNameLabelBinder? = null
 
     //what was decided before a rotation: the mother (her id) or "unknown" (no id)
     private var savedMotherId: Int? = null
@@ -56,6 +63,8 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         tvMother = top.findViewById(R.id.tvMotherValue)
         cbWithMom = afterGender.findViewById(R.id.cbWithMomNew)
         difficultyChips = afterGender.findViewById(R.id.cgCalvingDifficulty)
+        birthWeightField = WeightField(afterGender, voice)
+        motherTitle = viewModel?.let { model -> tvMother?.let { FarmNameLabelBinder(it, model) } }
         showEarTag(true)
         buildDifficultyChips()
         showMotherLine(null, decided = false)
@@ -104,17 +113,18 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         if (chosen == null) cbWithMom?.isChecked = false
     }
 
-    //the line of the mother: her number and the year of her birth ("12 ’24"), "unknown", or a dash while she is not chosen yet
+    //the title of the mother: "mom 12 ’24" (her number and the year of her birth) or "mom: unknown"; hidden while she is not chosen yet
     private fun showMotherLine(chosen: Cow?, decided: Boolean) {
         val line = tvMother ?: return
-        line.text = when {
-            chosen != null -> {
-                val label = CowLabels.momLabelForScreen(CowLabels.momLabel(chosen.number, chosen.created_at) ?: chosen.number?.toString() ?: "-")
-                CowLabels.styleMomYear(label, ContextCompat.getColor(requireContext(), R.color.ww_saddle))
-            }
-            decided -> getString(R.string.mother_unknown)
-            else -> "-"
+        line.visibility = if (decided) View.VISIBLE else View.GONE
+        if (!decided) return
+        val text: CharSequence = if (chosen != null) {
+            val label = CowLabels.momLabelForScreen(CowLabels.momLabel(chosen.number, chosen.created_at) ?: chosen.number?.toString() ?: "-")
+            CowLabels.styleMomYear(getString(R.string.card_mom, label), ContextCompat.getColor(requireContext(), R.color.ww_saddle))
+        } else {
+            getString(R.string.card_mom_unknown)
         }
+        motherTitle?.show(text)
     }
 
     //one chip for every level of the difficulty of the calving; the chosen one is rust
@@ -134,6 +144,8 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
     }
 
     override fun createCow(imagePath: String, common: Common): Cow? {
+        //the birth weight is not a must: nothing (or 0 on the odometer) is no weighing
+        val birthWeight = Weighings.parseKg(birthWeightField?.text)
         val now = System.currentTimeMillis()
         val withMom: Long? = if (mother != null && cbWithMom?.isChecked == true) now else null
         val calf = Cow.create(
@@ -158,6 +170,8 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         //the exact mother that was chosen (the number alone can belong to cows of other years); a calf of an unknown mother has none
         calf.momId = mother?.id
         if (mother != null) (calf as? Calf)?.calvingDifficulty = calvingDifficulty
+        //the birth weight is the first weighing of the calf, on the day of its birth
+        if (birthWeight != null) calf.weighings = listOf(Weighing(weighedAt = calf.created_at ?: now, weightKg = birthWeight, kind = WeighingKind.BIRTH))
         return calf
     }
 
@@ -166,6 +180,7 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         calvingDifficulty = CalvingDifficulty.NONE
         difficultyChips?.let { group -> for (i in 0 until group.childCount) group.getChildAt(i).isSelected = i == CalvingDifficulty.NONE }
         cbWithMom?.isChecked = false
+        birthWeightField?.clear()
     }
 
     companion object {

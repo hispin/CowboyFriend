@@ -148,8 +148,12 @@ class CattleTourFragment : Fragment() {
     //stop its progress bar once a callback (e.g. share) it triggered completes
     private var largePictureVideoDialog: LargePictureVideoDialogFragment? = null
 
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); outState.putBoolean("grid_mode", gridMode) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //a new start of the app shows the cards; only a turn of the phone (the screen is made again) brings back the grid that was open
+        gridMode = savedInstanceState?.getBoolean("grid_mode") ?: false
         //text to speech, used to read a comment aloud
         textToSpeech = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -478,7 +482,7 @@ class CattleTourFragment : Fragment() {
             }
         )
         //the bar of the filters: "all", "groups" (nothing yet) and the menus of the calves, the cows and the bulls (see CowFilterBar)
-        filterBar = CowFilterBar(view) { filter -> selectFilter(filter) }
+        filterBar = CowFilterBar(view, { option -> allCows.count { option.matches(it) } }) { filter -> selectFilter(filter) }
         updateFilterChips()
         fbRefreshCows?.setOnClickListener {
             myCowsAdapter=null
@@ -494,32 +498,6 @@ class CattleTourFragment : Fragment() {
         //the state of the tour (an open tour and its progress) is loaded together with the cows
         myViewModelSupbase?.tours?.dbLoadTourState()
     }
-
-//    private fun getCowDetails1() {
-//
-//        myViewModelSupbase?.getCowsDetails(object :
-//            CowRepositoryCBselect {
-//
-//
-//            override fun onRequestResult(cowsDto: ArrayList<CowDto>?) {
-//
-//                val cowsDetails =ArrayList<CowDetails>()
-//
-//                val iterator = cowsDto?.iterator()
-//
-//                while (iterator?.hasNext() == true) {
-//                    val item = iterator.next()
-//                    val cow =CowDetails(
-//                        number=item.number, number_mom=item.number_mom
-//                        , gender=item.gender, image_url=item.image_url, user_id=item.user_id, comment = item.comment, latitude = item.latitude, longitude = item.longitude
-//                    )
-//                    cowsDetails.add(cow)
-//                }
-//                showCowsDetails(cowsDetails)
-//            }
-//        })
-//    }
-
 
     //true when the cow was seen today (same day, month and year as now)
     private fun isSeenToday(cow: Cow): Boolean {
@@ -955,10 +933,9 @@ class CattleTourFragment : Fragment() {
         rcGrid?.adapter = adapter
         //the tiles change by a diff: no blink when only a tile changes
         rcGrid?.itemAnimator = null
-        gridMode = com.israel.cowboyfriend.global.AppSettings.cowListGrid(ctx)
+        //the app opens with the cards; the choice of the grid is kept only while the screen lives (a turn of the phone keeps it, see onSaveInstanceState)
         btnViewMode?.setOnClickListener {
             gridMode = !gridMode
-            com.israel.cowboyfriend.global.AppSettings.setCowListGrid(ctx, gridMode)
             applyViewMode()
             applyFilter()
         }

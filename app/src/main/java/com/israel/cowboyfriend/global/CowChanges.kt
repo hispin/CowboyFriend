@@ -26,7 +26,9 @@ fun Cow.displayKey(): String {
         pendingSync, momLabel, isNursing, momSeenCalfNot, calfNotSeen, calfSeenMomNot, momNotSeen, nursingCalves.joinToString(",") { it.first.toString() + it.second }, mom?.lastCalvingAt, mom?.lastCalvingDifficulty, mom?.hardCalvings ?: 0,
         mom?.calvings?.size ?: 0, mom?.lastCalving()?.calvedAt,
         //the events (and whether each one is open) and the treatments are on the card as chips: a new or a closed event, or a new treatment, draws it again
-        events.joinToString(",") { (it.id ?: "") + it.status.stored }, treatments.joinToString(",") { it.id ?: "" }
+        events.joinToString(",") { (it.id ?: "") + it.status.stored }, treatments.joinToString(",") { it.id ?: "" },
+        //the last weight is a chip of the card
+        weighings.joinToString(",") { it.id ?: "" }
     ).joinToString("|")
 }
 
@@ -51,6 +53,8 @@ object CowListMerge {
             //the events are in another table too, so the row of the cow does not hold them
             incoming.events = existing.events
             incoming.treatments = existing.treatments
+            //and so are the weighings
+            incoming.weighings = existing.weighings
             //the day before a "seen today" (for the undo) is kept on the phone: it stays while the day of the sighting is the same
             if (existing.last_seen_at == incoming.last_seen_at) {
                 incoming.prevSeenKnown = existing.prevSeenKnown

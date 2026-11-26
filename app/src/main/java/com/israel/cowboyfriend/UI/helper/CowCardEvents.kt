@@ -1,12 +1,18 @@
 package com.israel.cowboyfriend.UI.helper
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.ColorStateList
 import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.events.WeighingDialogFragment
+import com.israel.cowboyfriend.classes.Weighings
+import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Death
 import com.israel.cowboyfriend.classes.Event
@@ -28,7 +34,7 @@ import java.util.Locale
 object CowCardEvents {
 
     //the views of the card that this object fills
-    class Chips(val event1: TextView, val event2: TextView, val more: TextView, val treatment: TextView, val add: TextView)
+    class Chips(val event1: TextView, val event2: TextView, val more: TextView, val treatment: TextView, val add: TextView, val weight: TextView)
 
     @JvmStatic
     fun bind(context: Context, cow: Cow, chips: Chips, now: Long, openHistory: Runnable, openActions: Runnable) {
@@ -51,10 +57,47 @@ object CowCardEvents {
         }
 
         showTreatment(context, cow, chips.treatment, now, openHistory)
+        showWeight(context, cow, chips.weight)
 
         //the button that adds an event or a treatment, or opens the history
         chips.add.setOnClickListener { openActions.run() }
         chips.add.visibility = View.VISIBLE
+    }
+
+    //the weighing button of the card: the last weight and its day, or "weighing" while there is none; a tap opens the window of the weighings, and the
+    //chip is drawn again after a change there. a dead animal shows it only when it was weighed
+    private fun showWeight(context: Context, cow: Cow, chip: TextView) {
+        val last = Weighings.latest(cow.weighings)
+        if (last == null && cow.isCorpse) {
+            hide(chip)
+            return
+        }
+        style(context, chip, R.drawable.shape_ww_chip_info_bg, R.drawable.ic_chip_weight, R.color.ww_ink)
+        chip.text = if (last == null) context.getString(R.string.weighing_chip_empty)
+        else context.getString(R.string.weighing_chip_last, Weighings.kgText(last.weightKg), dayText(last.weighedAt))
+        chip.setOnClickListener {
+            val activity = activityOf(context) ?: return@setOnClickListener
+            val id = cow.id ?: return@setOnClickListener
+            val manager = activity.supportFragmentManager
+            //a second tap while the window opens does not open another one
+            if (manager.isStateSaved || manager.findFragmentByTag(WeighingDialogFragment.TAG) != null) return@setOnClickListener
+            val model = ViewModelProvider(activity)[MyViewModelSupbase::class.java]
+            manager.setFragmentResultListener(WeighingDialogFragment.resultKey(id), activity) { _, _ ->
+                showWeight(context, model.weighings.cowOf(id) ?: cow, chip)
+            }
+            WeighingDialogFragment.newInstance(id).show(manager, WeighingDialogFragment.TAG)
+        }
+        chip.visibility = View.VISIBLE
+    }
+
+    //the screen that a context belongs to (the context of a view may wrap it)
+    private fun activityOf(context: Context): FragmentActivity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is FragmentActivity) return current
+            current = current.baseContext
+        }
+        return null
     }
 
     private fun showEvent(context: Context, chip: TextView, item: EventSummary.Item, now: Long, openHistory: Runnable) {

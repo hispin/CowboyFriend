@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The top of the screen of the calving (slot llSlotTop of the form): the title and the mother. the mother is only shown, in a plaque that is not a
-     field: she cannot be changed here (she was chosen before the form opened, or she is "unknown") -->
+<!-- The top of the screen of the calving (slot llSlotTop of the form): the title and, under it, the mother as a second title in the style of the name of
+     the ranch. the mother is only shown: she cannot be changed here (she was chosen before the form opened, or she is "unknown") -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -15,23 +16,19 @@
         android:textColor="@color/ww_ink"
         android:textSize="24sp" />
 
-    <TextView
-        style="@style/Ww.Title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/calving_mother_label" />
-
-    <!-- the mother: her number and the year of her birth, or "unknown" -->
+    <!-- "mom 12 ’24", or "mom: unknown" (hidden while she is not chosen yet). the same look as the name of the ranch (tvBrand of the form); a Hebrew
+         text gets the Hebrew font from the code, like the name of the ranch (FarmNameLabelBinder) -->
     <TextView
         android:id="@+id/tvMotherValue"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/shape_ww_dialog_row_bg"
-        android:fontFamily="@font/heebo_extrabold"
-        android:gravity="center"
-        android:padding="14dp"
-        android:textColor="@color/ww_ink"
-        android:textSize="26sp" />
+        android:layout_marginTop="2dp"
+        android:alpha="0.75"
+        android:fontFamily="@font/rye_regular"
+        android:letterSpacing="0.08"
+        android:textColor="@color/ww_saddle_dark"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:text="אמא 12 ’24"
+        tools:visibility="visible" />
 </LinearLayout>

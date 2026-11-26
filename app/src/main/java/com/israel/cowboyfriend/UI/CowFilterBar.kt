@@ -1,12 +1,20 @@
 package com.israel.cowboyfriend.UI
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
@@ -14,13 +22,15 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.TextViewCompat
 import com.israel.cowboyfriend.R
+import kotlin.math.roundToInt
 
 /**
  * the bar of the filters of the list of the cows (it was inside the cattle tour screen): all, groups, calves, cows, bulls. "all" selects the filter at once;
  * "groups" does nothing for now; calves, cows and bulls open a small menu with their kinds (see [CowFilter.optionsOf]), and the kind that is chosen is
- * the filter. [onSelect] gets the filter that the user chose. the segment of the filter that is shown is dark (see [update])
+ * the filter. the menu grows out of its segment with a pointer to it, its rows slide in one after the other, and each row shows how many animals it
+ * has ([countOf]). [onSelect] gets the filter that the user chose. the segment of the filter that is shown is dark (see [update])
  */
-class CowFilterBar(root: View, private val onSelect: (CowFilter) -> Unit) {
+class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private val onSelect: (CowFilter) -> Unit) {
 
     private val chips: Map<FilterGroup, TextView> = mapOf(
         FilterGroup.ALL to root.findViewById(R.id.chipFilterAll),
@@ -33,6 +43,8 @@ class CowFilterBar(root: View, private val onSelect: (CowFilter) -> Unit) {
     //the filter that is shown now, for the check in the menu
     private var current = CowFilter.ALL
     private var menu: PopupWindow? = null
+    //true while the menu fades out, so a second tap does nothing
+    private var closing = false
 
     init {
         for ((group, chip) in chips) {
@@ -53,36 +65,58 @@ class CowFilterBar(root: View, private val onSelect: (CowFilter) -> Unit) {
         for ((group, chip) in chips) chip.isSelected = !searching && group == filter.group && group != FilterGroup.GROUPS
     }
 
-    //the menu of a segment: one row for each kind, under the segment; the kind that is shown now is dark with a check, the others are sand
-    private fun showMenu(group: FilterGroup, anchor: View) {
+    //the menu of a segment: a card with one row for each kind, under the segment, with a small pointer to it
+    private fun showMenu(group: FilterGroup, anchor: TextView) {
         menu?.dismiss()
+        closing = false
         val ctx = anchor.context
-        val density = ctx.resources.displayMetrics.density
-        val content = LinearLayout(ctx).apply {
+        val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.shape_ww_popup_bg)
-            val pad = (10 * density).toInt()
-            setPadding(pad, pad, pad, pad)
+            setPadding(ctx.dp(10), ctx.dp(10), ctx.dp(10), ctx.dp(10))
         }
+        val pointer = ImageView(ctx).apply { setImageResource(R.drawable.ic_menu_pointer) }
+        val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        //the pointer lies on the top edge of the card (it covers the line of the edge where they meet)
+        content.addView(pointer, LinearLayout.LayoutParams(ctx.dp(POINTER_WIDTH_DP), ctx.dp(POINTER_HEIGHT_DP)).apply {
+            gravity = Gravity.LEFT
+            bottomMargin = -ctx.dp(2)
+        })
+        pointer.translationZ = 1f
+        //the card takes the width of its widest row (the width of the pointer alone would squeeze it)
+        content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
         val popup = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
         for (filter in CowFilter.optionsOf(group)) {
-            val row = menuRow(anchor, filter, filter == current)
-            row.setOnClickListener {
-                popup.dismiss()
-                onSelect(filter)
-            }
-            content.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                if (content.childCount > 0) topMargin = (6 * density).toInt()
+            val row = menuRow(ctx, filter, filter == current)
+            row.setOnClickListener { close(popup, content) { onSelect(filter) } }
+            card.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (card.childCount > 0) topMargin = ctx.dp(6)
             })
         }
         popup.isOutsideTouchable = true
         popup.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         popup.elevation = 0f
+        //the app animates the menu itself
+        popup.animationStyle = 0
+        closeSoftlyOnOutsideTouch(popup, content)
+        //the arrow of the segment points up while its menu is open
+        val closedText = anchor.text
+        anchor.text = closedText.toString().replace('▾', '▴')
+        popup.setOnDismissListener { anchor.text = closedText }
         menu = popup
 
-        //under the segment, centered on it, and inside the screen (a left-to-right gravity, whatever the language is)
+        val pointerCenter = showUnder(popup, content, pointer, anchor)
+        animateIn(content, card, pointerCenter)
+        tap(anchor)
+    }
+
+    //under the segment, centered on it and inside the screen (a left-to-right gravity, whatever the language is); gives back where the middle of the
+    //segment is inside the menu, and puts the pointer there
+    private fun showUnder(popup: PopupWindow, content: View, pointer: View, anchor: View): Float {
+        val ctx = anchor.context
         val screen = ctx.resources.displayMetrics
-        val margin = (12 * density).toInt()
+        val margin = ctx.dp(12)
         content.measure(
             View.MeasureSpec.makeMeasureSpec(screen.widthPixels, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(screen.heightPixels, View.MeasureSpec.AT_MOST)
@@ -90,33 +124,129 @@ class CowFilterBar(root: View, private val onSelect: (CowFilter) -> Unit) {
         val location = IntArray(2)
         anchor.getLocationOnScreen(location)
         val x = (anchor.width / 2 - content.measuredWidth / 2).coerceIn(margin - location[0], screen.widthPixels - margin - content.measuredWidth - location[0])
-        popup.showAsDropDown(anchor, x, (4 * density).toInt(), Gravity.TOP or Gravity.LEFT)
+        val half = ctx.dp(POINTER_WIDTH_DP) / 2
+        //the pointer stays off the round corners of the card
+        val corner = ctx.dp(14)
+        val center = (anchor.width / 2 - x).coerceIn(corner + half, (content.measuredWidth - corner - half).coerceAtLeast(corner + half))
+        pointer.translationX = (center - half).toFloat()
+        popup.showAsDropDown(anchor, x, ctx.dp(1), Gravity.TOP or Gravity.LEFT)
+        return center.toFloat()
     }
 
-    //a row of the menu: the kind that is shown now is a dark label with a check, the others are sand labels (both solid, nothing is see-through)
-    private fun menuRow(anchor: View, filter: CowFilter, selected: Boolean): TextView {
-        val ctx = anchor.context
-        val density = ctx.resources.displayMetrics.density
-        return TextView(ctx).apply {
+    //the menu grows out of the pointer, and then the rows slide down into place one after the other with a small bounce (the system setting that
+    //turns the animations off turns these off too)
+    private fun animateIn(content: View, card: ViewGroup, pointerCenter: Float) {
+        content.pivotX = pointerCenter
+        content.pivotY = 0f
+        content.alpha = 0f
+        content.scaleX = START_SCALE_X
+        content.scaleY = START_SCALE_Y
+        content.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(OPEN_MILLIS).setInterpolator(DecelerateInterpolator(1.6f)).start()
+        for (i in 0 until card.childCount) {
+            val row = card.getChildAt(i)
+            row.alpha = 0f
+            row.translationY = -card.context.dp(10).toFloat()
+            row.animate().alpha(1f).translationY(0f).setStartDelay(FIRST_ROW_MILLIS + i * NEXT_ROW_MILLIS).setDuration(ROW_MILLIS)
+                .setInterpolator(OvershootInterpolator(1.4f)).start()
+        }
+    }
+
+    //a short fade back towards the segment, then the menu is gone and [then] runs
+    private fun close(popup: PopupWindow, content: View, then: () -> Unit = {}) {
+        if (closing) return
+        closing = true
+        content.animate().alpha(0f).scaleX(END_SCALE).scaleY(END_SCALE).setDuration(CLOSE_MILLIS).withEndAction {
+            popup.dismiss()
+            then()
+        }.start()
+    }
+
+    //a touch outside the menu closes it with the same fade (the back key closes it at once)
+    @SuppressLint("ClickableViewAccessibility")
+    private fun closeSoftlyOnOutsideTouch(popup: PopupWindow, content: View) {
+        popup.setTouchInterceptor { _, event ->
+            val outside = event.action == MotionEvent.ACTION_OUTSIDE || (event.action == MotionEvent.ACTION_DOWN &&
+                (event.x < 0 || event.y < 0 || event.x > content.width || event.y > content.height))
+            if (outside) close(popup, content)
+            outside
+        }
+    }
+
+    //the segment gives a little under the finger
+    private fun tap(view: View) {
+        view.animate().scaleX(PRESS_SCALE).scaleY(PRESS_SCALE).setDuration(PRESS_MILLIS).withEndAction {
+            view.animate().scaleX(1f).scaleY(1f).setDuration(ROW_MILLIS).setInterpolator(OvershootInterpolator(2f)).start()
+        }.start()
+    }
+
+    //a row of the menu: the name of the kind and how many animals it has. the kind that is shown now is a dark label with a check, the others are sand
+    //labels (both solid, nothing is see-through)
+    private fun menuRow(ctx: Context, filter: CowFilter, selected: Boolean): LinearLayout {
+        val textColor = ContextCompat.getColor(ctx, if (selected) R.color.ww_brass_light else R.color.ww_saddle_dark)
+        val name = label(ctx, textColor, 16f).apply {
             setText(filter.labelRes)
-            typeface = ResourcesCompat.getFont(ctx, R.font.heebo_bold) ?: Typeface.DEFAULT_BOLD
-            textSize = 16f
-            gravity = Gravity.CENTER_VERTICAL or Gravity.START
-            minWidth = (150 * density).toInt()
-            minHeight = (44 * density).toInt()
-            setPadding((14 * density).toInt(), (6 * density).toInt(), (16 * density).toInt(), (6 * density).toInt())
-            compoundDrawablePadding = (8 * density).toInt()
             if (selected) {
-                setBackgroundResource(R.drawable.shape_ww_menu_label_bg)
-                setTextColor(ContextCompat.getColor(ctx, R.color.ww_brass_light))
-                val size = (16 * density).toInt()
-                val check = ContextCompat.getDrawable(ctx, R.drawable.ic_chip_check)?.mutate()?.apply { setBounds(0, 0, size, size) }
+                val check = ContextCompat.getDrawable(ctx, R.drawable.ic_chip_check)?.mutate()?.apply { setBounds(0, 0, ctx.dp(16), ctx.dp(16)) }
+                compoundDrawablePadding = ctx.dp(8)
                 setCompoundDrawablesRelative(check, null, null, null)
-                TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ww_brass_light)))
-            } else {
-                setBackgroundResource(R.drawable.shape_ww_chip_bg)
-                setTextColor(ContextCompat.getColor(ctx, R.color.ww_saddle_dark))
+                TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(textColor))
             }
         }
+        val count = countOf(filter)
+        val badge = label(ctx, ContextCompat.getColor(ctx, if (selected) R.color.ww_iron else R.color.ww_brass_light), 13f).apply {
+            text = count.toString()
+            gravity = Gravity.CENTER
+            minWidth = ctx.dp(26)
+            minHeight = ctx.dp(22)
+            setPadding(ctx.dp(7), 0, ctx.dp(7), 0)
+            background = GradientDrawable().apply {
+                cornerRadius = ctx.dp(11).toFloat()
+                setColor(ContextCompat.getColor(ctx, if (selected) R.color.ww_brass_light else R.color.ww_saddle_dark))
+            }
+        }
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumWidth = ctx.dp(168)
+            minimumHeight = ctx.dp(44)
+            setPadding(ctx.dp(14), ctx.dp(6), ctx.dp(10), ctx.dp(6))
+            setBackgroundResource(if (selected) R.drawable.shape_ww_menu_label_bg else R.drawable.shape_ww_chip_bg)
+            //the ripple of a tap
+            val ripple = TypedValue()
+            ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+            foreground = ContextCompat.getDrawable(ctx, ripple.resourceId)
+            addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = ctx.dp(12)
+            })
+            //a kind with no animals is quieter, but it can be chosen
+            name.alpha = if (count == 0 && !selected) EMPTY_ALPHA else 1f
+            badge.alpha = name.alpha
+        }
+    }
+
+    //a bold text of the menu
+    private fun label(ctx: Context, color: Int, sizeSp: Float) = TextView(ctx).apply {
+        typeface = ResourcesCompat.getFont(ctx, R.font.heebo_bold) ?: Typeface.DEFAULT_BOLD
+        textSize = sizeSp
+        setTextColor(color)
+    }
+
+    private fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    private companion object {
+        const val POINTER_WIDTH_DP = 22
+        const val POINTER_HEIGHT_DP = 12
+        const val START_SCALE_X = 0.85f
+        const val START_SCALE_Y = 0.6f
+        const val END_SCALE = 0.9f
+        const val PRESS_SCALE = 0.92f
+        const val EMPTY_ALPHA = 0.55f
+        const val OPEN_MILLIS = 200L
+        const val CLOSE_MILLIS = 120L
+        const val PRESS_MILLIS = 70L
+        const val FIRST_ROW_MILLIS = 50L
+        const val NEXT_ROW_MILLIS = 45L
+        const val ROW_MILLIS = 230L
     }
 }

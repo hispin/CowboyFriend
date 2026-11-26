@@ -68,6 +68,8 @@ object CowJson {
         put("left_reason", cow.leftHerdReason ?: JSONObject.NULL)
         //the events of the animal are kept on the phone too, so they are there when the phone has no network
         put("events", JSONArray(cow.events.map { EventJson.toJson(it) }))
+        //the weighings are kept on the phone too, like the events
+        put("weighings", JSONArray(cow.weighings.map { WeighingJson.toJson(it) }))
         put("pending_sync", cow.pendingSync)
         put("created_locally_at", cow.createdLocallyAt ?: JSONObject.NULL)
         put("prev_seen_known", cow.prevSeenKnown)
@@ -128,6 +130,9 @@ object CowJson {
         //a cow saved before the events existed has none; an event of a kind that this version does not know is skipped
         val events = json.optJSONArray("events")
         cow.events = if (events == null) emptyList() else (0 until events.length()).mapNotNull { EventJson.fromJson(events.getJSONObject(it)) }
+        //a cow saved before the weighings existed has none
+        val weighings = json.optJSONArray("weighings")
+        cow.weighings = if (weighings == null) emptyList() else (0 until weighings.length()).mapNotNull { WeighingJson.fromJson(weighings.getJSONObject(it)) }
         cow.pendingSync = json.optBoolean("pending_sync", false)
         cow.createdLocallyAt = json.longOrNull("created_locally_at")
         cow.prevSeenKnown = json.optBoolean("prev_seen_known", false)

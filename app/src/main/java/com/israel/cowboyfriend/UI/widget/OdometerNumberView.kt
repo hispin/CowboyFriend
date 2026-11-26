@@ -35,8 +35,13 @@ class OdometerNumberView @JvmOverloads constructor(
         it.recycle()
         count.coerceIn(1, 6)
     }
-    //highest value the tiles can show: 999 for 3 digits, 99 for 2
-    private val maxNumber: Int = Math.pow(10.0, digitCount.toDouble()).toInt() - 1
+    //highest value: app:maxNumber when it is given (for example 5000 for a weight), otherwise all that the tiles can show: 999 for 3 digits, 99 for 2
+    private val maxNumber: Int = context.obtainStyledAttributes(attrs, R.styleable.OdometerNumberView).let {
+        val allNines = Math.pow(10.0, digitCount.toDouble()).toInt() - 1
+        val max = it.getInt(R.styleable.OdometerNumberView_maxNumber, allNines)
+        it.recycle()
+        max.coerceIn(1, allNines)
+    }
     private val digits = IntArray(digitCount)
     //false until the user (or voice input) sets a value, the digits are drawn faded before that
     private var userTouched = false
@@ -136,19 +141,22 @@ class OdometerNumberView @JvmOverloads constructor(
         get() = digits.fold(0) { acc, d -> acc * 10 + d }
 
     fun setNumber(value: Int?) {
-        val v = (value ?: 0).coerceIn(0, maxNumber)
-        var rest = v
-        for (i in digitCount - 1 downTo 0) {
-            digits[i] = rest % 10
-            rest /= 10
-        }
+        showDigits((value ?: 0).coerceIn(0, maxNumber))
         userTouched = value != null
         invalidate()
     }
 
-    //change one digit (wraps 9 -> 0 and 0 -> 9) and report the new full number
+    private fun showDigits(value: Int) {
+        var rest = value
+        for (i in digitCount - 1 downTo 0) {
+            digits[i] = rest % 10
+            rest /= 10
+        }
+    }
+
+    //change one digit (wraps 9 -> 0 and 0 -> 9, never above the highest value, see OdometerSteps) and report the new full number
     private fun step(tile: Int, delta: Int) {
-        digits[tile] = (digits[tile] + delta + 10) % 10
+        showDigits(OdometerSteps.step(number, tile, delta, digitCount, maxNumber))
         userTouched = true
         invalidate()
         onNumberChanged?.invoke(number)

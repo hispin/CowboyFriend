@@ -6,6 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
     android:orientation="vertical">
 
     <!-- round checkbox (the button tint is removed so the star keeps its rust color) -->
@@ -39,4 +40,18 @@
         android:layout_marginTop="8dp"
         app:chipSpacingHorizontal="8dp"
         app:chipSpacingVertical="8dp" />
+
+    <!-- the birth weight of the calf (not a must): saved as its first weighing -->
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/birth_weight_title" />
+
+    <include
+        layout="@layout/view_weight_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
 </LinearLayout>

@@ -45,9 +45,10 @@ class FarmNameLabelBinder(
 
     /**
      * writes the name in the label. an empty name is ignored, so the placeholder of the layout stays.
-     * Rye has no Hebrew letters, so a Hebrew name uses the bold app font and an English one keeps the Rye look
+     * Rye has no Hebrew letters, so a Hebrew name uses the bold app font and an English one keeps the Rye look.
+     * the same look serves other titles of this kind (the mother of a calving), also with a styled part
      */
-    fun show(name: String?) {
+    fun show(name: CharSequence?) {
         if (name.isNullOrBlank()) return
         label.text = name
         val hasHebrew = name.any { it in HEBREW_LETTERS }

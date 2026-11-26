@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The input of a weight in whole kilograms (the birth weight of a calving and the window of the weighings): the voice button, a 4-digit odometer up to
+     5000, and the hidden field that holds the value (the voice writes to it). bound by WeightField -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/ciWeight"
+        style="@style/button_style"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:contentDescription="@string/voice_prompt_weight"
+        android:elevation="8dp"
+        android:src="@drawable/ic_mic_badge"
+        app:civ_border_width="0dp" />
+
+    <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+        android:id="@+id/odoWeight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:elevation="8dp"
+        app:digitCount="4"
+        app:maxNumber="5000" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etWeight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:visibility="gone" />
+</LinearLayout>

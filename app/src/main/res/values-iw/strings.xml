@@ -451,7 +451,6 @@
     <string name="history_calving_calves">עגלים: %1$s</string>
     <!-- מסך ההמלטה, מסך הוספת הפרה, חלון בחירת האם ושני הכפתורים של הרשימה -->
     <string name="calving_screen_title">המלטה</string>
-    <string name="calving_mother_label">אמא</string>
     <string name="mother_unknown">לא ידוע</string>
     <string name="calving_mother_missing">האמא לא נמצאה ברשימה</string>
     <string name="mother_pick_title">מי האמא?</string>
@@ -653,4 +652,25 @@
     <string name="stage_cow">פרה</string>
     <string name="stage_bull">פר</string>
     <string name="stage_steer">שור</string>
+    <!-- the weighings of an animal: the chip of the card, its window and the birth weight of a calving -->
+    <string name="weighing_title">שקילות · %1$s</string>
+    <string name="weighing_chip_empty">שקילה</string>
+    <string name="weighing_chip_last">%1$s ק״ג · %2$s</string>
+    <string name="weighing_weight_hint">משקל בק״ג</string>
+    <string name="birth_weight_title">משקל לידה (ק״ג, לא חובה)</string>
+    <string name="weighing_save">שמירת שקילה</string>
+    <string name="weighing_saved">השקילה נשמרה</string>
+    <string name="weighing_invalid">יש להזין משקל בין 1 ל-5000 ק״ג</string>
+    <string name="voice_prompt_weight">אמור את המשקל בקילוגרמים</string>
+    <string name="weighing_birth_exists">כבר נרשם משקל לידה. לתיקון מוחקים אותו ומזינים מחדש</string>
+    <string name="weighing_kind_birth">לידה</string>
+    <string name="weighing_kind_weaning">גמילה</string>
+    <string name="weighing_kind_regular">שקילה</string>
+    <string name="weighing_list_empty">עדיין אין שקילות</string>
+    <string name="weighing_row_title">%1$s · %2$s ק״ג</string>
+    <string name="weighing_daily_gain">%1$s ק״ג ליום</string>
+    <string name="weighing_delete">מחיקה</string>
+    <string name="weighing_delete_title">למחוק את השקילה?</string>
+    <string name="weighing_delete_message">השקילה של %1$s ק״ג מיום %2$s תימחק</string>
+    <string name="weighing_date_title">תאריך השקילה</string>
 </resources>

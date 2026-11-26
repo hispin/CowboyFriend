@@ -236,6 +236,7 @@
             <!-- slot: what each screen has after the gender (the calving: with the mother and how it went; the added animal: the number of calvings) -->
             <LinearLayout
                 android:id="@+id/llSlotAfterGender"
+                android:clipChildren="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />

@@ -119,6 +119,9 @@ sealed class Cow(
     //the list is empty and is not saved on the phone; the next stages load and save it and then it replaces healthIssues
     var events: List<Event> = emptyList()
 
+    //the weighings of the animal, the latest first (the table weighings, see Weighing.kt)
+    var weighings: List<Weighing> = emptyList()
+
     //the treatments that point to this animal or to one of its events: the shared treatments of the ranch ([Treatment] objects, not copies of
     //them) that the view model picked for it when it linked them. it is worked out and never saved, and it is how an event is known to be treated
     var treatments: List<Treatment> = emptyList()
@@ -170,6 +173,7 @@ sealed class Cow(
         converted.electronicTag = electronicTag
         converted.groupId = groupId
         converted.events = events
+        converted.weighings = weighings
         converted.treatments = treatments
         converted.copyOwnFieldsFrom(this)
         return converted

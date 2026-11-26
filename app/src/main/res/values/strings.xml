@@ -451,7 +451,6 @@
     <string name="history_calving_calves">Calves: %1$s</string>
     <!-- the screen of the calving, the screen of the added animal, the window that chooses the mother and the two buttons of the list -->
     <string name="calving_screen_title">Calving</string>
-    <string name="calving_mother_label">Mother</string>
     <string name="mother_unknown">Unknown</string>
     <string name="calving_mother_missing">The mother was not found in the list</string>
     <string name="mother_pick_title">Who is the mother?</string>
@@ -653,4 +652,25 @@
     <string name="stage_cow">Cow</string>
     <string name="stage_bull">Bull</string>
     <string name="stage_steer">Steer</string>
+    <!-- the weighings of an animal: the chip of the card, its window and the birth weight of a calving -->
+    <string name="weighing_title">Weighings · %1$s</string>
+    <string name="weighing_chip_empty">Weighing</string>
+    <string name="weighing_chip_last">%1$s kg · %2$s</string>
+    <string name="weighing_weight_hint">Weight in kg</string>
+    <string name="birth_weight_title">Birth weight (kg, optional)</string>
+    <string name="weighing_save">Save weighing</string>
+    <string name="weighing_saved">The weighing was saved</string>
+    <string name="weighing_invalid">Enter a weight between 1 and 5000 kg</string>
+    <string name="voice_prompt_weight">Say the weight in kilograms</string>
+    <string name="weighing_birth_exists">A birth weight is recorded already. Delete it to correct it</string>
+    <string name="weighing_kind_birth">Birth</string>
+    <string name="weighing_kind_weaning">Weaning</string>
+    <string name="weighing_kind_regular">Weighing</string>
+    <string name="weighing_list_empty">No weighings yet</string>
+    <string name="weighing_row_title">%1$s · %2$s kg</string>
+    <string name="weighing_daily_gain">%1$s kg a day</string>
+    <string name="weighing_delete">Delete</string>
+    <string name="weighing_delete_title">Delete the weighing?</string>
+    <string name="weighing_delete_message">The weighing of %1$s kg from %2$s will be deleted</string>
+    <string name="weighing_date_title">Date of the weighing</string>
 </resources>

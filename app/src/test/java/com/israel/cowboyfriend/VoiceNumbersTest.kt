@@ -61,6 +61,14 @@ class VoiceNumbersTest {
         assertEquals(emptyList<CowQuery>(), VoiceNumbers.parseCowQueries("going to look for cows"))
     }
 
+    //a weight of a thousand or more may be written with a comma
+    @Test
+    fun commaOfThousandsIsOneNumber() {
+        assertEquals("1200", VoiceNumbers.extractNumber("1,200"))
+        assertEquals("1200", VoiceNumbers.extractNumber("משקל 1,200 קילו"))
+        assertEquals("12", VoiceNumbers.extractNumber("12, 7"))
+    }
+
     @Test
     fun noiseWordsAndEmptyGroupsAreIgnored() {
         assertEquals(listOf(CowQuery(5, null)), VoiceNumbers.parseCowQueries("פסיק פרה 5 פסיק פסיק"))

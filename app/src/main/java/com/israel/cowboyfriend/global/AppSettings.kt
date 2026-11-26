@@ -14,7 +14,6 @@ object AppSettings {
     const val MAX_CLOSED_DAYS = 90
 
     private const val KEY_CLOSED_DAYS = "closed_events_days"
-    private const val KEY_COW_LIST_GRID = "cow_list_grid"
     private const val DAY_MILLIS = 86_400_000L
 
     private fun prefs(context: Context) = context.getSharedPreferences(SHARED_PREF_FILE_NAME, Context.MODE_PRIVATE)
@@ -25,13 +24,6 @@ object AppSettings {
 
     fun setClosedEventsDays(context: Context, days: Int) {
         prefs(context).edit().putInt(KEY_CLOSED_DAYS, days.coerceIn(MIN_CLOSED_DAYS, MAX_CLOSED_DAYS)).apply()
-    }
-
-    /** true when the list of the cows is shown as the grid of the quick mark (the last choice is kept), false for the cards */
-    fun cowListGrid(context: Context): Boolean = prefs(context).getBoolean(KEY_COW_LIST_GRID, false)
-
-    fun setCowListGrid(context: Context, grid: Boolean) {
-        prefs(context).edit().putBoolean(KEY_COW_LIST_GRID, grid).apply()
     }
 
     /**

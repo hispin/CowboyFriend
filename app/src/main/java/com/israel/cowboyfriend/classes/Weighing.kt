@@ -1,0 +1,80 @@
+package com.israel.cowboyfriend.classes
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** why an animal was weighed; [stored] is the word of the column kind of the table weighings (supabase/weighings.sql) */
+enum class WeighingKind(val stored: String) {
+    BIRTH("birth"),
+    WEANING("weaning"),
+    REGULAR("regular");
+
+    companion object {
+        //a word that is not known (a newer version of the app) is an ordinary weighing
+        fun fromStored(word: String?): WeighingKind = entries.firstOrNull { it.stored == word } ?: REGULAR
+    }
+}
+
+/**
+ * one weighing of an animal: the day ([weighedAt], milliseconds), the weight in kilograms and why it was weighed. [id] is a uuid that is made on the
+ * phone (so a second try of the sending writes the same row), [animalId] is the id of the row of the animal. an animal keeps all its weighings
+ * (Cow.weighings), so its growth can be worked out (see [Weighings.dailyGain])
+ */
+data class Weighing(
+    var id: String? = null,
+    var animalId: Int? = null,
+    val weighedAt: Long,
+    val weightKg: Double,
+    val kind: WeighingKind = WeighingKind.REGULAR,
+    var recordedBy: String? = null,
+    var recordedAt: Long? = null
+)
+
+/** the rules of the weighings, without the screen and without the database (so they are tested on their own) */
+object Weighings {
+
+    //the limits of a weight, the same as the check of the table
+    const val MIN_KG = 0.5
+    const val MAX_KG = 5000.0
+
+    //the weight that the user typed ("35", "35.5" or "35,5"), kept with one digit after the point; null when it is not a weight in the limits
+    fun parseKg(text: String?): Double? {
+        val number = text?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: return null
+        if (number.isNaN() || number < MIN_KG || number > MAX_KG) return null
+        return (number * 10).roundToInt() / 10.0
+    }
+
+    //a weight as it is shown: "314", or "35.5" when it has a part of a kilogram
+    fun kgText(weight: Double): String =
+        if (weight % 1.0 == 0.0) weight.toLong().toString() else String.format(Locale.US, "%.1f", weight)
+
+    //the latest first; two of the same day: the one that was recorded later first
+    fun newestFirst(list: List<Weighing>): List<Weighing> =
+        list.sortedWith(compareByDescending<Weighing> { it.weighedAt }.thenByDescending { it.recordedAt ?: 0L })
+
+    fun latest(list: List<Weighing>): Weighing? = newestFirst(list).firstOrNull()
+
+    /**
+     * the average gain in kilograms a day between two weighings (negative when the animal lost weight), by the calendar days between them; null when
+     * both are of the same day or [newer] is not after [older]
+     */
+    fun dailyGain(older: Weighing, newer: Weighing, zone: ZoneId = ZoneId.systemDefault()): Double? {
+        fun day(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        val days = ChronoUnit.DAYS.between(day(older.weighedAt), day(newer.weighedAt))
+        if (days < 1) return null
+        return (newer.weightKg - older.weightKg) / days
+    }
+
+    /**
+     * the weighings of the ranch as they are known now: the rows of the server, with the ones that were saved on the phone and are not sent yet
+     * ([waiting], they win over the row of the server), without the ones that were deleted on the phone ([deleted])
+     */
+    fun merge(server: List<Weighing>, waiting: List<Weighing>, deleted: Set<String>): List<Weighing> {
+        val waitingIds = waiting.mapNotNull { it.id }.toSet()
+        return (waiting + server.filter { it.id !in waitingIds }).filter { it.id !in deleted }
+    }
+}

@@ -105,6 +105,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     val map = MapRepository(viewModelScope) { currentEmail() }
     val tours = ToursRepository(viewModelScope, { currentEmail() }, { cowsDetails })
     private val reader = CowServerReader()
+    //the weighings of the animals
+    val weighings = WeighingsRepository({ currentEmail() }, { cowsDetails }) { publishCows() }
     private val stages = CowStageMover { cow, type -> dbUpdateCowDetails(cow, type) }
 
     //the status of the work without a network (online, how many changes wait, ...) for the screens
@@ -488,6 +490,11 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 CowServerReader.keepEventsFromPrevious(sorted, cowsDetails)
             }
             runCatching { treatments = reader.loadTreatments() }.onFailure { Log.w("Events", "the treatments were not read", it) }
+            //the weighings (the table may not exist yet: then the ones that the phone knows stay)
+            runCatching { weighings.load(sorted) }.onFailure {
+                Log.w("Weighings", "the weighings were not read", it)
+                weighings.keepFromPrevious(sorted)
+            }
             linkTreatments(sorted)
             //the list is put in place on the main thread, where the changes of the user are made (a tap on an animal), so a change cannot slip in between the
             //check and the replacing: a tap while the list was being read made the animal go back to what the server held (and lose the day before its "seen today")
@@ -913,6 +920,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             }
             startEvents.forEach { db.enqueue(SyncEngine.OP_EVENT_SAVE, JSONObject().put("cowId", cow.id).put("event", EventJson.toJson(it))) }
         }
+        //the birth weight of a calf waits after the animal too
+        weighings.queueNewAnimal(cow)
         publishCows()
         cowRepositoryCallback.onRequestResult(1)
         OfflineHub.requestSync()
@@ -1086,19 +1095,4 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             refreshFromServer()
         }
     }
-
-//    /**
-//     * insert to list of cows UI
-//     */
-//    fun insertToCowsListUI(cow: CowDto) {
-//        cowsDetails?.add(
-//            CowDetails(
-//                number=cow.number, number_mom=cow.number_mom
-//                ,gender=cow.gender, image_url=cow.image_url, user_id=cow.user_id, comment = cow.comment,latitude = cow.latitude, longitude = cow.longitude
-//            )
-//        )
-//        _cowsDetails.value=cowsDetails?.toList()
-//    }
-
-
 }

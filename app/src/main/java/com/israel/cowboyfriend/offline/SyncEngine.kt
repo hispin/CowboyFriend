@@ -82,10 +82,10 @@ class SyncEngine(private val db: LocalDb) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                //the table of the grazing areas does not exist yet (supabase/pastures.sql was not run): the change is put aside as failed at once, and the changes
+                //a table that came later does not exist yet (supabase/pastures.sql or weighings.sql was not run): the change is put aside as failed at once, and the changes
                 //behind it (a cow, an event) are sent; it is sent when the table exists and the failed changes are tried again
-                if (op.type.startsWith("pasture_") && e is RestException && (e.statusCode == 404 || e.message?.contains("PGRST205") == true)) {
-                    Log.w(TAG, "the table pastures does not exist yet, ${op.type} waits as failed", e)
+                if ((op.type.startsWith("pasture_") || op.type.startsWith("weighing_")) && e is RestException && (e.statusCode == 404 || e.message?.contains("PGRST205") == true)) {
+                    Log.w(TAG, "the table of ${op.type} does not exist yet, it waits as failed", e)
                     db.markAttempt(op.seq, e.message, 1)
                     continue
                 }
@@ -148,7 +148,7 @@ class SyncEngine(private val db: LocalDb) {
             OP_TREATMENT_SAVE -> treatmentSave(client, op)
             OP_PASTURE_SAVE -> pastureSave(client, op)
             OP_PASTURE_DELETE -> pastureDelete(client, op)
-            else -> Log.w(TAG, "unknown change ${op.type} is dropped")
+            else -> if (!WeighingSync.send(client, db, op)) Log.w(TAG, "unknown change ${op.type} is dropped") //the weighings are sent there
         }
     }
 

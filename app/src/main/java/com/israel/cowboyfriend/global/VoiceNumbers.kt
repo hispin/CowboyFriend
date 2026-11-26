@@ -14,7 +14,8 @@ object VoiceNumbers {
         if (text.matches(Regex("""[\d\s]+"""))) {
             return text.replace(" ", "").toIntOrNull()?.toString()
         }
-        Regex("""\d+""").find(text)?.let { match ->
+        //a comma of thousands ("1,200", as the recognizer writes a heavy weight) is a part of the number
+        Regex("""\d+""").find(text.replace(Regex("""(?<=\d),(?=\d{3}(?!\d))"""), ""))?.let { match ->
             match.value.toIntOrNull()?.let { return it.toString() }
         }
         for (word in text.split(" ", ",", ".")) {

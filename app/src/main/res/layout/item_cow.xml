@@ -332,6 +332,13 @@
                 android:visibility="gone"
                 tools:text="טיפול אחרון: חיסון · 09/11" />
 
+            <!-- the weighing button: the last weight and its day ("weighing" while there is none); a tap opens the window of the weighings -->
+            <TextView
+                android:id="@+id/tvWeight"
+                style="@style/Ww.StatusChip"
+                android:visibility="gone"
+                tools:text="314 ק״ג · 25/06" />
+
             <!-- adds an event (a problem, an injury, an attack, a death) or a treatment, or opens the history: opens a small menu -->
             <TextView
                 android:id="@+id/tvAddEvent"
@@ -344,7 +351,7 @@
             <androidx.constraintlayout.helper.widget.Flow
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:constraint_referenced_ids="tvPending,tvGender,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvAddEvent"
+                app:constraint_referenced_ids="tvPending,tvGender,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvWeight,tvAddEvent"
                 app:flow_horizontalAlign="start"
                 app:flow_horizontalBias="0"
                 app:flow_horizontalGap="8dp"

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window of the weighings of one animal (opened from the weight chip of its card): why it was weighed (chips added by the code), the weight, the
+     day, save and close, and under them the weighings that are saved (the latest first, a row for each). the same layout serves portrait and
+     landscape (it scrolls when the screen is short) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/shape_ww_dialog_card_bg"
+            android:clipChildren="false"
+            android:elevation="12dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="22dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="18dp">
+
+            <TextView
+                android:id="@+id/tvWeighingTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:textColor="@color/ww_ink"
+                android:textSize="22sp" />
+
+            <!-- birth / weaning / an ordinary weighing -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgWeighingKind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="8dp" />
+
+            <!-- the weight: the voice button and the odometer -->
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/weighing_weight_hint" />
+
+            <include
+                layout="@layout/view_weight_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <!-- the day of the weighing (today until another one is chosen) -->
+            <LinearLayout
+                android:id="@+id/llWeighingDate"
+                style="@style/Ww.EditRow"
+                android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chip_calendar"
+                    app:tint="@color/ww_saddle_dark" />
+
+                <TextView
+                    android:id="@+id/tvWeighingDate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/heebo_bold"
+                    android:textColor="@color/ww_ink"
+                    android:textDirection="ltr"
+                    android:textSize="19sp" />
+            </LinearLayout>
+
+            <!-- a weight that is missing or out of the limits -->
+            <TextView
+                android:id="@+id/tvWeighingError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/heebo_bold"
+                android:textColor="@color/ww_rust_dark"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnWeighingSave"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/shape_ww_btn_rect_brass"
+                    android:elevation="4dp"
+                    android:fontFamily="@font/heebo_extrabold"
+                    android:gravity="center"
+                    android:paddingTop="11dp"
+                    android:paddingBottom="11dp"
+                    android:text="@string/weighing_save"
+                    android:textColor="@color/ww_iron"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnWeighingClose"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/shape_ww_btn_rect_sand"
+                    android:elevation="4dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:gravity="center"
+                    android:paddingStart="22dp"
+                    android:paddingTop="11dp"
+                    android:paddingEnd="22dp"
+                    android:paddingBottom="11dp"
+                    android:text="@string/cow_view_close"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <!-- the weighings that are saved: one row for each, added by the code -->
+            <LinearLayout
+                android:id="@+id/llWeighingList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </FrameLayout>
+</ScrollView>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One weighing in the window of the weighings: the day and the weight, under them why it was weighed and the daily gain, and at the end a button
+     that deletes it (after a question) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Ww.EditRow"
+    android:layout_marginTop="8dp"
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvWeighingRowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_extrabold"
+            android:textColor="@color/ww_ink"
+            android:textSize="18sp"
+            tools:text="26/11/26 · 314 ק״ג" />
+
+        <TextView
+            android:id="@+id/tvWeighingRowDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_medium"
+            android:textColor="@color/ww_ink_soft"
+            android:textSize="14sp"
+            tools:text="שקילה · +1.67 ק״ג ליום" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivWeighingDelete"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/weighing_delete"
+        android:padding="11dp"
+        android:src="@drawable/ic_delete_row"
+        app:tint="@color/ww_rust_dark" />
+</LinearLayout>
