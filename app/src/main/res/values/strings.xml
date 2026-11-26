@@ -673,4 +673,24 @@
     <string name="weighing_delete_title">Delete the weighing?</string>
     <string name="weighing_delete_message">The weighing of %1$s kg from %2$s will be deleted</string>
     <string name="weighing_date_title">Date of the weighing</string>
+    <string name="weighing_all">All weighings (%1$d)</string>
+    <string name="weighing_history_title">Weighing history\n%1$s</string>
+    <string name="weighing_stat_first">First weight</string>
+    <string name="weighing_stat_last">Last weight</string>
+    <string name="weighing_stat_gain">Total gain</string>
+    <string name="weighing_stat_daily">Average daily gain</string>
+    <string name="weighing_stat_kg">%1$s kg</string>
+    <string name="weighing_stat_need_two">The daily gain needs two weighings on different days</string>
+    <plurals name="weighing_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <string name="history_weaning">Weaning</string>
+    <string name="weighing_total">Total gain: %1$s kg</string>
+    <!-- the grazing area of an animal -->
+    <string name="cow_pasture_label">Pasture</string>
+    <string name="cow_pasture_none">No pasture</string>
+    <string name="cow_pasture_unknown">Unknown pasture</string>
+    <string name="cow_pasture_empty_hint">There are no pastures yet. Draw them on the map screen.</string>
+    <string name="cow_pasture_card">Pasture: %1$s</string>
 </resources>

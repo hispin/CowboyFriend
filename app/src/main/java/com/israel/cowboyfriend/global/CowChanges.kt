@@ -12,7 +12,7 @@ import com.israel.cowboyfriend.classes.Mom
 fun Cow.serverKey(): String = listOf(
     id, number, number_mom, gender, image_url, user_id, comment, latitude, longitude, location_updated_at, last_seen_at,
     cowType, (this as? Calf)?.with_mom, isMarkedTag, isCorpse, (this as? Mom)?.num_of_calvings, created_at,
-    healthIssues.joinToString(","), momId
+    healthIssues.joinToString(","), momId, pastureId
 ).joinToString("|")
 
 /**

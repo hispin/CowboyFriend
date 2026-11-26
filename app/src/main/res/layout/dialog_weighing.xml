@@ -135,13 +135,43 @@
                     android:textSize="17sp" />
             </LinearLayout>
 
-            <!-- the weighings that are saved: one row for each, added by the code -->
+            <!-- from the first weighing to the latest: how much was gained in all (shown when there are two weighings or more) -->
+            <TextView
+                android:id="@+id/tvWeighingTotal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:textColor="@color/ww_saddle_dark"
+                android:textDirection="locale"
+                android:textSize="17sp"
+                android:visibility="gone" />
+
+            <!-- the two latest weighings: one row for each, added by the code -->
             <LinearLayout
                 android:id="@+id/llWeighingList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:orientation="vertical" />
+
+            <!-- opens the history screen; shown when there are more weighings than the rows above -->
+            <TextView
+                android:id="@+id/tvWeighingAll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="@font/heebo_extrabold"
+                android:minHeight="44dp"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/ww_saddle_dark"
+                android:textSize="17sp"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 </ScrollView>

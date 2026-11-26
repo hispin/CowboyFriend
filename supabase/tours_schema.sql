@@ -242,6 +242,7 @@ declare
   v_old     jsonb;
   v_changes jsonb := '{}'::jsonb;
   v_seen    boolean := false;
+  v_unseen  boolean := false;
   k         text;
   -- the fields that count as a change of the cow (updated_at / updated_by are not)
   v_tracked text[] := array['number', 'number_mom', 'gender', 'cow_type', 'comment', 'latitude', 'longitude',
@@ -265,6 +266,11 @@ begin
     end loop;
     if v_changes = '{}'::jsonb then return null; end if;      -- nothing that matters changed
     v_seen := v_changes ? 'last_seen_at';
+    -- "seen today" was taken back: the day goes back to an earlier one, or to none
+    if v_seen and (new.last_seen_at is null or new.last_seen_at < old.last_seen_at) then
+      v_seen := false;
+      v_unseen := true;
+    end if;
   end if;
 
   insert into public.cow_visits as cv
@@ -276,7 +282,7 @@ begin
   on conflict (tour_id, cow_id) do update set
     cow_number = excluded.cow_number,
     last_at    = now(),
-    seen       = cv.seen or excluded.seen,
+    seen       = case when v_unseen then false else cv.seen or excluded.seen end,
     cow_type   = excluded.cow_type,
     corpse     = excluded.corpse,
     with_mom   = excluded.with_mom,

@@ -1,13 +1,12 @@
 package com.israel.cowboyfriend.UI.events
 
-import android.app.Dialog
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.view.WindowManager
 import android.widget.DatePicker
 import android.widget.TextView
@@ -17,7 +16,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.animalform.VoiceController
 import com.israel.cowboyfriend.UI.animalform.WeightField
-import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Weighing
 import com.israel.cowboyfriend.classes.WeighingKind
@@ -25,24 +23,20 @@ import com.israel.cowboyfriend.classes.Weighings
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.DialogSizing
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 /**
  * The window of the weighings of one animal (the weight chip of its card): a new weighing (why, how much with the odometer or the voice, which day) and
- * the list of the weighings that are saved, the latest first, with the average gain a day since the weighing before. a weighing can be deleted (a wrong
- * number is deleted and entered again). it saves through the view model, so it works without a network. after a weighing was added or deleted it
- * sends a fragment result under [resultKey], so the card that opened it can draw its chip again
+ * the two latest weighings, with the average gain a day since the weighing before; when there are more, "all weighings" opens the history screen
+ * ([WeighingHistoryDialogFragment]). a weighing can be deleted (a wrong number is deleted and entered again). it saves through the view model, so it
+ * works without a network. after a weighing was added or deleted it sends a fragment result under [resultKey], so the card that opened it can draw
+ * its chip again
  */
 class WeighingDialogFragment : DialogFragment() {
 
     private val voice = VoiceController(this) { null }
     private var viewModel: MyViewModelSupbase? = null
     private var weightField: WeightField? = null
-    private val dayFormat = SimpleDateFormat("dd/MM/yy", Locale.US)
-
     private var kind = WeighingKind.REGULAR
     private var day = System.currentTimeMillis()
     //a day that the user chose stays when the kind is changed
@@ -89,7 +83,7 @@ class WeighingDialogFragment : DialogFragment() {
         weightField = WeightField(view, voice)
         val dateText = view.findViewById<TextView>(R.id.tvWeighingDate)
         fun showDay() {
-            dateText.text = dayFormat.format(Date(day))
+            dateText.text = WeighingRows.day(day)
         }
         buildKindChips(view.findViewById(R.id.cgWeighingKind)) { showDay() }
         showDay()
@@ -102,6 +96,11 @@ class WeighingDialogFragment : DialogFragment() {
         }
         view.findViewById<View>(R.id.btnWeighingSave).setOnClickListener { onSave(view) }
         view.findViewById<View>(R.id.btnWeighingClose).setOnClickListener { dismiss() }
+        val link = view.findViewById<TextView>(R.id.tvWeighingAll)
+        link.paintFlags = link.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        link.setOnClickListener { openHistory() }
+        //a change made on the history screen (or one that comes from the server) shows here too
+        viewModel?._cowsDetails?.observe(viewLifecycleOwner) { showList(view) }
         showList(view)
         return view
     }
@@ -112,7 +111,7 @@ class WeighingDialogFragment : DialogFragment() {
         val shown = dialog ?: return
         shown.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         shown.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        shown.window?.setDimAmount(DIM)
+        shown.window?.setDimAmount(WeighingRows.DIM)
         DialogSizing.apply(shown, WIDTH)
     }
 
@@ -149,7 +148,7 @@ class WeighingDialogFragment : DialogFragment() {
         group.removeAllViews()
         for (option in listOf(WeighingKind.REGULAR, WeighingKind.WEANING, WeighingKind.BIRTH)) {
             val chip = TextView(requireContext(), null, 0, R.style.Ww_HealthChip)
-            chip.setText(labelOf(option))
+            chip.setText(WeighingRows.labelOf(option))
             chip.isSelected = option == kind
             chip.tag = option
             chip.setOnClickListener {
@@ -168,58 +167,52 @@ class WeighingDialogFragment : DialogFragment() {
         val animal = cow()
         val known = when (of) {
             WeighingKind.BIRTH -> animal?.created_at
-            WeighingKind.WEANING -> (animal as? Calf)?.weanedAt
+            WeighingKind.WEANING -> animal?.weanedAt
             WeighingKind.REGULAR -> null
         }
         return known ?: System.currentTimeMillis()
     }
 
-    //the rows of the weighings under the form
+    //the two latest weighings under the form, and the link to the screen of all of them when there are more
     private fun showList(view: View) {
         val list = view.findViewById<ViewGroup>(R.id.llWeighingList)
-        list.removeAllViews()
-        val weighings = Weighings.newestFirst(cow()?.weighings.orEmpty())
-        if (weighings.isEmpty()) {
+        val all = Weighings.newestFirst(cow()?.weighings.orEmpty())
+        val link = view.findViewById<TextView>(R.id.tvWeighingAll)
+        link.visibility = if (all.size > RECENT_COUNT) View.VISIBLE else View.GONE
+        link.text = getString(R.string.weighing_all, all.size)
+        showTotal(view.findViewById(R.id.tvWeighingTotal), all)
+        WeighingRows.fill(list, all, RECENT_COUNT) { weighing -> delete(weighing, view) }
+        if (all.isEmpty()) {
             list.addView(TextView(requireContext()).apply {
                 setText(R.string.weighing_list_empty)
                 setTextColor(requireContext().getColor(R.color.ww_ink_soft))
                 textSize = 15f
             })
-            return
-        }
-        weighings.forEachIndexed { index, weighing ->
-            val row = layoutInflater.inflate(R.layout.item_weighing_row, list, false)
-            row.findViewById<TextView>(R.id.tvWeighingRowTitle).text =
-                getString(R.string.weighing_row_title, dayFormat.format(Date(weighing.weighedAt)), Weighings.kgText(weighing.weightKg))
-            row.findViewById<TextView>(R.id.tvWeighingRowDetail).text = detailOf(weighing, weighings.getOrNull(index + 1))
-            row.findViewById<View>(R.id.ivWeighingDelete).setOnClickListener { confirmDelete(weighing, view) }
-            list.addView(row)
         }
     }
 
-    //why it was weighed, and the gain a day since the weighing before it (none for the first one, or for two of the same day)
-    private fun detailOf(weighing: Weighing, before: Weighing?): String {
-        val label = getString(labelOf(weighing.kind))
-        val gain = before?.let { Weighings.dailyGain(it, weighing) } ?: return label
-        //the mark keeps the sign on the left of the number also in Hebrew
-        return label + " · " + getString(R.string.weighing_daily_gain, "‎" + String.format(Locale.US, "%+.2f", gain))
+    //"total gain +25 kg · in 10 days" (no days when both are of the same day); hidden while there is one weighing or none
+    private fun showTotal(line: TextView, all: List<Weighing>) {
+        val summary = Weighings.summary(all)
+        line.visibility = if (summary == null) View.GONE else View.VISIBLE
+        if (summary == null) return
+        val days = summary.days.toInt()
+        val total = getString(R.string.weighing_total, WeighingRows.signed(summary.gain))
+        line.text = if (days < 1) total else total + " · " + resources.getQuantityString(R.plurals.weighing_days, days, days)
     }
 
-    private fun confirmDelete(weighing: Weighing, view: View) {
-        val question = layoutInflater.inflate(R.layout.dialog_confirm, null, false)
-        question.findViewById<TextView>(R.id.tvConfirmTitle).setText(R.string.weighing_delete_title)
-        question.findViewById<TextView>(R.id.tvConfirmMessage).text =
-            getString(R.string.weighing_delete_message, Weighings.kgText(weighing.weightKg), dayFormat.format(Date(weighing.weighedAt)))
-        question.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.weighing_delete)
-        question.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
-        val ask = smallWindow(question, QUESTION_WIDTH)
-        question.findViewById<View>(R.id.btnConfirmNo).setOnClickListener { ask.dismiss() }
-        question.findViewById<View>(R.id.btnConfirmYes).setOnClickListener {
-            ask.dismiss()
+    private fun delete(weighing: Weighing, view: View) {
+        WeighingRows.confirmDelete(requireContext(), weighing) {
             if (viewModel?.weighings?.delete(cowId, weighing) == true) changed(view)
             else Toast.makeText(requireContext(), R.string.cow_save_failed, Toast.LENGTH_SHORT).show()
         }
-        ask.show()
+    }
+
+    //the history screen opens over this window (once, also after a double tap)
+    private fun openHistory() {
+        val manager = parentFragmentManager
+        if (manager.isStateSaved || manager.findFragmentByTag(WeighingHistoryDialogFragment.TAG) != null) return
+        WeighingHistoryDialogFragment.newInstance(cowId).show(manager, WeighingHistoryDialogFragment.TAG)
     }
 
     //the date window of the app, up to today: today is "now", another day is its noon
@@ -230,7 +223,7 @@ class WeighingDialogFragment : DialogFragment() {
         picker.maxDate = System.currentTimeMillis()
         val start = Calendar.getInstance().apply { timeInMillis = day }
         picker.updateDate(start.get(Calendar.YEAR), start.get(Calendar.MONTH), start.get(Calendar.DAY_OF_MONTH))
-        val window = smallWindow(content, DATE_WIDTH)
+        val window = WeighingRows.smallWindow(requireContext(), content, DATE_WIDTH)
         content.findViewById<View>(R.id.btnDateOk).setOnClickListener {
             val now = Calendar.getInstance()
             val chosen = Calendar.getInstance().apply { set(picker.year, picker.month, picker.dayOfMonth) }
@@ -247,21 +240,6 @@ class WeighingDialogFragment : DialogFragment() {
         window.show()
     }
 
-    //a window over this one (the question of a delete, the date), in the style of the app
-    private fun smallWindow(content: View, widthFraction: Float): Dialog = Dialog(requireContext()).apply {
-        requestWindowFeature(Window.FEATURE_NO_TITLE)
-        setContentView(content)
-        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        DialogSizing.apply(this, widthFraction)
-        window?.setDimAmount(DIM)
-    }
-
-    private fun labelOf(of: WeighingKind): Int = when (of) {
-        WeighingKind.BIRTH -> R.string.weighing_kind_birth
-        WeighingKind.WEANING -> R.string.weighing_kind_weaning
-        WeighingKind.REGULAR -> R.string.weighing_kind_regular
-    }
-
     companion object {
         private const val ARG_COW_ID = "cowId"
         private const val STATE_KIND = "kind"
@@ -269,9 +247,9 @@ class WeighingDialogFragment : DialogFragment() {
         private const val STATE_DAY_CHOSEN = "dayChosen"
         private const val NOON = 12
         private const val WIDTH = 0.92f
-        private const val QUESTION_WIDTH = 0.9f
         private const val DATE_WIDTH = 0.94f
-        private const val DIM = 0.55f
+        //how many weighings the window shows; the others are on the history screen
+        private const val RECENT_COUNT = 2
         const val TAG = "WeighingDialogFragment"
 
         /** the key of the fragment result that says that the weighings of this animal changed */

@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.israel.cowboyfriend.R;
 import com.israel.cowboyfriend.UI.helper.CowCardEvents;
+import com.israel.cowboyfriend.UI.helper.PasturePicker;
 import com.israel.cowboyfriend.classes.Calf;
 import com.israel.cowboyfriend.classes.Cow;
 import com.israel.cowboyfriend.classes.HealthIssues;
@@ -109,7 +110,8 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
         //the last two digits of the birth year, next to the number
         final TextView tvCowYear;
         final TextView tvCowType;
-        final TextView tvGender;
+        //the grazing area of the animal
+        final TextView tvPasture;
         final TextView tvMonNum;
         //number of calvings (first-cow and cow only)
         final TextView tvCalvings;
@@ -148,7 +150,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             tvCowNum = itemView.findViewById(R.id.tvCowNum);
             tvCowYear = itemView.findViewById(R.id.tvCowYear);
             tvCowType = itemView.findViewById(R.id.tvCowType);
-            tvGender = itemView.findViewById(R.id.tvGender);
+            tvPasture = itemView.findViewById(R.id.tvPasture);
             tvMonNum = itemView.findViewById(R.id.tvMonNum);
             tvCalvings = itemView.findViewById(R.id.tvCalvings);
             tvHardCalving = itemView.findViewById(R.id.tvHardCalving);
@@ -190,14 +192,18 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 tvCowYear.setVisibility(View.GONE);
             }
 
-            //the cow type and the gender are saved in Hebrew: they are shown in the language of the app
+            //the cow type and the gender are saved in Hebrew: they are shown in the language of the app, as one plain line under the number
+            //("cow · female"; each part only when it is known)
             String cowType = item.getCowType();
-            if(cowType!=null && !cowType.trim().isEmpty()){
-                tvCowType.setText(CowLabels.INSTANCE.typeLabel(context, cowType));
+            String typeLine = CowLabels.INSTANCE.typeAndGender(context, cowType, item.getGender());
+            if(!typeLine.isEmpty()){
+                tvCowType.setText(typeLine);
                 tvCowType.setVisibility(View.VISIBLE);
             }else{
                 tvCowType.setVisibility(View.GONE);
             }
+
+            PasturePicker.showOnCard(context, tvPasture, item);
 
             //the mom chip is shown only when the cow has a mom number
             if(item.getNumber_mom()!=null){
@@ -213,14 +219,6 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 tvMonNum.setVisibility(View.VISIBLE);
             }else{
                 tvMonNum.setVisibility(View.GONE);
-            }
-
-            //the gender chip is shown only when the gender is known
-            if(item.getGender()!=null && !item.getGender().trim().isEmpty()){
-                tvGender.setText(CowLabels.INSTANCE.genderLabel(context, item.getGender()));
-                tvGender.setVisibility(View.VISIBLE);
-            }else{
-                tvGender.setVisibility(View.GONE);
             }
 
             //the number of calvings exists only for a first-cow and a cow (an unknown number counts as 0)

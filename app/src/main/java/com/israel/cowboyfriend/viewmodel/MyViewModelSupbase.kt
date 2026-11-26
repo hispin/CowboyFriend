@@ -594,7 +594,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             MARKED_TAG_TYPE -> fields.put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
             TYPE_COW -> fields.put("cow_type", cow.cowType ?: JSONObject.NULL)
             //a calf was weaned: the day (the mother is not "calving" any more, see Mom.nursingMotherIds)
-            WEANED_TYPE -> fields.put("weaned_at", (cow as? Calf)?.weanedAt?.let { com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) } ?: JSONObject.NULL)
+            WEANED_TYPE -> fields.put("weaned_at", cow.weanedAt?.let { com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) } ?: JSONObject.NULL)
             //the place of the animal was taken off the map: the three columns of the place are cleared (the animal stays in the herd)
             com.israel.cowboyfriend.global.CLEAR_LOCATION_TYPE -> {
                 fields.put("latitude", JSONObject.NULL)
@@ -611,7 +611,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         //the tour of the phone counts what changed (the cow as it was saved before is compared with the new one)
         val savedBefore = db.getCow(id)
         tours.recordEdit(cow, savedBefore)
-
+        if (cow is Calf && cow.weanedAt == null && savedBefore?.weanedAt != null) fields.put("weaned_at", JSONObject.NULL) //a calf again: the server forgets the weaning
         if (cow is Mom) cow.calvingsChanged = false
         cow.pendingSync = true
         //a cow whose type was changed is a new object (Cow.convertTo): it takes the place of the old one in the list

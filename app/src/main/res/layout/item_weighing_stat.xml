@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One tile of the summary of the weighings: its name, a big number and a small line under it (a day, a number of days). the direction of the number
+     line follows the language: a gain starts with a left-to-right mark (to keep its sign), which would otherwise turn the whole line around in Hebrew -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/shape_ww_dialog_row_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/tvStatLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/heebo_medium"
+        android:gravity="center"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="14sp"
+        tools:text="משקל אחרון" />
+
+    <TextView
+        android:id="@+id/tvStatValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/heebo_extrabold"
+        android:gravity="center"
+        android:textColor="@color/ww_ink"
+        android:textDirection="locale"
+        android:textSize="24sp"
+        tools:text="314 ק״ג" />
+
+    <TextView
+        android:id="@+id/tvStatNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/heebo_medium"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="13sp"
+        tools:text="26/11/26" />
+</LinearLayout>

@@ -12,6 +12,8 @@ import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.Pregnancy
 import com.israel.cowboyfriend.classes.Treatment
 import com.israel.cowboyfriend.classes.TreatmentType
+import com.israel.cowboyfriend.global.CowLabels
+import com.israel.cowboyfriend.offline.CowJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -27,6 +29,25 @@ class EventSummaryTest {
 
     private fun problem(id: String, openedDaysAgo: Int, code: String = "lameness") =
         MedicalProblem(animalId = 7, openedAt = now - openedDaysAgo * day, healthIssueCode = code).also { it.id = id }
+
+    //the weaning is a row of the history (everything, and the events), also after the calf grew up; a calf that is made again is not weaned
+    @Test
+    fun theWeaningStaysInTheHistoryOfAnAnimalThatGrewUp() {
+        val calf = Cow.create(90, null, "זכר", null, "a@b.c", null, null, null, null, null, CowLabels.storedType(CowLabels.TYPE_CALF), null, null).also { it.id = 9 }
+        calf.weanedAt = now - 3 * day
+        val grown = calf.convertTo(CowLabels.storedType(CowLabels.TYPE_BREEDING_CALF))
+        grown.events = listOf(MedicalProblem(animalId = 9, openedAt = now - 5 * day, healthIssueCode = "eye").also { it.id = "e-9"; it.close(now - 4 * day) })
+        for (filter in listOf(CowHistory.Filter.ALL, CowHistory.Filter.EVENTS)) {
+            val rows = CowHistory.build(grown, filter)
+            assertEquals(now - 3 * day, (rows[0] as CowHistory.Row.WeanedRow).weanedAt)
+            assertTrue(rows[1] is CowHistory.Row.EventRow)
+        }
+        assertTrue(CowHistory.build(grown, CowHistory.Filter.TREATMENTS).isEmpty())
+        //kept on the phone
+        assertEquals(grown.weanedAt, CowJson.fromJson(CowJson.toJson(grown)).weanedAt)
+        //made a calf again: not weaned
+        assertNull(grown.convertTo(CowLabels.storedType(CowLabels.TYPE_CALF)).weanedAt)
+    }
 
     @Test
     fun anOpenProblemThatIsNotTreatedComesBeforeATreatedOneAndBeforeAPregnancy() {

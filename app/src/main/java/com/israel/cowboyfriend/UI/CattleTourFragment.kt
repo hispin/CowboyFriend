@@ -184,12 +184,8 @@ class CattleTourFragment : Fragment() {
         view.findViewById<View>(R.id.tvSyncStatus).setOnClickListener { myViewModelSupbase?.syncNow() }
 
         myViewModelSupbase = ViewModelProvider(requireActivity())[MyViewModelSupbase::class.java]
-
-
         setObservers()
-
         getCowDetails()
-
         return view
     }
 
@@ -209,6 +205,8 @@ class CattleTourFragment : Fragment() {
         }
         //work without a network: the plate under the tabs shows that there is no network, and how many changes wait to be sent
         myViewModelSupbase?.syncStatus?.observe(viewLifecycleOwner) { showSyncStatus(it) }
+        //the cards name the grazing area of each animal: they are drawn again when the areas change
+        myViewModelSupbase?.map?.let { com.israel.cowboyfriend.UI.helper.PasturePicker.followAreas(it, viewLifecycleOwner) { myCowsAdapter?.notifyDataSetChanged() } }
         //the cow picture window replaced the picture of a cow
         activity?.supportFragmentManager?.setFragmentResultListener(CowPhotoDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, result ->
             showPhotoReplaced(result.getBoolean(CowPhotoDialogFragment.RESULT_OLD_DELETED, true))
@@ -1477,6 +1475,8 @@ class CattleTourFragment : Fragment() {
             confirmDialog.show()
         }
         content.findViewById<View>(R.id.btnEditCancel).setOnClickListener { dialog.dismiss() }
+        //the grazing area of the animal, chosen on a wheel
+        val pasture = com.israel.cowboyfriend.UI.helper.PasturePicker.bind(content, myViewModelSupbase?.map, cow.pastureId)
 
         content.findViewById<View>(R.id.btnEditSave).setOnClickListener {
             val now = System.currentTimeMillis()
@@ -1525,6 +1525,7 @@ class CattleTourFragment : Fragment() {
             }
 
             dialog.dismiss()
+            pasture.applyTo(cow)
             //loading overlay and success / failure banner, like the new cow screen
             saveEditedCow(cow, position)
         }
@@ -1861,5 +1862,4 @@ class CattleTourFragment : Fragment() {
         context?.let { shareVideo(imgPath, it) }
         largePictureVideoDialog?.stopProgressBar()
     }
-
 }

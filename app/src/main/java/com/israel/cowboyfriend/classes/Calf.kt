@@ -18,19 +18,14 @@ class Calf(
     //with the cow; later it moves to the Calving that is recorded with the calf)
     var calvingDifficulty: Int = CalvingDifficulty.NONE
 
-    //the day the calf was weaned (it stopped raising with its mother), milliseconds; null while it is not weaned. the state of its mother
-    //"raising a calf" ends with it (see Mom.nursingMotherIds), so no flag is kept for the mother. there is no column for it in the table yet,
-    //so it is kept on the phone only
-    var weanedAt: Long? = null
-
-    //true when the calf was weaned
+    //true when the calf was weaned (it stopped raising with its mother, see Cow.weanedAt). the state of its mother "raising a calf" ends with it
+    //(see Mom.nursingMotherIds), so no flag is kept for the mother
     fun isWeaned(): Boolean = weanedAt != null
 
     override fun copyOwnFieldsFrom(other: Cow) {
         if (other !is Calf) return
         with_mom = other.with_mom
         calvingDifficulty = other.calvingDifficulty
-        weanedAt = other.weanedAt
     }
 
     override fun ownFieldsEqual(other: Cow): Boolean = other is Calf && with_mom == other.with_mom

@@ -89,7 +89,7 @@
                         tools:text="25" />
                 </LinearLayout>
 
-                <!-- cow type as plain text under the number (it is changed in the edit window) -->
+                <!-- cow type and gender as one line of plain text under the number (they are changed in the edit window) -->
                 <TextView
                     android:id="@+id/tvCowType"
                     android:layout_width="wrap_content"
@@ -97,7 +97,20 @@
                     android:fontFamily="@font/heebo_bold"
                     android:textColor="@color/ww_saddle_dark"
                     android:textSize="16sp"
-                    tools:text="עגל" />
+                    tools:text="עגל · זכר" />
+
+                <!-- the grazing area of the animal, plain text; hidden when it has none -->
+                <TextView
+                    android:id="@+id/tvPasture"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/heebo_medium"
+                    android:maxLines="1"
+                    android:textColor="@color/ww_ink_soft"
+                    android:textSize="15sp"
+                    android:visibility="gone"
+                    tools:text="מרעה: צפון" />
             </LinearLayout>
 
             <!-- small quiet camera (outline, no background): opens the window that takes a new picture of this cow -->
@@ -127,12 +140,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
-
-            <TextView
-                android:id="@+id/tvGender"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_info_bg"
-                tools:text="נקבה" />
 
             <TextView
                 android:id="@+id/tvMonNum"
@@ -351,7 +358,7 @@
             <androidx.constraintlayout.helper.widget.Flow
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                app:constraint_referenced_ids="tvPending,tvGender,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvWeight,tvAddEvent"
+                app:constraint_referenced_ids="tvPending,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvWeight,tvAddEvent"
                 app:flow_horizontalAlign="start"
                 app:flow_horizontalBias="0"
                 app:flow_horizontalGap="8dp"

@@ -34,6 +34,12 @@ data class Weighing(
     var recordedAt: Long? = null
 )
 
+/**
+ * all the weighings of an animal in a few numbers: from [first] to [last] it gained [gain] kilograms (negative when it lost weight) in [days] calendar
+ * days, [dailyGain] a day on the average (null when both are of the same day)
+ */
+data class WeighingSummary(val first: Weighing, val last: Weighing, val gain: Double, val days: Long, val dailyGain: Double?)
+
 /** the rules of the weighings, without the screen and without the database (so they are tested on their own) */
 object Weighings {
 
@@ -63,10 +69,25 @@ object Weighings {
      * both are of the same day or [newer] is not after [older]
      */
     fun dailyGain(older: Weighing, newer: Weighing, zone: ZoneId = ZoneId.systemDefault()): Double? {
-        fun day(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
-        val days = ChronoUnit.DAYS.between(day(older.weighedAt), day(newer.weighedAt))
+        val days = daysBetween(older, newer, zone)
         if (days < 1) return null
         return (newer.weightKg - older.weightKg) / days
+    }
+
+    /** the summary from the earliest weighing to the latest one; null when there are less than two */
+    fun summary(list: List<Weighing>, zone: ZoneId = ZoneId.systemDefault()): WeighingSummary? {
+        if (list.size < 2) return null
+        val sorted = newestFirst(list)
+        val first = sorted.last()
+        val last = sorted.first()
+        //the difference is kept with one digit after the point, like the weights
+        val gain = ((last.weightKg - first.weightKg) * 10).roundToInt() / 10.0
+        return WeighingSummary(first, last, gain, daysBetween(first, last, zone), dailyGain(first, last, zone))
+    }
+
+    private fun daysBetween(older: Weighing, newer: Weighing, zone: ZoneId): Long {
+        fun day(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        return ChronoUnit.DAYS.between(day(older.weighedAt), day(newer.weighedAt))
     }
 
     /**

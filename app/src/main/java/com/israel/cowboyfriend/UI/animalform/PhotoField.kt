@@ -54,12 +54,6 @@ class PhotoField(private val fragment: Fragment) {
         return fragment.requireContext().contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
     }
 
-    //the animal was saved: the next one starts without a picture
-    fun clear() {
-        capture.clear()
-        preview?.setImageResource(R.drawable.ic_photo_placeholder)
-    }
-
     //the animal cannot be saved without a picture: scrolls to the preview and shakes it and the camera button
     fun showRequired(feedback: SaveFeedback) {
         feedback.showMessage(false, R.string.photo_required)

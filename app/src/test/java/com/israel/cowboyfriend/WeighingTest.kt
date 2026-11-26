@@ -83,6 +83,26 @@ class WeighingTest {
         assertNull(Weighings.dailyGain(second, first, zone))
     }
 
+    //the weighings of a fattening pen, from June to November: the summary goes from the first to the last, whatever the order of the list is
+    @Test
+    fun summaryFromTheFirstToTheLast() {
+        val list = listOf(
+            weighing("2", 414.0, day(2026, 8, 24)), weighing("4", 547.0, day(2026, 11, 23)),
+            weighing("1", 314.0, day(2026, 6, 25)), weighing("3", 471.0, day(2026, 10, 7))
+        )
+        val summary = Weighings.summary(list, zone)!!
+        assertEquals("1", summary.first.id)
+        assertEquals("4", summary.last.id)
+        assertEquals(233.0, summary.gain, 0.0)
+        assertEquals(151L, summary.days)
+        assertEquals(1.543, summary.dailyGain!!, 0.001)
+        //one weighing has no summary; two of the same day have a gain but no gain a day
+        assertNull(Weighings.summary(list.take(1), zone))
+        val sameDay = Weighings.summary(listOf(weighing("a", 40.1, day(2026, 1, 1, 8)), weighing("b", 43.2, day(2026, 1, 1, 18))), zone)!!
+        assertEquals(3.1, sameDay.gain, 0.0)
+        assertNull(sameDay.dailyGain)
+    }
+
     @Test
     fun newestFirstAndLatest() {
         val old = weighing("old", 40.0, day(2026, 1, 1))

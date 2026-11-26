@@ -165,6 +165,7 @@ class CowHistoryDialogFragment : DialogFragment() {
                 is CowHistory.Row.EventRow -> (holder as CardHolder).bindEvent(cow, row)
                 is CowHistory.Row.TreatmentRow -> (holder as CardHolder).bindTreatment(row.treatment)
                 is CowHistory.Row.CalvingRow -> (holder as CardHolder).bindCalving(row.calving)
+                is CowHistory.Row.WeanedRow -> (holder as CardHolder).bindWeaning(row.weanedAt)
             }
         }
     }
@@ -267,6 +268,17 @@ class CowHistoryDialogFragment : DialogFragment() {
             if (calves.isNotEmpty()) parts.add(context.getString(R.string.history_calving_calves, calves.joinToString(", ")))
             calving.notes?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
             showDetail(parts.takeIf { it.isNotEmpty() }?.joinToString(" · "))
+            treatments.visibility = View.GONE
+            actions.visibility = View.GONE
+        }
+
+        //the weaning: only its name and the day
+        fun bindWeaning(weanedAt: Long) {
+            strip.setBackgroundColor(ContextCompat.getColor(itemView.context, R.color.ww_brass))
+            title.setText(R.string.history_weaning)
+            date.text = dayFormat.format(Date(weanedAt))
+            status.visibility = View.GONE
+            showDetail(null)
             treatments.visibility = View.GONE
             actions.visibility = View.GONE
         }

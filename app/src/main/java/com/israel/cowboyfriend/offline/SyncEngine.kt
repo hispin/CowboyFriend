@@ -82,10 +82,10 @@ class SyncEngine(private val db: LocalDb) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                //a table that came later does not exist yet (supabase/pastures.sql or weighings.sql was not run): the change is put aside as failed at once, and the changes
+                //a table or a column that came later does not exist yet (pastures.sql, weighings.sql, cow_pasture.sql): the change is put aside as failed at once, the changes
                 //behind it (a cow, an event) are sent; it is sent when the table exists and the failed changes are tried again
-                if ((op.type.startsWith("pasture_") || op.type.startsWith("weighing_")) && e is RestException && (e.statusCode == 404 || e.message?.contains("PGRST205") == true)) {
-                    Log.w(TAG, "the table of ${op.type} does not exist yet, it waits as failed", e)
+                if (e is RestException && (CowPasture.isMissingColumn(e) || (op.type.startsWith("pasture_") || op.type.startsWith("weighing_")) && (e.statusCode == 404 || e.message?.contains("PGRST205") == true))) {
+                    Log.w(TAG, "the table or the column of ${op.type} does not exist yet, it waits as failed", e)
                     db.markAttempt(op.seq, e.message, 1)
                     continue
                 }

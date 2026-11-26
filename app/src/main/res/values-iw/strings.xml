@@ -673,4 +673,25 @@
     <string name="weighing_delete_title">למחוק את השקילה?</string>
     <string name="weighing_delete_message">השקילה של %1$s ק״ג מיום %2$s תימחק</string>
     <string name="weighing_date_title">תאריך השקילה</string>
+    <string name="weighing_all">כל השקילות (%1$d)</string>
+    <string name="weighing_history_title">היסטוריית שקילות\n%1$s</string>
+    <string name="weighing_stat_first">משקל ראשון</string>
+    <string name="weighing_stat_last">משקל אחרון</string>
+    <string name="weighing_stat_gain">תוספת כוללת</string>
+    <string name="weighing_stat_daily">תוספת יומית ממוצעת</string>
+    <string name="weighing_stat_kg">%1$s ק״ג</string>
+    <string name="weighing_stat_need_two">לחישוב תוספת יומית צריך שתי שקילות בימים שונים</string>
+    <plurals name="weighing_days">
+        <item quantity="one">ביום אחד</item>
+        <item quantity="two">ביומיים</item>
+        <item quantity="other">ב-%d ימים</item>
+    </plurals>
+    <string name="history_weaning">גמילה</string>
+    <string name="weighing_total">תוספת כוללת: %1$s ק״ג</string>
+    <!-- the grazing area of an animal -->
+    <string name="cow_pasture_label">שטח מרעה</string>
+    <string name="cow_pasture_none">ללא שטח</string>
+    <string name="cow_pasture_unknown">שטח לא ידוע</string>
+    <string name="cow_pasture_empty_hint">עוד אין שטחי מרעה. יוצרים אותם במסך המפה.</string>
+    <string name="cow_pasture_card">מרעה: %1$s</string>
 </resources>

@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.helper.PasturePicker
 import com.israel.cowboyfriend.UI.widget.CowTypeCarouselView
 import com.israel.cowboyfriend.UI.widget.OdometerNumberView
 import com.israel.cowboyfriend.classes.Cow
@@ -60,6 +61,9 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     private var etGroup: EditText? = null
     private var etElectronicTag: EditText? = null
 
+    //the grazing area that is chosen on the wheel
+    private var pasture: PasturePicker? = null
+
     //the health problems that are known: the chosen codes of [HealthIssues] (and OTHER_CODE with its text)
     private val healthSelected = LinkedHashSet<String>()
     private var healthChips: ViewGroup? = null
@@ -76,6 +80,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
 
     override fun addSections(inflater: LayoutInflater, top: ViewGroup, afterPhoto: ViewGroup, afterGender: ViewGroup) {
         afterPhoto.addView(inflater.inflate(R.layout.section_add_type, afterPhoto, false))
+        afterGender.addView(inflater.inflate(R.layout.section_pasture, afterGender, false))
         afterGender.addView(inflater.inflate(R.layout.section_add_origin, afterGender, false))
         afterGender.addView(inflater.inflate(R.layout.section_add_calvings, afterGender, false))
         afterGender.addView(inflater.inflate(R.layout.section_add_state, afterGender, false))
@@ -94,6 +99,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         bindHealth(afterGender)
         etGroup = afterGender.findViewById(R.id.etAddGroup)
         etElectronicTag = afterGender.findViewById(R.id.etAddElectronicTag)
+        pasture = PasturePicker.bind(afterGender, viewModel?.map)
 
         //the types in the language of the app (the position is the saved type); the carousel starts on a cow
         //(the names are listed in the order that the user reads the stages, see CowLabels.DISPLAY_ORDER: the position in the carousel is not the saved type)
@@ -317,6 +323,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         }
         animal.electronicTag = etElectronicTag?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
         animal.groupId = etGroup?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+        animal.pastureId = pasture?.selectedId
 
         //the number of calvings is saved only for a first-cow and a cow: it is also the calvings she had before she came to the herd
         if (isMom) {
@@ -331,28 +338,6 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         for (code in HealthIssues.build(healthSelected, etHealthOther?.text?.toString())) events.add(MedicalProblem(healthIssueCode = code))
         animal.events = events
         return animal
-    }
-
-    //after a save the type is a cow again and everything that was added is empty (the birth date is "unknown" again, the base form did that)
-    override fun onFormReset() {
-        etCalvings?.setText("")
-        typeCarousel?.setSelectionSilently(displayPositionOf(CowLabels.TYPE_COW))
-        origin = null
-        showOrigin()
-        etSeller?.setText("")
-        etPrice?.setText("")
-        purchaseDate = null
-        showPurchaseDate()
-        ageYears = null
-        showAge()
-        statePregnant = false
-        stateEmpty = false
-        showStateChips()
-        etGroup?.setText("")
-        etElectronicTag?.setText("")
-        healthSelected.clear()
-        showHealth()
-        showFieldsOfType(CowLabels.TYPE_COW)
     }
 
     companion object {

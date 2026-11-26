@@ -78,11 +78,12 @@ class CowEventDialogs(
     private fun numberOf(cow: Cow): String = activity.getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
 
     // ----- the menu of the "+ event" chip -----
-
     /** what can be added to [cow]: an event, a treatment (not for a dead animal), and the history (not when [withHistory] is false) */
     fun showActions(cow: Cow, withHistory: Boolean = true) {
         val rows = ArrayList<PickRow>()
         if (!cow.isCorpse) {
+            //a pregnant mother: "calving" is the first action, with the same choice as the calving row of the event menu
+            if (cow is Mom && PregnancyEvents.isPregnant(cow)) rows.add(PickRow(R.drawable.ic_chip_cow, R.string.event_calving, R.string.event_kind_calving_hint) { showCalvingChoice(cow) })
             rows.add(PickRow(R.drawable.ic_chip_health, R.string.action_event, R.string.action_event_hint) { showAddEvent(cow) })
             rows.add(PickRow(R.drawable.ic_chip_note, R.string.action_treatment, R.string.action_treatment_hint) { showAddTreatment(cow) })
             //a calf that is not weaned yet: "weaned" (its mother stops being a calving mother)
@@ -271,7 +272,6 @@ class CowEventDialogs(
     }
 
     // ----- a calving -----
-
     //what was born: a live calf (the new cow screen registers it, with the mother already chosen), a dead calf or an abortion (a calving without a calf)
     private fun showCalvingChoice(cow: Cow) {
         val id = cow.id ?: return

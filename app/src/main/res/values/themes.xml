@@ -156,6 +156,18 @@
         <item name="android:focusable">true</item>
     </style>
 
+    <!-- a grazing area to choose: lighter than the health chips (a thin border); the chosen one is dark -->
+    <style name="Ww.PastureChip" parent="Ww.HealthChip">
+        <item name="android:background">@drawable/selector_ww_pasture_chip</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:drawablePadding">7dp</item>
+    </style>
+
     <style name="Ww.FilterChip" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

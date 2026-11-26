@@ -2,13 +2,13 @@ package com.israel.cowboyfriend.classes
 
 /**
  * The history of one animal as the rows of the history screen: its open events at the top, and then one timeline (the latest first) of
- * its closed events, its treatments and, for a mother, its calvings. the treatments of an event are shown inside the event, and a treatment
+ * its closed events, its weaning, its treatments and, for a mother, its calvings. the treatments of an event are shown inside the event, and a treatment
  * that is not for an event of this animal (a vaccine) is a row of its own. it is worked out from the animal and has no texts, so it can be
  * tested without a phone.
  */
 object CowHistory {
 
-    //what the screen shows: everything, only events (with their treatments), only treatments (all of them), only calvings
+    //what the screen shows: everything, only events (with their treatments, and the weaning), only treatments (all of them), only calvings
     enum class Filter { ALL, EVENTS, TREATMENTS, CALVINGS }
 
     sealed class Row {
@@ -19,6 +19,8 @@ object CowHistory {
         //a treatment on its own
         class TreatmentRow(val treatment: Treatment) : Row()
         class CalvingRow(val calving: Calving) : Row()
+        //the day the animal was weaned
+        class WeanedRow(val weanedAt: Long) : Row()
     }
 
     fun build(cow: Cow, filter: Filter): List<Row> = when (filter) {
@@ -47,21 +49,26 @@ object CowHistory {
         is Row.EventRow -> row.event.openedAt
         is Row.TreatmentRow -> row.treatment.date
         is Row.CalvingRow -> row.calving.calvedAt
+        is Row.WeanedRow -> row.weanedAt
         is Row.Header -> Long.MAX_VALUE
     }
 
-    //only the events: the open ones first (under their title), then the closed ones; the treatments are inside their events
+    private fun weaningOf(cow: Cow): List<Row> = listOfNotNull(cow.weanedAt?.let { Row.WeanedRow(it) })
+
+    //only the events: the open ones first (under their title), then what is over (the closed events and the weaning); the treatments are inside
+    //their events
     private fun eventRows(cow: Cow): List<Row> {
         val open = cow.events.filter { it.isOpen() }.sortedByDescending { it.openedAt }
-        val closed = cow.events.filter { !it.isOpen() }.sortedByDescending { it.openedAt }
+        val over: List<Row> = (cow.events.filter { !it.isOpen() }.map { Row.EventRow(it, treatmentsOf(cow, it)) } + weaningOf(cow))
+            .sortedByDescending { dayOf(it) }
         val rows = ArrayList<Row>()
         if (open.isNotEmpty()) {
             rows.add(Row.Header(open = true))
             open.forEach { rows.add(Row.EventRow(it, treatmentsOf(cow, it))) }
-            //the title of the closed events is needed only when there are open ones above them
-            if (closed.isNotEmpty()) rows.add(Row.Header(open = false))
+            //the title of what is over is needed only when there are open events above it
+            if (over.isNotEmpty()) rows.add(Row.Header(open = false))
         }
-        closed.forEach { rows.add(Row.EventRow(it, treatmentsOf(cow, it))) }
+        rows.addAll(over)
         return rows
     }
 
@@ -71,6 +78,7 @@ object CowHistory {
         cow.events.filter { !it.isOpen() }.forEach { timeline.add(Row.EventRow(it, treatmentsOf(cow, it))) }
         standaloneTreatments(cow).forEach { timeline.add(Row.TreatmentRow(it)) }
         calvingsOf(cow).forEach { timeline.add(Row.CalvingRow(it)) }
+        timeline.addAll(weaningOf(cow))
         timeline.sortByDescending { dayOf(it) }
 
         val rows = ArrayList<Row>()

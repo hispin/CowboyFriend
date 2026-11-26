@@ -82,6 +82,8 @@ class CowServerReader {
                     .also { extrasArr.getOrNull(idx)?.applyTo(it) }
             )
         }
+        //a grazing area that was chosen on the phone and did not reach the server stays
+        com.israel.cowboyfriend.offline.CowPasture.overlay(db, fresh)
         return fresh
     }
 
@@ -214,7 +216,10 @@ class CowServerReader {
             record["created_at"]?.jsonPrimitive?.contentOrNull,
             health,
             record["mom_id"]?.jsonPrimitive?.intOrNull
-        ).also { CowExtras.fromRecord(record).applyTo(it) }
+        ).also {
+            CowExtras.fromRecord(record).applyTo(it)
+            com.israel.cowboyfriend.offline.CowPasture.overlay(db, listOf(it))
+        }
     }
 
     companion object {

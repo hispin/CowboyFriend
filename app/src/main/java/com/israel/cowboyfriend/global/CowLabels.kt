@@ -77,6 +77,12 @@ object CowLabels {
         return if (index >= 0 && index + GENDER_OPTIONS_OFFSET in options.indices) options[index + GENDER_OPTIONS_OFFSET] else stored.orEmpty()
     }
 
+    //the line under the number of the card: the type and the gender ("cow · female"), each one only when it is known (empty when neither is)
+    fun typeAndGender(context: Context, type: String?, gender: String?): String = listOfNotNull(
+        type?.takeIf { it.isNotBlank() }?.let { typeLabel(context, it) },
+        gender?.takeIf { it.isNotBlank() }?.let { genderLabel(context, it) }
+    ).joinToString(" · ")
+
     //the sign in front of the year of birth, like in "class of '24": it tells the year from the number
     private const val YEAR_SIGN = '’'
 

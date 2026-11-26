@@ -74,14 +74,6 @@ class LocationField(private val fragment: Fragment) {
         registered = false
     }
 
-    //the animal was saved: the next one needs its own place
-    fun reset() {
-        latitude = null
-        longitude = null
-        button?.setText(R.string.save_location)
-        show(false)
-    }
-
     //the icon and the text say whether the place was saved
     private fun show(saved: Boolean) {
         val context = fragment.context ?: return

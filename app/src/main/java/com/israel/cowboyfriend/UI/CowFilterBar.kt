@@ -28,7 +28,8 @@ import kotlin.math.roundToInt
  * the bar of the filters of the list of the cows (it was inside the cattle tour screen): all, groups, calves, cows, bulls. "all" selects the filter at once;
  * "groups" does nothing for now; calves, cows and bulls open a small menu with their kinds (see [CowFilter.optionsOf]), and the kind that is chosen is
  * the filter. the menu grows out of its segment with a pointer to it, its rows slide in one after the other, and each row shows how many animals it
- * has ([countOf]). [onSelect] gets the filter that the user chose. the segment of the filter that is shown is dark (see [update])
+ * has ([countOf]). [onSelect] gets the filter that the user chose. the segment of the filter that is shown is dark, and shows the chosen kind
+ * (see [update])
  */
 class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private val onSelect: (CowFilter) -> Unit) {
 
@@ -39,6 +40,10 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         FilterGroup.COWS to root.findViewById(R.id.chipFilterCows),
         FilterGroup.BULLS to root.findViewById(R.id.chipFilterBulls)
     )
+
+    //the own name of every segment and its padding above and below, as the layout gave them (a segment goes back to them, see showName)
+    private val ownNames: Map<FilterGroup, CharSequence> = chips.mapValues { it.value.text }
+    private val ownPadding = chips.getValue(FilterGroup.ALL).paddingTop
 
     //the filter that is shown now, for the check in the menu
     private var current = CowFilter.ALL
@@ -59,10 +64,31 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         }
     }
 
-    /** only the segment of [filter] is dark; during a voice search ([searching]) none of them is */
+    /**
+     * only the segment of [filter] is dark; during a voice search ([searching]) none of them is. the dark segment of a menu (calves, cows, bulls) shows
+     * the kind that was chosen ("pregnant") in place of its own name, so the user knows what the list holds
+     */
     fun update(filter: CowFilter, searching: Boolean) {
         current = filter
-        for ((group, chip) in chips) chip.isSelected = !searching && group == filter.group && group != FilterGroup.GROUPS
+        for ((group, chip) in chips) {
+            val shown = !searching && group == filter.group && group != FilterGroup.GROUPS
+            chip.isSelected = shown
+            showName(chip, group, filter.takeIf { shown && group != FilterGroup.ALL })
+        }
+    }
+
+    //the name of a segment: its own, or the chosen [kind] with the arrow of the menu. the segment with a kind is wider than the others, and a long
+    //name takes two lines (with less room above and below, so the bar keeps its height)
+    private fun showName(chip: TextView, group: FilterGroup, kind: CowFilter?) {
+        //the space before the arrow does not break, so the arrow never stays alone on the second line
+        chip.text = if (kind == null) ownNames[group] else chip.context.getString(kind.labelRes) + " ▾"
+        chip.maxLines = if (kind == null) 1 else 2
+        chip.includeFontPadding = kind == null
+        val vertical = if (kind == null) ownPadding else chip.context.dp(CHOSEN_PADDING_DP)
+        chip.setPaddingRelative(chip.paddingStart, vertical, chip.paddingEnd, vertical)
+        val params = chip.layoutParams as LinearLayout.LayoutParams
+        params.weight = if (kind == null) 1f else CHOSEN_WEIGHT
+        chip.layoutParams = params
     }
 
     //the menu of a segment: a card with one row for each kind, under the segment, with a small pointer to it
@@ -100,10 +126,9 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         //the app animates the menu itself
         popup.animationStyle = 0
         closeSoftlyOnOutsideTouch(popup, content)
-        //the arrow of the segment points up while its menu is open
-        val closedText = anchor.text
-        anchor.text = closedText.toString().replace('▾', '▴')
-        popup.setOnDismissListener { anchor.text = closedText }
+        //the arrow of the segment points up while its menu is open (only the arrow is turned back, so a name that changed meanwhile stays)
+        anchor.text = anchor.text.toString().replace('▾', '▴')
+        popup.setOnDismissListener { anchor.text = anchor.text.toString().replace('▴', '▾') }
         menu = popup
 
         val pointerCenter = showUnder(popup, content, pointer, anchor)
@@ -242,6 +267,9 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         const val END_SCALE = 0.9f
         const val PRESS_SCALE = 0.92f
         const val EMPTY_ALPHA = 0.55f
+        //the segment that shows a chosen kind: how much wider than the others it is, and its padding above and below
+        const val CHOSEN_WEIGHT = 1.45f
+        const val CHOSEN_PADDING_DP = 2
         const val OPEN_MILLIS = 200L
         const val CLOSE_MILLIS = 120L
         const val PRESS_MILLIS = 70L

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The grazing area of an animal (the screen of the added animal and the edit window): one small chip for every area, filled by PasturePicker -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/llPasture"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/cow_pasture_label" />
+
+    <!-- all the areas are seen at once and wrap to more lines; the chosen one is dark -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgPasture"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="8dp" />
+
+    <!-- no area was drawn yet -->
+    <TextView
+        android:id="@+id/tvPastureEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/heebo_medium"
+        android:text="@string/cow_pasture_empty_hint"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="15sp"
+        android:visibility="gone" />
+</LinearLayout>

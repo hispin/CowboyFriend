@@ -86,13 +86,6 @@ class CowTypeCarouselView @JvmOverloads constructor(
     val selectedItem: String?
         get() = items.getOrNull(index)
 
-    /** move the centered item to [position] without firing onSelectionChanged (e.g. initial state) */
-    fun setSelectionSilently(position: Int) {
-        if (items.isEmpty()) return
-        index = ((position % items.size) + items.size) % items.size
-        render()
-    }
-
     private fun step(delta: Int) {
         if (items.isEmpty()) return
         index = ((index + delta) % items.size + items.size) % items.size

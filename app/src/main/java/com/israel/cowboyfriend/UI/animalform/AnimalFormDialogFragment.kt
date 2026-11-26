@@ -12,9 +12,9 @@ import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.DatePicker
 import android.widget.EditText
-import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
@@ -64,7 +64,6 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     private var etComments: EditText? = null
     private var cbEarTag: CheckBox? = null
     private var tvDate: TextView? = null
-    private var scroll: ScrollView? = null
     private var farmName: FarmNameLabelBinder? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -85,9 +84,6 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     /** makes the animal to save from the shared part of the form and what the screen added; null when it cannot be saved (the screen told the user why) */
     protected abstract fun createCow(imagePath: String, common: Common): Cow?
 
-    /** the animal was saved and the shared part of the form is empty again: the screen empties what it added */
-    protected open fun onFormReset() {}
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         voice.start()
@@ -97,7 +93,6 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         val view = inflater.inflate(R.layout.fragment_animal_form, container, false)
         viewModel = ViewModelProvider(requireActivity())[MyViewModelSupbase::class.java]
         feedback = SaveFeedback(view)
-        scroll = view.findViewById(R.id.svAnimalForm)
         genderSpinner = view.findViewById(R.id.spGenderCalf)
         etNumber = view.findViewById(R.id.etNumberOfCalf)
         etComments = view.findViewById(R.id.etComments)
@@ -310,28 +305,23 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         }
         viewModel?.dbInsertCowDetails(cow, object : CowRepositoryCB {
             override fun onRequestResult(result: Int) {
+                //the grazing area of the new animal is sent after it, as a change of its own (also when the window was closed meanwhile)
+                if (result == 1 && cow.pastureId != null) {
+                    com.israel.cowboyfriend.offline.CowPasture.enqueue(com.israel.cowboyfriend.offline.OfflineHub.db, cow)
+                    com.israel.cowboyfriend.offline.OfflineHub.requestSync()
+                }
                 if (!isAdded) return
-                //the insert finished: the loading stops and the success or the failure is shown
+                //the insert finished: the loading stops
                 progress.hideLoading()
-                progress.showMessage(result == 1, if (result == 1) R.string.cow_saved else R.string.cow_save_failed)
-                //the animal was saved: every field of the form is empty again, ready for the next one
-                if (result == 1) resetForm()
+                if (result != 1) {
+                    //the failure is shown and the form stays as it was filled, for another try
+                    progress.showMessage(false, R.string.cow_save_failed)
+                    return
+                }
+                //the animal was saved: a short message that stays after the window, and the window closes
+                Toast.makeText(requireContext(), R.string.cow_saved, Toast.LENGTH_SHORT).show()
+                dismissAllowingStateLoss()
             }
         })
-    }
-
-    //after a save: the number, the gender, the ear tag, the comments, the place, the day (today) and the picture are empty again, and the form goes to the top
-    private fun resetForm() {
-        etNumber?.setText("")
-        genderSpinner?.setSelection(0)
-        cbEarTag?.isChecked = false
-        etComments?.setText("")
-        location.reset()
-        selectedDate = Calendar.getInstance()
-        dateChosen = false
-        showSelectedDate()
-        photo.clear()
-        onFormReset()
-        scroll?.post { scroll?.smoothScrollTo(0, 0) }
     }
 }

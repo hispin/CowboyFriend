@@ -1,6 +1,5 @@
 package com.israel.cowboyfriend.global
 
-import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.Origin
@@ -29,11 +28,13 @@ class CowExtras(
     val electronicTag: String?,
     val groupId: String?,
     val calvingsBeforeArrival: Int?,
-    //a calf: the day it was weaned (timestamptz text); null while it is not
+    //the day the animal was weaned (timestamptz text); null while it was not
     val weanedAt: String? = null,
     //the day the animal left the herd (timestamptz text) and why (a code of LeftHerd); null while it is in the herd
     val leftAt: String? = null,
-    val leftReason: String? = null
+    val leftReason: String? = null,
+    //the grazing area of the animal (it is written by a change of its own, see CowPasture, so it is not in columnsOf)
+    val pastureId: String? = null
 ) {
 
     /** puts the columns into [cow] (what the row does not hold stays as it is on the cow) */
@@ -46,9 +47,10 @@ class CowExtras(
         cow.electronicTag = electronicTag
         cow.groupId = groupId
         if (cow is Mom) cow.calvingsBeforeArrival = calvingsBeforeArrival
-        if (cow is Calf) cow.weanedAt = parseTimestampMillis(weanedAt)
+        cow.weanedAt = parseTimestampMillis(weanedAt)
         cow.leftHerdAt = parseTimestampMillis(leftAt)
         cow.leftHerdReason = leftReason
+        cow.pastureId = pastureId
     }
 
     companion object {
@@ -63,7 +65,8 @@ class CowExtras(
             calvingsBeforeArrival = if (json.isNull("calvings_before_arrival") || !json.has("calvings_before_arrival")) null else json.optInt("calvings_before_arrival"),
             weanedAt = json.takeUnless { it.isNull("weaned_at") }?.optString("weaned_at")?.takeIf { it.isNotBlank() },
             leftAt = json.takeUnless { it.isNull("left_at") }?.optString("left_at")?.takeIf { it.isNotBlank() },
-            leftReason = json.takeUnless { it.isNull("left_reason") }?.optString("left_reason")?.takeIf { it.isNotBlank() }
+            leftReason = json.takeUnless { it.isNull("left_reason") }?.optString("left_reason")?.takeIf { it.isNotBlank() },
+            pastureId = json.takeUnless { it.isNull("pasture_id") }?.optString("pasture_id")?.takeIf { it.isNotBlank() }
         )
 
         //the columns of a row that came with a change from the server (realtime)
@@ -80,7 +83,8 @@ class CowExtras(
                 calvingsBeforeArrival = (record["calvings_before_arrival"] as? JsonPrimitive)?.intOrNull,
                 weanedAt = text("weaned_at"),
                 leftAt = text("left_at"),
-                leftReason = text("left_reason")
+                leftReason = text("left_reason"),
+                pastureId = text("pasture_id")
             )
         }
 

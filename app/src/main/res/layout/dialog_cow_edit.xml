@@ -251,6 +251,13 @@
                         android:src="@drawable/ic_arrow_down" />
                 </FrameLayout>
 
+                <!-- the grazing area of the animal -->
+                <include
+                    layout="@layout/section_pasture"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp" />
+
                 <!-- section: location -->
                 <TextView
                     style="@style/Ww.Title"

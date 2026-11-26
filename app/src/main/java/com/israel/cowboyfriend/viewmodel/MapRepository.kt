@@ -104,6 +104,9 @@ class MapRepository(
     private fun savedPastures(): List<Pasture>? =
         db.kvGet("pastures")?.let { runCatching { Json.decodeFromString<List<Pasture>>(it) }.getOrNull() }
 
+    /** the areas that are known now: the ones that were published, or the ones that are saved on the phone */
+    fun knownPastures(): List<Pasture> = pastures.value ?: savedPastures().orEmpty()
+
     /**
      * shows the areas that are on the phone at once, and reads the list of the server when there is a network and no change of the areas waits to be
      * sent (the table may not exist yet: the areas of the phone stay). a failure is only logged

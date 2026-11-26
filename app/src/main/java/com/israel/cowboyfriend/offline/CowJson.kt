@@ -36,7 +36,7 @@ object CowJson {
         val calf = cow as? Calf
         val mom = cow as? Mom
         put("with_mom", calf?.with_mom ?: JSONObject.NULL)
-        put("weaned_at", calf?.weanedAt ?: JSONObject.NULL)
+        put("weaned_at", cow.weanedAt ?: JSONObject.NULL)
         put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
         put("corpse", cow.isCorpse)
         put("num_of_calvings", mom?.num_of_calvings ?: JSONObject.NULL)
@@ -44,6 +44,8 @@ object CowJson {
         //the column health_issues as it is (a copy that is kept in step with the events, see Cow.healthIssues)
         put("health_issues", JSONArray(cow.mirroredHealthIssues))
         put("mom_id", cow.momId ?: JSONObject.NULL)
+        //the grazing area of the animal
+        put("pasture_id", cow.pastureId ?: JSONObject.NULL)
         put("calving_difficulty", calf?.calvingDifficulty ?: CalvingDifficulty.NONE)
         put("last_calving_at", mom?.lastCalvingAt ?: JSONObject.NULL)
         put("last_calving_difficulty", mom?.lastCalvingDifficulty ?: JSONObject.NULL)
@@ -98,11 +100,12 @@ object CowJson {
         val health = json.optJSONArray("health_issues")
         cow.mirroredHealthIssues = if (health == null) emptyList() else (0 until health.length()).map { health.getString(it) }
         cow.momId = json.intOrNull("mom_id")
+        cow.pastureId = json.stringOrNull("pasture_id")
         //the fields of the own class (a calf: the difficulty of its birth; a mother: the calvings)
         if (cow is Calf) {
             cow.calvingDifficulty = json.optInt("calving_difficulty", 0)
-            cow.weanedAt = json.longOrNull("weaned_at")
         }
+        cow.weanedAt = json.longOrNull("weaned_at")
         if (cow is Mom) {
             cow.num_of_calvings = json.intOrNull("num_of_calvings")
             cow.lastCalvingAt = json.longOrNull("last_calving_at")

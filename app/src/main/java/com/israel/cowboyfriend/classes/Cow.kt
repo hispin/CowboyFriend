@@ -48,6 +48,11 @@ sealed class Cow(
     //("12 ’24", see CowLabels.momLabel); the name is worked out when the list is loaded and is never saved
     var momId: Int? = null
     var momLabel: String? = null
+    //the grazing area the animal is in: the id of the area (column pasture_id, see Pasture); null when it was not chosen
+    var pastureId: String? = null
+    //the day the animal was weaned (column weaned_at), milliseconds; null while it was not. it stays with the animal when it grows up (a heifer, a
+    //breeding calf...), so the history shows it. for an animal that is a calf it means that it is weaned (see Calf.isWeaned)
+    var weanedAt: Long? = null
     //true while this mother is raising a calf (she calved and a living calf of hers is not weaned yet): worked out for the whole list when it is loaded
     //(see Mom.nursingMotherIds) and never saved. the card shows "calving mother" and the filter "nursing" uses it
     var isNursing: Boolean = false
@@ -161,6 +166,9 @@ sealed class Cow(
         converted.mirroredHealthIssues = mirroredHealthIssues
         converted.momId = momId
         converted.momLabel = momLabel
+        converted.pastureId = pastureId
+        //an animal that is made a calf again is not weaned
+        converted.weanedAt = if (converted is Calf && this !is Calf) null else weanedAt
         converted.pendingSync = pendingSync
         converted.createdLocallyAt = createdLocallyAt
         converted.prevSeenKnown = prevSeenKnown

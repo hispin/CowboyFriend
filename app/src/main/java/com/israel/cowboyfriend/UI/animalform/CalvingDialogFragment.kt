@@ -22,8 +22,9 @@ import com.israel.cowboyfriend.global.CowLabels
 /**
  * The screen of the calving: a new calf that was born to a mother. the mother is shown at the top and cannot be changed here: she is chosen before the
  * form opens (from her card she is already known, from the button of the list a window chooses her), or she is "unknown" (a calf whose mother nobody saw
- * is recorded with "unknown"). the type is always a calf, so there is no choice of a type. after a save the form is empty again but the mother stays,
- * so the second calf of a twin calving is entered right away. the rest of the form is [AnimalFormDialogFragment].
+ * is recorded with "unknown"). the type is always a calf, so there is no choice of a type. after a save the window closes; the second calf of a twin
+ * calving is entered by opening it again for the same mother (a calf born the same day joins her calving). the rest of the form is
+ * [AnimalFormDialogFragment].
  *
  * the only argument is the id of the mother, or none to ask for her first (so it survives a rotation).
  */
@@ -169,18 +170,12 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         calf.created_at = common.dateMillis ?: now
         //the exact mother that was chosen (the number alone can belong to cows of other years); a calf of an unknown mother has none
         calf.momId = mother?.id
+        //a calf is born in the grazing area of its mother (it can be changed later in the edit window)
+        calf.pastureId = mother?.pastureId
         if (mother != null) (calf as? Calf)?.calvingDifficulty = calvingDifficulty
         //the birth weight is the first weighing of the calf, on the day of its birth
         if (birthWeight != null) calf.weighings = listOf(Weighing(weighedAt = calf.created_at ?: now, weightKg = birthWeight, kind = WeighingKind.BIRTH))
         return calf
-    }
-
-    //after a save the difficulty is the usual answer again and "with the mother" is empty; the mother stays (a twin is entered right away)
-    override fun onFormReset() {
-        calvingDifficulty = CalvingDifficulty.NONE
-        difficultyChips?.let { group -> for (i in 0 until group.childCount) group.getChildAt(i).isSelected = i == CalvingDifficulty.NONE }
-        cbWithMom?.isChecked = false
-        birthWeightField?.clear()
     }
 
     companion object {
