@@ -44,11 +44,8 @@ import com.israel.cowboyfriend.global.ACTION_EDIT_COW_TYPE
 import com.israel.cowboyfriend.global.ACTION_SHOW_COMMENT_TYPE
 import com.israel.cowboyfriend.global.ALL_FIELDS_TYPE
 import com.israel.cowboyfriend.global.LAST_SEEN_AT_TYPE
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LATITUDE
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LONGITUDE
 import com.israel.cowboyfriend.global.GET_CURRENT_SINGLE_LOCATION_KEY
 import com.israel.cowboyfriend.services.ServiceFindSingleLocation
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -1378,20 +1375,16 @@ class CattleTourFragment : Fragment() {
         var newLatitude: Double? = null
         var newLongitude: Double? = null
         var newLocationTime: Long? = null
-        val locationReceiver = object : BroadcastReceiver() {
-            override fun onReceive(arg0: Context, inn: Intent) {
-                if (inn.action != GET_CURRENT_SINGLE_LOCATION_KEY) return
-                val latitude = inn.extras?.getDouble(CURRENT_LOCATION_LATITUDE)
-                val longitude = inn.extras?.getDouble(CURRENT_LOCATION_LONGITUDE)
-                if (latitude != null && longitude != null) {
-                    newLatitude = latitude
-                    newLongitude = longitude
-                    newLocationTime = System.currentTimeMillis()
-                    ivLocationStatus.setImageResource(R.drawable.ic_location_saved)
-                    tvLocationStatus.setText(R.string.edit_location_done)
-                    tvLocationStatus.setTextColor(ContextCompat.getColor(ctx, R.color.ww_turquoise_dark))
-                }
-            }
+        val locationReceiver = com.israel.cowboyfriend.services.LocationAnswer({ latitude, longitude ->
+            newLatitude = latitude
+            newLongitude = longitude
+            newLocationTime = System.currentTimeMillis()
+            ivLocationStatus.setImageResource(R.drawable.ic_location_saved)
+            tvLocationStatus.setText(R.string.edit_location_done)
+            tvLocationStatus.setTextColor(ContextCompat.getColor(ctx, R.color.ww_turquoise_dark))
+        }) { //no place was found: the line stops saying it searches (a place of an earlier search of this window stays)
+            tvLocationStatus.setText(if (newLatitude != null) R.string.edit_location_done else R.string.location_failed)
+            tvLocationStatus.setTextColor(ContextCompat.getColor(ctx, if (newLatitude != null) R.color.ww_turquoise_dark else R.color.ww_rust_dark))
         }
         var receiverRegistered = false
         content.findViewById<View>(R.id.btnEditLocation).setOnClickListener {

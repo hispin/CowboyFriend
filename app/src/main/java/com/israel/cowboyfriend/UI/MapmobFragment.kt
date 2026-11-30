@@ -1,6 +1,5 @@
 package com.israel.cowboyfriend.UI
 
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -37,12 +36,11 @@ import com.israel.cowboyfriend.global.CowIssues
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.DialogSizing
 import com.israel.cowboyfriend.global.CURRENT_LATITUDE_PREF
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LATITUDE
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LONGITUDE
 import com.israel.cowboyfriend.global.CURRENT_LONGTUDE_PREF
 import com.israel.cowboyfriend.global.GET_CURRENT_SINGLE_LOCATION_KEY
 import com.israel.cowboyfriend.global.getStringFromCalendar
 import com.israel.cowboyfriend.global.setStringInPreference
+import com.israel.cowboyfriend.services.LocationAnswer
 import com.israel.cowboyfriend.services.ServiceFindSingleLocation
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import com.mapbox.bindgen.Value
@@ -409,22 +407,13 @@ class MapmobFragment : Fragment() {
     /**
      * define broadcast receiver for getting current location
      */
-    private val brdReceiver = object : BroadcastReceiver() {
-        override fun onReceive(arg0: Context, inn: Intent) {
-            if (inn.action == GET_CURRENT_SINGLE_LOCATION_KEY) {
-                val latitude = inn.extras?.getDouble(CURRENT_LOCATION_LATITUDE)
-                val longitude = inn.extras?.getDouble(CURRENT_LOCATION_LONGITUDE)
-
-                if (latitude != null && longitude != null) {
-                    //save locally the current location
-                    setStringInPreference(activity, CURRENT_LATITUDE_PREF, latitude.toString())
-                    setStringInPreference(activity, CURRENT_LONGTUDE_PREF, longitude.toString())
-                    hideLoadLocation()
-                    showMyLocation(Point.fromLngLat(longitude, latitude))
-                }
-            }
-        }
-    }
+    private val brdReceiver = LocationAnswer({ latitude, longitude ->
+        //save locally the current location
+        setStringInPreference(activity, CURRENT_LATITUDE_PREF, latitude.toString())
+        setStringInPreference(activity, CURRENT_LONGTUDE_PREF, longitude.toString())
+        hideLoadLocation()
+        showMyLocation(Point.fromLngLat(longitude, latitude))
+    }) { hideLoadLocation() } //no place was found: the plate does not keep turning
 
     override fun onResume() {
         super.onResume()

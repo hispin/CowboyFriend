@@ -10,12 +10,15 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -28,27 +31,43 @@ import com.israel.cowboyfriend.global.CURRENT_LOCATION_LONGITUDE
 import com.israel.cowboyfriend.global.GET_CURRENT_SINGLE_LOCATION_KEY
 
 /**
- * Finds the place of the phone once and tells the screens in a broadcast (the screens that wait for it register a receiver for
- * GET_CURRENT_SINGLE_LOCATION_KEY). it runs as a foreground service while it looks, and stops itself when it has the place
+ * Finds the place of the phone once and tells the screens in a broadcast (the screens that wait for it register a [LocationAnswer] for
+ * GET_CURRENT_SINGLE_LOCATION_KEY). it runs as a foreground service while it looks, and stops itself when it has the place. every search that started
+ * ends with an answer: the place, or (after [TIMEOUT_MILLIS] without one, or when the place cannot be asked for) an answer without a place
  */
 class ServiceFindSingleLocation : Service() {
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
     private lateinit var locationRequest: LocationRequest
+    private val handler = Handler(Looper.getMainLooper())
+    //no place was found in time
+    private val giveUp = Runnable { fail() }
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(locationResult: LocationResult) {
             super.onLocationResult(locationResult)
             val place = locationResult.locations.firstOrNull()
-            if (place != null) {
-                Log.d(TAG, "get location")
-                val inn = Intent(GET_CURRENT_SINGLE_LOCATION_KEY)
-                //only this app gets the place (an explicit broadcast: the receivers of the screens are not exported)
-                inn.setPackage(packageName)
-                inn.putExtra(CURRENT_LOCATION_LATITUDE, place.latitude)
-                inn.putExtra(CURRENT_LOCATION_LONGITUDE, place.longitude)
-                sendBroadcast(inn)
+            if (place == null) {
+                fail()
+                return
             }
-            stopSelf()
+            Log.d(TAG, "get location")
+            answer(answerIntent().putExtra(CURRENT_LOCATION_LATITUDE, place.latitude).putExtra(CURRENT_LOCATION_LONGITUDE, place.longitude))
         }
+    }
+
+    //only this app gets the answer (an explicit broadcast: the receivers of the screens are not exported)
+    private fun answerIntent() = Intent(GET_CURRENT_SINGLE_LOCATION_KEY).setPackage(packageName)
+
+    //tells the screens and ends the search
+    private fun answer(intent: Intent) {
+        handler.removeCallbacks(giveUp)
+        sendBroadcast(intent)
+        stopSelf()
+    }
+
+    //no place: the user is told, and the screens stop waiting
+    private fun fail() {
+        Toast.makeText(this, R.string.location_failed, Toast.LENGTH_LONG).show()
+        answer(answerIntent())
     }
 
     //nobody binds to this service: it is only started
@@ -68,6 +87,9 @@ class ServiceFindSingleLocation : Service() {
             .setMinUpdateIntervalMillis(0L)
             .setMaxUpdates(1)
             .build()
+        //a new request gets the whole time again
+        handler.removeCallbacks(giveUp)
+        handler.postDelayed(giveUp, TIMEOUT_MILLIS)
         startGetLocation()
 
         return START_NOT_STICKY
@@ -78,20 +100,24 @@ class ServiceFindSingleLocation : Service() {
     private fun startGetLocation() {
         try {
             //the approximate permission alone also gets a place (asking only for the exact one left the screens waiting for ever)
-            if (hasPermission(this)) {
-                fusedLocationProviderClient.requestLocationUpdates(
-                    locationRequest,
-                    locationCallback,
-                    Looper.getMainLooper()
-                )
+            if (!hasPermission(this)) {
+                fail()
+                return
             }
+            fusedLocationProviderClient.requestLocationUpdates(
+                locationRequest,
+                locationCallback,
+                Looper.getMainLooper()
+            )
         } catch (exception: Exception) {
             Log.w(TAG, "the place was not asked for", exception)
+            fail()
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacks(giveUp)
         try {
             fusedLocationProviderClient.removeLocationUpdates(
                 locationCallback
@@ -126,6 +152,14 @@ class ServiceFindSingleLocation : Service() {
     companion object {
         private const val TAG = "ServiceFindSingleLocation"
         private const val NOTIFICATION_CHANNEL_ID = "my_channel_01"
+        //how long a search may take: the first place without a network (GPS only) can take most of a minute
+        private const val TIMEOUT_MILLIS = 60_000L
+
+        //false when the location is turned off in the settings of the phone: no place would ever come
+        private fun isLocationOn(context: Context): Boolean {
+            val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
+            return LocationManagerCompat.isLocationEnabled(manager)
+        }
 
         //the exact or the approximate place: either permission is enough for the service to run and to get a place
         private fun hasPermission(context: Context): Boolean =
@@ -134,12 +168,17 @@ class ServiceFindSingleLocation : Service() {
 
         /**
          * the only way the screens start the search. from Android 14 a foreground service of type location that starts without a location
-         * permission closes the app, so without it a message is shown instead. false = nothing started: the screen must not wait for a place
+         * permission closes the app, so without it a message is shown instead; a message is shown also when the location of the phone is off.
+         * false = nothing started: the screen must not wait for a place
          */
         fun start(context: Context?): Boolean {
             if (context == null) return false
             if (!hasPermission(context)) {
                 Toast.makeText(context, R.string.location_permission_missing, Toast.LENGTH_LONG).show()
+                return false
+            }
+            if (!isLocationOn(context)) {
+                Toast.makeText(context, R.string.location_disabled, Toast.LENGTH_LONG).show()
                 return false
             }
             return try {

@@ -1,19 +1,14 @@
 package com.israel.cowboyfriend.UI.animalform
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
 import android.content.IntentFilter
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LATITUDE
-import com.israel.cowboyfriend.global.CURRENT_LOCATION_LONGITUDE
 import com.israel.cowboyfriend.global.GET_CURRENT_SINGLE_LOCATION_KEY
+import com.israel.cowboyfriend.services.LocationAnswer
 import com.israel.cowboyfriend.services.ServiceFindSingleLocation
 
 /**
@@ -34,20 +29,14 @@ class LocationField(private val fragment: Fragment) {
     private var statusText: TextView? = null
     private var registered = false
 
-    private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != GET_CURRENT_SINGLE_LOCATION_KEY) return
-            val lat = intent.extras?.getDouble(CURRENT_LOCATION_LATITUDE)
-            val lon = intent.extras?.getDouble(CURRENT_LOCATION_LONGITUDE)
-            if (lat != null && lon != null) {
-                latitude = lat
-                longitude = lon
-                button?.setText(R.string.save_location)
-                show(true)
-            } else {
-                Toast.makeText(context, R.string.location_failed, Toast.LENGTH_LONG).show()
-            }
-        }
+    private val receiver = LocationAnswer({ lat, lon ->
+        latitude = lat
+        longitude = lon
+        button?.setText(R.string.save_location)
+        show(true)
+    }) {
+        //no place was found: the button can be tapped again (a place that was found before stays)
+        button?.setText(R.string.save_location)
     }
 
     fun bind(saveButton: Button, icon: ImageView, text: TextView) {

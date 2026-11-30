@@ -463,6 +463,8 @@
     <string name="mother_pick_hint">The number of the mother</string>
     <string name="mother_pick_none">No mother with this number</string>
     <string name="location_failed">The location could not be found</string>
+    <!-- shown instead of searching for a place when the location of the phone is off -->
+    <string name="location_disabled">Location is turned off on the phone. Turn it on and try again</string>
     <!-- shown instead of searching for a place when the app has no location permission -->
     <string name="location_permission_missing">No location permission. Allow location for the app in the phone settings</string>
     <string name="card_mom_unknown">Mother: unknown</string>
