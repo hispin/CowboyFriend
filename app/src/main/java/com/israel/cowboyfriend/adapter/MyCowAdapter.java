@@ -31,7 +31,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.israel.cowboyfriend.R;
 import com.israel.cowboyfriend.UI.helper.CowCardEvents;
-import com.israel.cowboyfriend.UI.helper.PasturePicker;
+import com.israel.cowboyfriend.UI.groups.GroupLine;
 import com.israel.cowboyfriend.classes.Calf;
 import com.israel.cowboyfriend.classes.Cow;
 import com.israel.cowboyfriend.classes.HealthIssues;
@@ -110,7 +110,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
         //the last two digits of the birth year, next to the number
         final TextView tvCowYear;
         final TextView tvCowType;
-        //the grazing area of the animal
+        //the group and the grazing area of the animal
         final TextView tvPasture;
         final TextView tvMonNum;
         //number of calvings (first-cow and cow only)
@@ -203,7 +203,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 tvCowType.setVisibility(View.GONE);
             }
 
-            PasturePicker.showOnCard(context, tvPasture, item);
+            GroupLine.showOnCard(context, tvPasture, item);
 
             //the mom chip is shown only when the cow has a mom number
             if(item.getNumber_mom()!=null){

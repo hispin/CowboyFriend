@@ -34,13 +34,17 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
 
     //bulls: a bull (breeding), and a steer (castrated)
     BULL(FilterGroup.BULLS, R.string.filter_breeding_bulls),
-    STEER(FilterGroup.BULLS, R.string.filter_steers);
+    STEER(FilterGroup.BULLS, R.string.filter_steers),
+
+    //the animals of the group that was chosen in the menu of the groups (see GroupChoice; the menu is made of the groups, not of this entry)
+    GROUP(FilterGroup.GROUPS, R.string.filter_groups);
 
     /** true when [cow] is shown by this filter */
     fun matches(cow: Cow): Boolean {
         val stage = CowLabels.typeIndex(cow.cowType)
         return when (this) {
             ALL -> true
+            GROUP -> GroupChoice.matches(cow)
             //the cows that need attention (see CowIssues: the same rules as the tour summary)
             ATTENTION -> CowIssues.needsAttention(cow)
             //the young animals: a calf, a breeding calf and a heifer
@@ -64,6 +68,6 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
 
     companion object {
         /** the filters of the menu that a segment opens (empty for a segment without a menu) */
-        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group }
+        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP }
     }
 }

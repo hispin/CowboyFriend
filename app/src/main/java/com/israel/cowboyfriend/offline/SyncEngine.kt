@@ -82,10 +82,10 @@ class SyncEngine(private val db: LocalDb) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                //a table or a column that came later does not exist yet (pastures.sql, weighings.sql, cow_pasture.sql): the change is put aside as failed at once, the changes
-                //behind it (a cow, an event) are sent; it is sent when the table exists and the failed changes are tried again
-                if (e is RestException && (CowPasture.isMissingColumn(e) || (op.type.startsWith("pasture_") || op.type.startsWith("weighing_")) && (e.statusCode == 404 || e.message?.contains("PGRST205") == true))) {
-                    Log.w(TAG, "the table or the column of ${op.type} does not exist yet, it waits as failed", e)
+                //the server misses a later script (pastures.sql, weighings.sql, cow_pasture.sql, treatment_pest_control.sql, groups.sql): it is put aside as failed at once, the
+                //changes behind it (a cow, an event) are sent; it is sent when the script ran and the failed changes are tried again
+                if (e is RestException && (CowPasture.isMissingColumn(e) || CowGroupLink.isMissingColumn(e) || e.message?.contains("treatments_type_check") == true || (op.type.startsWith("pasture_") || op.type.startsWith("weighing_") || op.type.startsWith("group_")) && (e.statusCode == 404 || e.message?.contains("PGRST205") == true))) {
+                    Log.w(TAG, "the server misses a script for ${op.type}, it waits as failed", e)
                     db.markAttempt(op.seq, e.message, 1)
                     continue
                 }
@@ -148,7 +148,7 @@ class SyncEngine(private val db: LocalDb) {
             OP_TREATMENT_SAVE -> treatmentSave(client, op)
             OP_PASTURE_SAVE -> pastureSave(client, op)
             OP_PASTURE_DELETE -> pastureDelete(client, op)
-            else -> if (!WeighingSync.send(client, db, op)) Log.w(TAG, "unknown change ${op.type} is dropped") //the weighings are sent there
+            else -> if (!WeighingSync.send(client, db, op) && !GroupSync.send(client, op) && !TreatmentRemoval.send(client, op)) Log.w(TAG, "unknown change ${op.type} is dropped") //sent there
         }
     }
 

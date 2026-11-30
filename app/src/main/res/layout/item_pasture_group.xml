@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A group in the popup of a grazing area: a dot in its color, its name and number; a tap opens its card -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/shape_ww_chip_info_bg"
+    android:drawablePadding="8dp"
+    android:fontFamily="@font/heebo_bold"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:textColor="@color/ww_ink"
+    android:textSize="16sp" />

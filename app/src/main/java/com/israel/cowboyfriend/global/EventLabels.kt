@@ -80,6 +80,7 @@ object EventLabels {
         when (type) {
             TreatmentType.VACCINE -> R.string.treatment_type_vaccine
             TreatmentType.MEDICINE -> R.string.treatment_type_medicine
+            TreatmentType.PEST_CONTROL -> R.string.treatment_type_pest_control
             TreatmentType.ACTION -> R.string.treatment_type_action
         }
     )

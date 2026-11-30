@@ -105,8 +105,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     val map = MapRepository(viewModelScope) { currentEmail() }
     val tours = ToursRepository(viewModelScope, { currentEmail() }, { cowsDetails })
     private val reader = CowServerReader()
-    //the weighings of the animals
+    //the weighings and the groups of the animals
     val weighings = WeighingsRepository({ currentEmail() }, { cowsDetails }) { publishCows() }
+    val groups = GroupsRepository(viewModelScope, { cowsDetails }, { id -> treatments = treatments.filter { it.id != id }; com.israel.cowboyfriend.offline.TreatmentRemoval.queue(db, id, treatments); linkTreatments() }) { publishCows() }
     private val stages = CowStageMover { cow, type -> dbUpdateCowDetails(cow, type) }
 
     //the status of the work without a network (online, how many changes wait, ...) for the screens
@@ -547,7 +548,6 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         }
     }
 
-
     /**
      * a cow was edited: the change is saved on the phone at once (the list shows it) and waits in the outbox to be sent to the
      * server, which happens now when there is a network, or when it comes back. [type] says which fields of [cow] were changed
@@ -812,22 +812,22 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
      * of the animal ([Treatment.eventIds]); without any it is a treatment of its own (a vaccine). [cowRepositoryCallback] gets 1 when it was
      * saved on the phone
      */
-    fun dbAddTreatment(cow: Cow, treatment: Treatment, cowRepositoryCallback: CowRepositoryCB? = null) {
+    fun dbAddTreatment(cow: Cow, treatment: Treatment, cowRepositoryCallback: CowRepositoryCB? = null, others: List<Cow> = emptyList()) {
         val id = cow.id
         if (id == null) {
             cowRepositoryCallback?.onRequestResult(0)
             return
         }
         treatment.id = UUID.randomUUID().toString()
-        treatment.animalIds = listOf(id)
+        treatment.animalIds = listOf(id) + others.mapNotNull { it.id }
         treatment.recordedBy = currentEmail()
         treatment.recordedAt = System.currentTimeMillis()
         treatments = listOf(treatment) + treatments
         db.kvSet("treatments", TreatmentJson.listToText(treatments))
         //the card shows the mark of a waiting change until it is sent
-        cow.pendingSync = true
-        db.saveCow(cow)
-        db.enqueue(SyncEngine.OP_TREATMENT_SAVE, JSONObject().put("cowId", id).put("treatment", TreatmentJson.toJson(treatment)))
+        (others + cow).forEach { it.pendingSync = true; db.saveCow(it) }
+        //a treatment of one animal goes with it when the animal is deleted; one of many names no single animal
+        db.enqueue(SyncEngine.OP_TREATMENT_SAVE, JSONObject().apply { if (others.isEmpty()) put("cowId", id) }.put("treatment", TreatmentJson.toJson(treatment)))
         linkTreatments()
         publishCows()
         cowRepositoryCallback?.onRequestResult(1)

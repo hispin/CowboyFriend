@@ -205,8 +205,8 @@ class CattleTourFragment : Fragment() {
         }
         //work without a network: the plate under the tabs shows that there is no network, and how many changes wait to be sent
         myViewModelSupbase?.syncStatus?.observe(viewLifecycleOwner) { showSyncStatus(it) }
-        //the cards name the grazing area of each animal: they are drawn again when the areas change
-        myViewModelSupbase?.map?.let { com.israel.cowboyfriend.UI.helper.PasturePicker.followAreas(it, viewLifecycleOwner) { myCowsAdapter?.notifyDataSetChanged() } }
+        //the cards name the group and the grazing area of each animal: they are drawn again when those change
+        myViewModelSupbase?.let { com.israel.cowboyfriend.UI.groups.GroupLine.follow(it, viewLifecycleOwner) { myCowsAdapter?.notifyDataSetChanged() } }
         //the cow picture window replaced the picture of a cow
         activity?.supportFragmentManager?.setFragmentResultListener(CowPhotoDialogFragment.RESULT_KEY, viewLifecycleOwner) { _, result ->
             showPhotoReplaced(result.getBoolean(CowPhotoDialogFragment.RESULT_OLD_DELETED, true))
@@ -479,8 +479,9 @@ class CattleTourFragment : Fragment() {
                 }
             }
         )
-        //the bar of the filters: "all", "groups" (nothing yet) and the menus of the calves, the cows and the bulls (see CowFilterBar)
-        filterBar = CowFilterBar(view, { option -> allCows.count { option.matches(it) } }) { filter -> selectFilter(filter) }
+        //the bar of the filters: "all", and the menus of the groups, the calves, the cows and the bulls (see CowFilterBar)
+        val groupBar = com.israel.cowboyfriend.UI.groups.GroupBar(this, view)
+        filterBar = CowFilterBar(view, { option -> allCows.count { option.matches(it) } }, groupBar) { filter -> selectFilter(filter) }
         updateFilterChips()
         fbRefreshCows?.setOnClickListener {
             myCowsAdapter=null
@@ -1475,8 +1476,8 @@ class CattleTourFragment : Fragment() {
             confirmDialog.show()
         }
         content.findViewById<View>(R.id.btnEditCancel).setOnClickListener { dialog.dismiss() }
-        //the grazing area of the animal, chosen on a wheel
-        val pasture = com.israel.cowboyfriend.UI.helper.PasturePicker.bind(content, myViewModelSupbase?.map, cow.pastureId)
+        //the group and the grazing area of the animal
+        val place = myViewModelSupbase?.let { com.israel.cowboyfriend.UI.groups.PlacePicker.bind(content, it, cow) }
 
         content.findViewById<View>(R.id.btnEditSave).setOnClickListener {
             val now = System.currentTimeMillis()
@@ -1525,7 +1526,7 @@ class CattleTourFragment : Fragment() {
             }
 
             dialog.dismiss()
-            pasture.applyTo(cow)
+            place?.applyTo(cow)
             //loading overlay and success / failure banner, like the new cow screen
             saveEditedCow(cow, position)
         }
@@ -1833,7 +1834,6 @@ class CattleTourFragment : Fragment() {
         timeInMillis: Long?,
         requestCode: Int
     ) {
-
 
         if (imgPath == null) {
             Toast.makeText(activity, resources.getString(R.string.no_photo), Toast.LENGTH_LONG)

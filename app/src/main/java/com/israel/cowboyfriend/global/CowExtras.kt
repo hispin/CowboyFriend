@@ -33,7 +33,7 @@ class CowExtras(
     //the day the animal left the herd (timestamptz text) and why (a code of LeftHerd); null while it is in the herd
     val leftAt: String? = null,
     val leftReason: String? = null,
-    //the grazing area of the animal (it is written by a change of its own, see CowPasture, so it is not in columnsOf)
+    //the grazing area of the animal (it and the group are written by changes of their own, see CowPasture and CowGroupLink, so they are not in columnsOf)
     val pastureId: String? = null
 ) {
 
@@ -97,7 +97,6 @@ class CowExtras(
             cow.purchase?.purchaseDate?.let { columns["purchase_date"] = com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) }
             cow.purchase?.price?.let { columns["purchase_price"] = it }
             cow.electronicTag?.takeIf { it.isNotBlank() }?.let { columns["electronic_tag"] = it }
-            cow.groupId?.takeIf { it.isNotBlank() }?.let { columns["group_id"] = it }
             (cow as? Mom)?.calvingsBeforeArrival?.let { columns["calvings_before_arrival"] = it }
             return columns
         }

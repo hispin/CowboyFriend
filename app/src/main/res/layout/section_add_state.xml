@@ -35,21 +35,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="26dp"
-        android:text="@string/add_group_label" />
-
-    <androidx.appcompat.widget.AppCompatEditText
-        android:id="@+id/etAddGroup"
-        style="@style/Ww.EditField"
-        android:layout_marginTop="8dp"
-        android:hint="@string/add_group_hint"
-        android:inputType="textCapSentences"
-        android:maxLines="1" />
-
-    <TextView
-        style="@style/Ww.Title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
         android:text="@string/add_tag_label" />
 
     <androidx.appcompat.widget.AppCompatEditText

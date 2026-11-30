@@ -216,6 +216,8 @@ class MapmobFragment : Fragment() {
         }
         //the grazing areas are drawn again whenever the list changes
         myViewModelSupbase?.map?.pastures?.observe(viewLifecycleOwner) { showPastures(it) }
+        //the plates say who is in every area: drawn again when that changes
+        mapGroups.follow { drawPastures() }
         //the elements of the user (gates, ...) are drawn again whenever the list changes
         myViewModelSupbase?.map?.mapElements?.observe(viewLifecycleOwner) {
             if (it != null) showElements(it)
@@ -1112,7 +1114,8 @@ class MapmobFragment : Fragment() {
     //the area behind every fill (by the id of the annotation), so a tap on an area can show its popup
     private val pasturesByAnnotation = HashMap<String, Pasture>()
     private var pastures: List<Pasture> = emptyList()
-    private val pastureBitmaps = HashMap<String, android.graphics.Bitmap>()
+    //the groups on the map: what the plate of an area and its popup say
+    private val mapGroups = com.israel.cowboyfriend.UI.groups.MapGroups(this)
 
     //the drawing: true while an area is drawn or edited; the corners so far (in order); the area that is edited (null for a new one); and the corner
     //behind every circle of the drawing (by the id of the annotation)
@@ -1161,46 +1164,10 @@ class MapmobFragment : Fragment() {
             pastureLabelManager?.create(
                 PointAnnotationOptions()
                     .withPoint(Point.fromLngLat(center.lng, center.lat))
-                    .withIconImage(pastureLabelBitmap(pasture.name, color))
+                    .withIconImage(mapGroups.plate(pasture, color))
                     .withIconAnchor(IconAnchor.CENTER)
             )
         }
-    }
-
-    //the name of an area as a small plate (a picture, so it also shows without a network): parchment with a border in the color of the area
-    private fun pastureLabelBitmap(name: String, color: Int): android.graphics.Bitmap {
-        val key = "$color|$name"
-        pastureBitmaps[key]?.let { return it }
-        val ctx = requireContext()
-        val density = resources.displayMetrics.density
-        val font = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.heebo_bold) ?: android.graphics.Typeface.DEFAULT_BOLD
-        val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = font
-            textSize = 13 * density
-            this.color = ContextCompat.getColor(ctx, R.color.ww_ink)
-        }
-        val padX = 8 * density
-        val padY = 3 * density
-        val stroke = 2 * density
-        val metrics = textPaint.fontMetrics
-        val width = Math.ceil((padX * 2 + textPaint.measureText(name)).toDouble()).toInt()
-        val height = Math.ceil((padY * 2 + metrics.descent - metrics.ascent).toDouble()).toInt()
-        val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(bitmap)
-        val plate = android.graphics.RectF(stroke / 2, stroke / 2, width - stroke / 2, height - stroke / 2)
-        val radius = 6 * density
-        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            style = android.graphics.Paint.Style.FILL
-            this.color = ContextCompat.getColor(ctx, R.color.ww_parchment)
-        })
-        canvas.drawRoundRect(plate, radius, radius, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            style = android.graphics.Paint.Style.STROKE
-            strokeWidth = stroke
-            this.color = color
-        })
-        canvas.drawText(name, padX, padY - metrics.ascent, textPaint)
-        pastureBitmaps[key] = bitmap
-        return bitmap
     }
 
     //the size of an area as text: dunams in Hebrew, hectares in English (the divisor and the unit are in the strings)
@@ -1218,6 +1185,7 @@ class MapmobFragment : Fragment() {
         val popup = LayoutInflater.from(requireContext()).inflate(R.layout.popup_pasture, mapView, false)
         popup.findViewById<TextView>(R.id.tvPastureName).text = pasture.name
         popup.findViewById<TextView>(R.id.tvPastureArea).text = pastureAreaText(pasture)
+        mapGroups.fillPopup(popup, pasture) { closePopup() }
         popup.findViewById<View>(R.id.btnPastureEdit).setOnClickListener {
             closePopup()
             startDrawing(pasture)

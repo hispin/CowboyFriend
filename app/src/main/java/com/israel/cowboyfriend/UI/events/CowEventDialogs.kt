@@ -19,7 +19,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.chip.ChipGroup
 import com.israel.cowboyfriend.R
@@ -42,11 +41,8 @@ import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.Pregnancy
 import com.israel.cowboyfriend.classes.PregnancyEvents
 import com.israel.cowboyfriend.classes.SuspectedAbortion
-import com.israel.cowboyfriend.classes.Treatment
-import com.israel.cowboyfriend.classes.TreatmentType
 import com.israel.cowboyfriend.global.DialogSizing
 import com.israel.cowboyfriend.global.EventLabels
-import com.israel.cowboyfriend.global.SHARED_PREF_FILE_NAME
 import com.israel.cowboyfriend.interfaces.CowRepositoryCB
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import java.text.SimpleDateFormat
@@ -611,131 +607,13 @@ class CowEventDialogs(
 
     /** the form of a new treatment or vaccine of [cow]; with [forEvent] the problem it is for is already chosen */
     fun showAddTreatment(cow: Cow, forEvent: Event? = null) {
-        val content = LayoutInflater.from(activity).inflate(R.layout.dialog_treatment_form, null, false)
-        content.findViewById<TextView>(R.id.tvTreatmentTitle).text =
-            activity.getString(R.string.title_with_number, activity.getString(R.string.action_treatment), numberOf(cow))
-        val prefs = activity.getSharedPreferences(SHARED_PREF_FILE_NAME, Context.MODE_PRIVATE)
-
-        //what was done: a vaccine when it is not for a problem, a medicine when it is
-        var type = if (forEvent == null) TreatmentType.VACCINE else TreatmentType.MEDICINE
-        val etProduct = content.findViewById<EditText>(R.id.etTreatmentProduct)
-        val etDose = content.findViewById<EditText>(R.id.etTreatmentDose)
-        //the product that was used the last time for this kind is the start of the field (the app remembers it); a text that the user wrote stays
-        var autoFilled = ""
-        fun rememberedProduct(of: TreatmentType): String = prefs.getString(LAST_PRODUCT_PREFIX + of.stored, "").orEmpty()
-        fun fillProduct() {
-            if (etProduct.text.toString().trim() == autoFilled) {
-                autoFilled = rememberedProduct(type)
-                etProduct.setText(autoFilled)
-            }
-        }
-        autoFilled = rememberedProduct(type)
-        etProduct.setText(autoFilled)
-
-        val typeChips = ArrayList<Pair<TreatmentType, TextView>>()
-        val typeGroup = content.findViewById<ChipGroup>(R.id.cgTreatmentType)
-        for (candidate in TreatmentType.entries) {
-            val chip = choiceChip(EventLabels.treatmentType(activity, candidate), candidate == type) {
-                type = candidate
-                typeChips.forEach { (t, view) -> view.isSelected = t == type }
-                fillProduct()
-            }
-            typeChips.add(candidate to chip)
-            typeGroup.addView(chip)
-        }
-
-        //the day it was given: today by default, never in the future
-        var day = System.currentTimeMillis()
-        val tvDate = content.findViewById<TextView>(R.id.tvTreatmentDate)
-        tvDate.text = dayFormat.format(Date(day))
-        content.findViewById<View>(R.id.llTreatmentDate).setOnClickListener {
-            pickDate(R.string.event_date, day, allowPast = true, allowFuture = false, allowToday = true) {
-                day = it
-                tvDate.text = dayFormat.format(Date(day))
-            }
-        }
-
-        //where the animal is: a quick choice (the pen, the pasture, the barn) writes it in the field, and the field can be written by hand;
-        //a quick choice is shown as chosen while the field says the same
-        val etLocation = content.findViewById<EditText>(R.id.etTreatmentLocation)
-        val placeChips = ArrayList<TextView>()
-        val placeGroup = content.findViewById<ChipGroup>(R.id.cgTreatmentLocation)
-        for (placeRes in listOf(R.string.place_pen, R.string.place_pasture, R.string.place_barn)) {
-            val label = activity.getString(placeRes)
-            val chip = choiceChip(label, false) { etLocation.setText(label) }
-            placeChips.add(chip)
-            placeGroup.addView(chip)
-        }
-        etLocation.doAfterTextChanged { typed -> placeChips.forEach { it.isSelected = it.text.toString() == typed?.toString()?.trim() } }
-
-        //the problems of the animal that are open: the treatment can be for one or more of them
-        val chosenEvents = LinkedHashSet<Event>()
-        forEvent?.let { chosenEvents.add(it) }
-        val openProblems = cow.events.filter { it.isOpen() && it.isProblem() }
-        if (openProblems.isNotEmpty()) {
-            content.findViewById<View>(R.id.llTreatmentEvents).visibility = View.VISIBLE
-            val group = content.findViewById<ChipGroup>(R.id.cgTreatmentEvents)
-            for (problem in openProblems) {
-                val label = EventLabels.title(activity, problem) + " · " + dayFormat.format(Date(problem.openedAt)).substring(0, 5)
-                group.addView(choiceChip(label, problem in chosenEvents) { chip ->
-                    if (!chosenEvents.remove(problem)) chosenEvents.add(problem)
-                    chip.isSelected = problem in chosenEvents
-                })
-            }
-        }
-
-        //the next dose: a day in the future (optional), the cross clears it
-        var nextDose: Long? = null
-        val tvNext = content.findViewById<TextView>(R.id.tvTreatmentNextDose)
-        val btnClear = content.findViewById<View>(R.id.btnTreatmentNextDoseClear)
-        fun showNext() {
-            tvNext.text = nextDose?.let { dayFormat.format(Date(it)) } ?: activity.getString(R.string.treatment_next_dose_none)
-            btnClear.visibility = if (nextDose == null) View.GONE else View.VISIBLE
-        }
-        showNext()
-        content.findViewById<View>(R.id.llTreatmentNextDose).setOnClickListener {
-            pickDate(R.string.treatment_next_dose, nextDose ?: System.currentTimeMillis(), allowPast = false, allowFuture = true, allowToday = false) {
-                nextDose = it
-                showNext()
-            }
-        }
-        btnClear.setOnClickListener {
-            nextDose = null
-            showNext()
-        }
-
-        val etNotes = content.findViewById<EditText>(R.id.etTreatmentNotes)
-        bindMic(content.findViewById(R.id.ivTreatmentMic), etNotes)
-        val tvError = content.findViewById<TextView>(R.id.tvTreatmentError)
-
-        val dialog = newDialog(content, 0.94f, 0.9f)
-        content.findViewById<View>(R.id.btnTreatmentCancel).setOnClickListener { dialog.dismiss() }
-        content.findViewById<View>(R.id.btnTreatmentSave).setOnClickListener {
-            val product = etProduct.text.toString().trim()
-            if (product.isEmpty()) {
-                showError(tvError, R.string.treatment_product_required)
-                return@setOnClickListener
-            }
-            val events = chosenEvents.toList()
-            val treatment = Treatment(
-                type = type,
-                date = dayToMillis(day),
-                productName = product,
-                dose = etDose.text.toString().trim().takeIf { it.isNotEmpty() },
-                eventIds = events.mapNotNull { it.id },
-                //the problem it is for: the code of the first medical problem (the others are in the events that it points to)
-                healthIssueCode = events.filterIsInstance<MedicalProblem>().firstNotNullOfOrNull { it.healthIssueCode },
-                nextDoseDate = nextDose,
-                notes = etNotes.text.toString().trim().takeIf { it.isNotEmpty() },
-                location = etLocation.text.toString().trim().takeIf { it.isNotEmpty() }
-            )
-            //the product is remembered for the next time of the same kind
-            prefs.edit().putString(LAST_PRODUCT_PREFIX + type.stored, product).apply()
-            dialog.dismiss()
-            viewModel.dbAddTreatment(cow, treatment, savedToast(R.string.treatment_saved))
-        }
-        dialog.show()
+        val title = activity.getString(R.string.title_with_number, activity.getString(R.string.action_treatment), numberOf(cow))
+        val problems = cow.events.filter { it.isOpen() && it.isProblem() }
+        showTreatment(TreatmentTarget(title, problems) { viewModel.dbAddTreatment(cow, it, savedToast(R.string.treatment_saved)) }, forEvent)
     }
+
+    /** the form of a treatment for [target]: one animal, or the animals of a group (see [TreatmentForm]) */
+    fun showTreatment(target: TreatmentTarget, forEvent: Event? = null) = TreatmentForm(this, activity, target, forEvent).show()
 
     // ----- helpers -----
 
@@ -752,7 +630,7 @@ class CowEventDialogs(
     }
 
     //the microphone badge of a notes field: dictation when the screen offers it, hidden otherwise
-    private fun bindMic(mic: View, target: EditText) {
+    internal fun bindMic(mic: View, target: EditText) {
         val dictation = dictate
         if (dictation == null) {
             mic.visibility = View.GONE
@@ -761,7 +639,7 @@ class CowEventDialogs(
         }
     }
 
-    private fun showError(view: TextView, messageRes: Int) {
+    internal fun showError(view: TextView, messageRes: Int) {
         view.setText(messageRes)
         view.visibility = View.VISIBLE
     }
@@ -770,7 +648,7 @@ class CowEventDialogs(
     private fun text(content: View, id: Int): String? = content.findViewById<EditText>(id).text.toString().trim().takeIf { it.isNotEmpty() }
 
     //a chip of a choice (a smaller chip, the chosen one is rust): [onClick] gets the chip, so it can change its own state
-    private fun choiceChip(label: String, selected: Boolean, onClick: (TextView) -> Unit): TextView =
+    internal fun choiceChip(label: String, selected: Boolean, onClick: (TextView) -> Unit): TextView =
         TextView(activity, null, 0, R.style.Ww_HealthChip).apply {
             text = label
             isSelected = selected
@@ -778,7 +656,7 @@ class CowEventDialogs(
         }
 
     //the moment of a day that was chosen: right now for today (so the order of the day is kept), noon for another day
-    private fun dayToMillis(day: Long): Long {
+    internal fun dayToMillis(day: Long): Long {
         val chosen = Calendar.getInstance().apply { timeInMillis = day }
         val now = Calendar.getInstance()
         val today = chosen.get(Calendar.YEAR) == now.get(Calendar.YEAR) && chosen.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)
@@ -794,7 +672,7 @@ class CowEventDialogs(
      * the date window of the new cow screen (wheels in the app colors) with the title [titleRes]: [onPicked] gets the day that was chosen.
      * [allowFuture] lets the day be after today and [allowPast] before it ([allowToday] shows the "today" button)
      */
-    private fun pickDate(titleRes: Int, initial: Long, allowPast: Boolean, allowFuture: Boolean, allowToday: Boolean, onPicked: (Long) -> Unit) {
+    internal fun pickDate(titleRes: Int, initial: Long, allowPast: Boolean, allowFuture: Boolean, allowToday: Boolean, onPicked: (Long) -> Unit) {
         val content = LayoutInflater.from(activity).inflate(R.layout.dialog_date_picker, null, false)
         content.findViewById<TextView>(R.id.tvDateTitle).setText(titleRes)
         val picker = content.findViewById<DatePicker>(R.id.datePicker)
@@ -842,7 +720,7 @@ class CowEventDialogs(
     }
 
     //creates the window of a dialog in the style of the app: transparent background, dimmed screen, the width in percent
-    private fun newDialog(content: View, widthFraction: Float, heightFraction: Float?): Dialog = Dialog(activity).apply {
+    internal fun newDialog(content: View, widthFraction: Float, heightFraction: Float?): Dialog = Dialog(activity).apply {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         setContentView(content)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -853,8 +731,6 @@ class CowEventDialogs(
     }
 
     private companion object {
-        //the key (in the preferences of the app) of the product that was used the last time, one for each kind of treatment
-        const val LAST_PRODUCT_PREFIX = "treatment_last_product_"
         const val DAY_MILLIS = 86_400_000L
         //how old the place of the phone may be to be used as the place of an event
         const val RECENT_PLACE_MILLIS = 30 * 60 * 1000L

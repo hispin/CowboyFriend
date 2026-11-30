@@ -1,12 +1,14 @@
 package com.israel.cowboyfriend.classes
 
 /**
- * What was done: a vaccine, a medicine, or an action (for example shearing the lambs). the first field of the screen "treatment / vaccine"
+ * What was done: a vaccine, a medicine, pest control (ticks, flies, worms), or an action (for example shearing the lambs). the first field of the screen "treatment / vaccine"
  * in the lists of fields for Ofer and for Binyamin: "type: a vaccine / a medicine / an action"
  */
 enum class TreatmentType(val stored: String) {
     VACCINE("vaccine"),
     MEDICINE("medicine"),
+    //against ticks, flies and worms (the server takes it after supabase/treatment_pest_control.sql)
+    PEST_CONTROL("pest_control"),
     ACTION("action");
 
     companion object {

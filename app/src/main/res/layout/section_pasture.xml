@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The grazing area of an animal (the screen of the added animal and the edit window): one small chip for every area, filled by PasturePicker -->
+<!-- The group and the grazing area of an animal (the screen of the added animal and the edit window): small chips, filled by PlacePicker -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/llPasture"
@@ -7,6 +7,33 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="6dp"
     android:orientation="vertical">
+
+    <TextView
+        style="@style/Ww.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/group_label" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/cgGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="8dp" />
+
+    <!-- no group was made yet -->
+    <TextView
+        android:id="@+id/tvGroupEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/heebo_medium"
+        android:text="@string/group_empty_hint"
+        android:textColor="@color/ww_ink_soft"
+        android:textSize="15sp"
+        android:visibility="gone" />
 
     <TextView
         style="@style/Ww.Title"

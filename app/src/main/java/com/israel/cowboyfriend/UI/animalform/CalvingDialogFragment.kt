@@ -170,7 +170,8 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         calf.created_at = common.dateMillis ?: now
         //the exact mother that was chosen (the number alone can belong to cows of other years); a calf of an unknown mother has none
         calf.momId = mother?.id
-        //a calf is born in the grazing area of its mother (it can be changed later in the edit window)
+        //a calf is born in the group and the grazing area of its mother (they can be changed later in the edit window)
+        calf.groupId = mother?.groupId
         calf.pastureId = mother?.pastureId
         if (mother != null) (calf as? Calf)?.calvingDifficulty = calvingDifficulty
         //the birth weight is the first weighing of the calf, on the day of its birth

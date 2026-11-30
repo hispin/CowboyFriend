@@ -134,6 +134,8 @@ class TreatmentTest {
     fun theTypeIsReadFromTheSavedText() {
         assertEquals(TreatmentType.VACCINE, TreatmentType.fromStored("vaccine"))
         assertEquals(TreatmentType.ACTION, TreatmentType.fromStored(" Action "))
+        //the text that the server holds for pest control
+        assertEquals(TreatmentType.PEST_CONTROL, TreatmentType.fromStored("pest_control"))
         assertEquals(TreatmentType.MEDICINE, TreatmentType.fromStored(null))
         assertEquals(TreatmentType.MEDICINE, TreatmentType.fromStored("???"))
     }

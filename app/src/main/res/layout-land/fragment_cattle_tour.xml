@@ -135,7 +135,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="@string/filter_groups" />
+                    android:text="@string/filter_groups_menu" />
 
                 <!-- calves, cows and bulls: a tap opens a small menu with the kinds of each (see CowFilterBar) -->
                 <TextView
@@ -163,6 +163,27 @@
                     android:text="@string/filter_bulls_menu" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- shown while the list is filtered by a group: the group, its grazing area and the number of animals; a tap opens the card of the group -->
+        <TextView
+            android:id="@+id/tvGroupStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/shape_ww_dialog_row_bg"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/heebo_bold"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:minHeight="40dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/ww_ink"
+            android:textSize="15sp"
+            android:visibility="gone" />
 
         <!-- the key of the amber tile of the grid, shown only while such a tile is on the screen -->
         <!-- one row for each sign, each with its own icon (a single icon for two lines showed only the eye, and in the middle) -->

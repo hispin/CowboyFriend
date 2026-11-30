@@ -82,8 +82,9 @@ class CowServerReader {
                     .also { extrasArr.getOrNull(idx)?.applyTo(it) }
             )
         }
-        //a grazing area that was chosen on the phone and did not reach the server stays
+        //a grazing area and a group that were chosen on the phone and did not reach the server stay
         com.israel.cowboyfriend.offline.CowPasture.overlay(db, fresh)
+        com.israel.cowboyfriend.offline.CowGroupLink.overlay(db, fresh)
         return fresh
     }
 
@@ -113,11 +114,14 @@ class CowServerReader {
             supabase.from("treatments").select().decodeList<TreatmentRowDto>()
         }
         val fromServer = rows.map { it.toTreatment() }
-        //a treatment that was added on the phone and was not sent yet is not on the server: it stays (and the phone's copy wins over the server's)
-        val waiting = db.ops().filter { it.type == SyncEngine.OP_TREATMENT_SAVE }.mapNotNull { op ->
+        //a treatment that was added on the phone and is not on the server (it waits to be sent, or the server did not take it yet) stays, and the phone's copy
+        //wins over the server's
+        val waiting = db.ops(withFailed = true).filter { it.type == SyncEngine.OP_TREATMENT_SAVE }.mapNotNull { op ->
             runCatching { TreatmentJson.fromJson(op.payload.getJSONObject("treatment")) }.getOrNull()
         }
-        val treatments = waiting + fromServer.filter { server -> waiting.none { it.id == server.id } }
+        //a treatment that was taken back and whose removal still waits does not come back from the server
+        val removed = db.ops().filter { it.type == com.israel.cowboyfriend.offline.TreatmentRemoval.OP_DELETE }.map { it.payload.optString("treatmentId") }
+        val treatments = waiting + fromServer.filter { server -> server.id !in removed && waiting.none { it.id == server.id } }
         db.kvSet("treatments", TreatmentJson.listToText(treatments))
         return treatments
     }
@@ -219,6 +223,7 @@ class CowServerReader {
         ).also {
             CowExtras.fromRecord(record).applyTo(it)
             com.israel.cowboyfriend.offline.CowPasture.overlay(db, listOf(it))
+            com.israel.cowboyfriend.offline.CowGroupLink.overlay(db, listOf(it))
         }
     }
 

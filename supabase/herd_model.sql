@@ -118,7 +118,7 @@ create trigger trg_events_touch before insert or update on public.events
 create table if not exists public.treatments (
   id                    uuid primary key default gen_random_uuid(),
   ranch_id              uuid not null default public.my_ranch_id() references public.ranches(id),
-  type                  text not null default 'medicine' check (type in ('vaccine', 'medicine', 'action')),
+  type                  text not null default 'medicine' check (type in ('vaccine', 'medicine', 'pest_control', 'action')),
   treated_at            timestamptz not null default now(),
   product_name          text,
   dose                  text,

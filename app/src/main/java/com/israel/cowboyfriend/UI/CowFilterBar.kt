@@ -22,16 +22,25 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.TextViewCompat
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.groups.GroupBar
 import kotlin.math.roundToInt
+
+/** a row of a menu of the filter bar: its text, the number of animals (null: no number), a dot in a color (null: none), and whether it is shown now */
+class MenuRow(val label: String, val count: Int?, val color: String?, val selected: Boolean, val onClick: () -> Unit)
 
 /**
  * the bar of the filters of the list of the cows (it was inside the cattle tour screen): all, groups, calves, cows, bulls. "all" selects the filter at once;
- * "groups" does nothing for now; calves, cows and bulls open a small menu with their kinds (see [CowFilter.optionsOf]), and the kind that is chosen is
+ * calves, cows and bulls open a small menu with their kinds (see [CowFilter.optionsOf]) and "groups" one with the groups ([groups]); what is chosen is
  * the filter. the menu grows out of its segment with a pointer to it, its rows slide in one after the other, and each row shows how many animals it
  * has ([countOf]). [onSelect] gets the filter that the user chose. the segment of the filter that is shown is dark, and shows the chosen kind
  * (see [update])
  */
-class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private val onSelect: (CowFilter) -> Unit) {
+class CowFilterBar(
+    root: View,
+    private val countOf: (CowFilter) -> Int,
+    private val groups: GroupBar? = null,
+    private val onSelect: (CowFilter) -> Unit
+) {
 
     private val chips: Map<FilterGroup, TextView> = mapOf(
         FilterGroup.ALL to root.findViewById(R.id.chipFilterAll),
@@ -40,6 +49,8 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         FilterGroup.COWS to root.findViewById(R.id.chipFilterCows),
         FilterGroup.BULLS to root.findViewById(R.id.chipFilterBulls)
     )
+
+    private val context: Context = root.context
 
     //the own name of every segment and its padding above and below, as the layout gave them (a segment goes back to them, see showName)
     private val ownNames: Map<FilterGroup, CharSequence> = chips.mapValues { it.value.text }
@@ -56,12 +67,17 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
             chip.setOnClickListener {
                 when (group) {
                     FilterGroup.ALL -> onSelect(CowFilter.ALL)
-                    //the groups are not built yet: a tap does nothing
-                    FilterGroup.GROUPS -> Unit
-                    else -> showMenu(group, chip)
+                    FilterGroup.GROUPS -> groups?.let { showMenu(it.rows(current == CowFilter.GROUP), chip) }
+                    else -> showMenu(rowsOf(group), chip)
                 }
             }
         }
+        groups?.attach(onSelect = { onSelect(CowFilter.GROUP) }, onLeave = { onSelect(CowFilter.ALL) })
+    }
+
+    //the rows of the menu of the calves, the cows or the bulls
+    private fun rowsOf(group: FilterGroup): List<MenuRow> = CowFilter.optionsOf(group).map { filter ->
+        MenuRow(context.getString(filter.labelRes), countOf(filter), null, filter == current) { onSelect(filter) }
     }
 
     /**
@@ -71,17 +87,23 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
     fun update(filter: CowFilter, searching: Boolean) {
         current = filter
         for ((group, chip) in chips) {
-            val shown = !searching && group == filter.group && group != FilterGroup.GROUPS
+            val shown = !searching && group == filter.group
             chip.isSelected = shown
-            showName(chip, group, filter.takeIf { shown && group != FilterGroup.ALL })
+            val kind = when {
+                !shown || group == FilterGroup.ALL -> null
+                group == FilterGroup.GROUPS -> groups?.title()
+                else -> chip.context.getString(filter.labelRes)
+            }
+            showName(chip, group, kind)
         }
+        groups?.show(!searching && filter == CowFilter.GROUP)
     }
 
     //the name of a segment: its own, or the chosen [kind] with the arrow of the menu. the segment with a kind is wider than the others, and a long
     //name takes two lines (with less room above and below, so the bar keeps its height)
-    private fun showName(chip: TextView, group: FilterGroup, kind: CowFilter?) {
+    private fun showName(chip: TextView, group: FilterGroup, kind: String?) {
         //the space before the arrow does not break, so the arrow never stays alone on the second line
-        chip.text = if (kind == null) ownNames[group] else chip.context.getString(kind.labelRes) + " ▾"
+        chip.text = if (kind == null) ownNames[group] else kind + " ▾"
         chip.maxLines = if (kind == null) 1 else 2
         chip.includeFontPadding = kind == null
         val vertical = if (kind == null) ownPadding else chip.context.dp(CHOSEN_PADDING_DP)
@@ -91,8 +113,8 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         chip.layoutParams = params
     }
 
-    //the menu of a segment: a card with one row for each kind, under the segment, with a small pointer to it
-    private fun showMenu(group: FilterGroup, anchor: TextView) {
+    //the menu of a segment: a card with its rows, under the segment, with a small pointer to it
+    private fun showMenu(rows: List<MenuRow>, anchor: TextView) {
         menu?.dismiss()
         closing = false
         val ctx = anchor.context
@@ -113,9 +135,9 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val popup = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
-        for (filter in CowFilter.optionsOf(group)) {
-            val row = menuRow(ctx, filter, filter == current)
-            row.setOnClickListener { close(popup, content) { onSelect(filter) } }
+        for (item in rows) {
+            val row = menuRow(ctx, item)
+            row.setOnClickListener { close(popup, content, item.onClick) }
             card.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 if (card.childCount > 0) topMargin = ctx.dp(6)
             })
@@ -204,12 +226,17 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
         }.start()
     }
 
-    //a row of the menu: the name of the kind and how many animals it has. the kind that is shown now is a dark label with a check, the others are sand
-    //labels (both solid, nothing is see-through)
-    private fun menuRow(ctx: Context, filter: CowFilter, selected: Boolean): LinearLayout {
+    //a row of the menu: its text and how many animals it has. the one that is shown now is a dark label with a check, the others are sand labels (both
+    //solid, nothing is see-through); a group has a dot in its color
+    private fun menuRow(ctx: Context, item: MenuRow): LinearLayout {
+        val selected = item.selected
         val textColor = ContextCompat.getColor(ctx, if (selected) R.color.ww_brass_light else R.color.ww_saddle_dark)
         val name = label(ctx, textColor, 16f).apply {
-            setText(filter.labelRes)
+            text = item.label
+            if (item.color != null && !selected) {
+                compoundDrawablePadding = ctx.dp(8)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(com.israel.cowboyfriend.UI.helper.ChoiceChips.dot(ctx, item.color), null, null, null)
+            }
             if (selected) {
                 val check = ContextCompat.getDrawable(ctx, R.drawable.ic_chip_check)?.mutate()?.apply { setBounds(0, 0, ctx.dp(16), ctx.dp(16)) }
                 compoundDrawablePadding = ctx.dp(8)
@@ -217,7 +244,7 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
                 TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(textColor))
             }
         }
-        val count = countOf(filter)
+        val count = item.count
         val badge = label(ctx, ContextCompat.getColor(ctx, if (selected) R.color.ww_iron else R.color.ww_brass_light), 13f).apply {
             text = count.toString()
             gravity = Gravity.CENTER
@@ -241,7 +268,8 @@ class CowFilterBar(root: View, private val countOf: (CowFilter) -> Int, private 
             ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
             foreground = ContextCompat.getDrawable(ctx, ripple.resourceId)
             addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            //a row without a number (a new group) has no badge
+            if (count != null) addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = ctx.dp(12)
             })
             //a kind with no animals is quieter, but it can be chosen

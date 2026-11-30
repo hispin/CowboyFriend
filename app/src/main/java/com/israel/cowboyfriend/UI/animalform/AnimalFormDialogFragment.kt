@@ -285,6 +285,14 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         }, 500)
     }
 
+    private fun sendPlace(cow: Cow) {
+        if (cow.pastureId == null && cow.groupId == null) return
+        val db = com.israel.cowboyfriend.offline.OfflineHub.db
+        if (cow.pastureId != null) com.israel.cowboyfriend.offline.CowPasture.enqueue(db, cow)
+        if (cow.groupId != null) com.israel.cowboyfriend.offline.CowGroupLink.enqueue(db, cow)
+        com.israel.cowboyfriend.offline.OfflineHub.requestSync()
+    }
+
     private fun insert(imagePath: String) {
         if (!isAdded) return
         val progress = feedback ?: return
@@ -305,11 +313,8 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         }
         viewModel?.dbInsertCowDetails(cow, object : CowRepositoryCB {
             override fun onRequestResult(result: Int) {
-                //the grazing area of the new animal is sent after it, as a change of its own (also when the window was closed meanwhile)
-                if (result == 1 && cow.pastureId != null) {
-                    com.israel.cowboyfriend.offline.CowPasture.enqueue(com.israel.cowboyfriend.offline.OfflineHub.db, cow)
-                    com.israel.cowboyfriend.offline.OfflineHub.requestSync()
-                }
+                //the grazing area and the group of the new animal are sent after it, as changes of their own (also when the window was closed meanwhile)
+                if (result == 1) sendPlace(cow)
                 if (!isAdded) return
                 //the insert finished: the loading stops
                 progress.hideLoading()

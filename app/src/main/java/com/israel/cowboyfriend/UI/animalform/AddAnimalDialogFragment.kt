@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.UI.helper.PasturePicker
+import com.israel.cowboyfriend.UI.groups.PlacePicker
 import com.israel.cowboyfriend.UI.widget.CowTypeCarouselView
 import com.israel.cowboyfriend.UI.widget.OdometerNumberView
 import com.israel.cowboyfriend.classes.Cow
@@ -26,7 +26,8 @@ import java.util.Calendar
  * The screen of the added animal: an animal that came to the herd and was not born in it (a cow that was bought, or one that was in the herd before the
  * app). it asks for what screen 2 of the list of fields for Ofer asks: the type (a first-cow, a cow, a bull or a calf), the number, the gender, the photo,
  * where it came from (born in the herd / bought), the birth date or an estimated age, from whom and when and for how much it was bought, the calvings it
- * had before (for a first-cow and a cow), its present state (pregnant / empty), the group, the electronic tag and the health problems that are known.
+ * had before (for a first-cow and a cow), its present state (pregnant / empty), the group and the grazing area, the electronic tag and the known health
+ * problems.
  * the type starts as a cow. a calf that is added here has no mother in the herd, so no calving is recorded for it (a calf that was born is added by the
  * screen of the calving). the birth date starts as "unknown" (an animal that was bought is rarely known to the day). the rest of the form is
  * [AnimalFormDialogFragment].
@@ -58,11 +59,10 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
     private var stateBlock: View? = null
     private var stateChips: ViewGroup? = null
 
-    private var etGroup: EditText? = null
     private var etElectronicTag: EditText? = null
 
-    //the grazing area that is chosen on the wheel
-    private var pasture: PasturePicker? = null
+    //the group and the grazing area that are chosen
+    private var place: PlacePicker? = null
 
     //the health problems that are known: the chosen codes of [HealthIssues] (and OTHER_CODE with its text)
     private val healthSelected = LinkedHashSet<String>()
@@ -97,9 +97,8 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         bindPurchase(afterGender)
         bindState(afterGender)
         bindHealth(afterGender)
-        etGroup = afterGender.findViewById(R.id.etAddGroup)
         etElectronicTag = afterGender.findViewById(R.id.etAddElectronicTag)
-        pasture = PasturePicker.bind(afterGender, viewModel?.map)
+        place = viewModel?.let { PlacePicker.bind(afterGender, it) }
 
         //the types in the language of the app (the position is the saved type); the carousel starts on a cow
         //(the names are listed in the order that the user reads the stages, see CowLabels.DISPLAY_ORDER: the position in the carousel is not the saved type)
@@ -322,8 +321,8 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
             if (seller != null || purchaseDate != null || price != null) animal.purchase = PurchaseInfo(seller, purchaseDate, price)
         }
         animal.electronicTag = etElectronicTag?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-        animal.groupId = etGroup?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-        animal.pastureId = pasture?.selectedId
+        animal.groupId = place?.groupId
+        animal.pastureId = place?.pastureId
 
         //the number of calvings is saved only for a first-cow and a cow: it is also the calvings she had before she came to the herd
         if (isMom) {
