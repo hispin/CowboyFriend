@@ -21,6 +21,10 @@ class CowStagesTest {
     private fun yearsAgo(years: Int, extraDays: Int = 0): Long =
         Calendar.getInstance().apply { timeInMillis = now; add(Calendar.YEAR, -years); add(Calendar.DAY_OF_YEAR, -extraDays) }.timeInMillis
 
+    //the age of an adult female, and an age below it, of the species of the app (3 and 2 in the cattle app, 2 and 1 in the sheep app)
+    private val adult = CowStages.COW_AGE_YEARS
+    private val young = adult - 1
+
     private fun animal(type: String, gender: String?, born: Long? = null): Cow {
         val cow = Cow.create(12, null, gender, null, "a@b.c", null, null, null, null, null, type, null, null)
         cow.id = 7
@@ -71,29 +75,29 @@ class CowStagesTest {
 
     @Test
     fun aHeifer_pregnantOrNursing_becomesAFirstCow() {
-        val pregnantOne = animal("עגלת גידול", "נקבה", yearsAgo(2))
+        val pregnantOne = animal("עגלת גידול", "נקבה", yearsAgo(young))
         pregnant(pregnantOne)
         assertEquals(CowLabels.TYPE_FIRST_COW, CowStages.derive(pregnantOne, nursing = false, eventsKnown = true, now = now))
-        val nursingOne = animal("עגלת גידול", "נקבה", yearsAgo(2))
+        val nursingOne = animal("עגלת גידול", "נקבה", yearsAgo(young))
         assertEquals(CowLabels.TYPE_FIRST_COW, CowStages.derive(nursingOne, nursing = true, eventsKnown = false, now = now))
         //neither: she stays a heifer
-        assertNull(CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(2)), nursing = false, eventsKnown = true, now = now))
+        assertNull(CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(young)), nursing = false, eventsKnown = true, now = now))
     }
 
     @Test
     fun aFirstCowThatIsNeitherPregnantNorNursingGoesBackToAHeifer() {
-        val cow = animal("מבכירה", "נקבה", yearsAgo(2))
+        val cow = animal("מבכירה", "נקבה", yearsAgo(young))
         assertEquals(CowLabels.TYPE_HEIFER, CowStages.derive(cow, nursing = false, eventsKnown = true, now = now))
         //pregnant, or nursing: she stays
         pregnant(cow)
         assertNull(CowStages.derive(cow, nursing = false, eventsKnown = true, now = now))
-        assertNull(CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(2)), nursing = true, eventsKnown = true, now = now))
+        assertNull(CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(young)), nursing = true, eventsKnown = true, now = now))
     }
 
     @Test
     fun aFirstCowIsNotSentBackWhenTheEventsAreNotKnown() {
         //the events were not read (no network): "no pregnancy" may only be "not known yet"
-        assertNull(CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(2)), nursing = false, eventsKnown = false, now = now))
+        assertNull(CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(young)), nursing = false, eventsKnown = false, now = now))
     }
 
     @Test
@@ -102,12 +106,12 @@ class CowStagesTest {
     }
 
     @Test
-    fun atTheAgeOfThreeAHeiferOrAFirstCowIsACow() {
-        //three years minus a day: not yet; three years: yes
-        assertNull(CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(3, -1)), nursing = false, eventsKnown = true, now = now))
-        assertEquals(CowLabels.TYPE_COW, CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(3)), nursing = false, eventsKnown = true, now = now))
+    fun atTheAdultAgeAHeiferOrAFirstCowIsACow() {
+        //the adult age minus a day: not yet; the adult age: yes
+        assertNull(CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(adult, -1)), nursing = false, eventsKnown = true, now = now))
+        assertEquals(CowLabels.TYPE_COW, CowStages.derive(animal("עגלת גידול", "נקבה", yearsAgo(adult)), nursing = false, eventsKnown = true, now = now))
         //in any state: also nursing
-        assertEquals(CowLabels.TYPE_COW, CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(4)), nursing = true, eventsKnown = true, now = now))
+        assertEquals(CowLabels.TYPE_COW, CowStages.derive(animal("מבכירה", "נקבה", yearsAgo(adult + 1)), nursing = true, eventsKnown = true, now = now))
     }
 
     @Test

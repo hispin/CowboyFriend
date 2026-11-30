@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hebrew texts of the sheep app: only the texts that are different from the cattle app (app/src/main/res/values-iw), with the terms of the document
+     "טבלת מעברים כבשים". a new text of main that speaks about cattle has to be written here too (the test SheepResourcesTest fails until it is).
+     one animal in general is "כבשה" and several are "כבשים"; "רחלה" is the stage of the adult female -->
+<resources>
+    <string name="app_name">ShepherdFriend</string>
+    <string name="cattle_tour">סיור צאן</string>
+    <string name="number_cow">מספר כבשה</string>
+    <string name="gender_cow">מין הכבשה</string>
+    <string name="cow_details">פרטי הכבשה</string>
+    <string name="cow_type">סוג כבשה</string>
+    <string name="next_cow_type">הסוג הבא</string>
+    <string name="prev_cow_type">הסוג הקודם</string>
+    <string name="share_title">שליחת וידאו מחבר של הרועה</string>
+
+    <!-- the order of the cattle app: lamb, first-lamber, ewe, wether, young ram, young ewe, ram (the saved texts do not change, see CowLabels) -->
+    <string-array name="cow_type">
+        <item>טלה</item>
+        <item>מבכירה</item>
+        <item>רחלה</item>
+        <item>איל מסורס</item>
+        <item>איל צעיר</item>
+        <item>רחלה צעירה</item>
+        <item>איל</item>
+    </string-array>
+
+    <!-- the names of the stages in the list of "fix the status" -->
+    <string name="stage_calf">טלה / טלייה</string>
+    <string name="stage_breeding_calf">איל צעיר</string>
+    <string name="stage_heifer">רחלה צעירה</string>
+    <string name="stage_cow">רחלה</string>
+    <string name="stage_bull">איל</string>
+    <string name="stage_steer">איל מסורס</string>
+
+    <!-- the letter in the corner of a tile of the grid -->
+    <string name="tile_type_calf">ט</string>
+    <string name="tile_type_first_cow">מ</string>
+    <string name="tile_type_cow">ר</string>
+    <string name="tile_type_bull">א</string>
+    <string name="tile_type_steer">ס</string>
+    <string name="tile_type_breeding_calf">צ</string>
+    <string name="tile_type_heifer">ע</string>
+
+    <!-- the bar of the filters -->
+    <string name="filter_calves">טלאים</string>
+    <string name="filter_calves_not_seen">טלאים שלא נראו היום</string>
+    <string name="filter_calves_menu">טלאים ▾</string>
+    <string name="filter_cows_menu">רחלות ▾</string>
+    <string name="filter_bulls_menu">אילים ▾</string>
+    <string name="filter_breeding_calves">אילים צעירים</string>
+    <string name="filter_heifers">רחלות צעירות</string>
+    <string name="filter_empty_cows">רחלות ריקות</string>
+    <string name="filter_breeding_bulls">אילי רביה</string>
+    <string name="filter_steers">אילים מסורסים</string>
+    <string name="filter_bar_calves_not_seen">טלאים לא נראו</string>
+    <string name="no_cows_match_filter">אין כבשים שמתאימים לסינון</string>
+
+    <!-- the list, the forms and the windows of an animal -->
+    <string name="voice_prompt_cow_number">בחר מספר של הכבשה</string>
+    <string name="voice_prompt_cow_gender">בחר את המין של הכבשה</string>
+    <string name="saving_cow">שומר את הכבשה…</string>
+    <string name="cow_saved">הכבשה נשמרה בהצלחה</string>
+    <string name="photo_required">יש לצלם את הכבשה לפני השמירה</string>
+    <string name="refresh_cows">רענן את רשימת הכבשים</string>
+    <string name="comment_title">הערה לכבשה</string>
+    <string name="edit_cow_title">עריכת כבשה</string>
+    <string name="mom_number_several">יש כמה כבשים עם המספר הזה, בחר מהרשימה</string>
+    <string name="fab_add_animal">הוסף כבשה</string>
+    <string name="cow_photo_open">צלם תמונה חדשה של הכבשה</string>
+    <string name="cow_photo_title">צילום כבשה %1$s</string>
+    <string name="cow_photo_empty">צלם את הכבשה</string>
+    <string name="cow_photo_replace">החלף תמונת כבשה</string>
+    <string name="cow_photo_replaced">תמונת הכבשה הוחלפה</string>
+    <string name="delete_cow_button">מחיקת כבשה</string>
+    <string name="delete_cow_confirm_title">למחוק את הכבשה לצמיתות?</string>
+    <string name="delete_cow_done">הכבשה נמחקה</string>
+    <string name="settings_closed_days_hint">כמה ימים אירוע שנסגר עוד מופיע בכרטיס של הכבשה (אחר כך הוא רק בהיסטוריה)</string>
+
+    <!-- the voice search -->
+    <string name="voice_prompt_search_cow">אמור מספר כבשה ושנת לידה, פסיק בין כבשים, וסוף לסיום</string>
+    <string name="voice_search_cow">חיפוש קולי של כבשה</string>
+    <string name="no_cow_with_number">לא נמצאו כבשים שמתאימים לחיפוש</string>
+    <string name="search_guide_title">איך מחפשים כבשים בקול</string>
+    <string name="search_guide_text">1. לחץ על המיקרופון ואמור מספר כבשה.\n2. כדי לחפש לפי שנת לידה, אמור אחרי המספר את שתי ספרות השנה. לדוגמה: ”2” ... ”26” מציג את כבשה 2 שנולדה ב-2026.\n3. מספר בלי שנה מציג את כל הכבשים עם המספר הזה, בכל שנה.\n4. כמה כבשים: אמור ”פסיק” או ”comma” בין כבשה לכבשה. לדוגמה: ”2, 26, פסיק, 7, פסיק, 15, 24”.\n5. לסיום אמור ”סוף” או ”end”. ההקשבה לא נסגרת לפני כן, אפשר לעשות הפסקות.\n6. ”ביטול” סוגר בלי לחפש.</string>
+
+    <!-- the map, the tours and the dashboard -->
+    <string name="map_cows_count">%1$d כבשים במפה</string>
+    <string name="map_heat_all">מפת חום: כל הכבשים</string>
+    <string name="map_heat_attention">מפת חום: כבשים שדורשים טיפול</string>
+    <string name="tour_dialog_idle_info">התחל סיור כדי לעקוב אחרי הכבשים שנראו, ולקבל סיכום בסיומו.</string>
+    <string name="tour_end_not_seen">%1$d כבשים עדיין לא נראו.</string>
+    <string name="tour_end_all_seen">כל הכבשים נראו.</string>
+    <string name="history_empty">עדיין אין סיורים. התחל את הראשון ממסך סיור צאן.</string>
+    <string name="history_chip_calves">טלאים חדשים %1$d</string>
+    <string name="dash_alive">כבשים חיים</string>
+    <string name="dash_health_count">%1$d כבשים עם בעיה</string>
+    <string name="dash_years_hint">שנה (נרשמו) · אחוז הכבשים שמתו</string>
+    <string name="dash_trend_last">סיור אחרון: נראו %1$d%% מהכבשים</string>
+    <string name="dash_map_hint">איפה הכבשים מרוכזים</string>
+    <string name="dash_heat_all">כל הכבשים</string>
+    <string name="summary_new_calves">טלאים חדשים</string>
+    <string name="summary_changed">כבשים ששונו</string>
+    <string name="summary_show_attention">הצג את הכבשים שדורשים טיפול</string>
+    <string name="summary_vs_calves">טלאים חדשים</string>
+    <string name="summary_vs_no_mom">טלאים בלי אמא</string>
+    <string name="attention_calf_without_mom">טלאים בלי אמא</string>
+    <string name="attention_calf_without_tag">טלאים בלי תג אוזן</string>
+    <string name="attention_calf_mom_seen">טלאים שהאמא נראתה והם לא</string>
+
+    <!-- health, treatments and pregnancy -->
+    <string name="health_weak_calf">טלה חלש / לא יונק</string>
+    <string name="treatment_location_label">איפה הכבשה נמצאת</string>
+    <string name="place_barn">בדיר</string>
+    <string name="event_kind_abortion_hint">כבשה שאולי הפילה</string>
+    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת כהמלטה בלי טלה.</string>
+
+    <!-- the lambing and the lambs -->
+    <string name="event_kind_calving_hint">טלה חי, טלה מת או הפלה</string>
+    <string name="calving_choice_alive">טלה חי</string>
+    <string name="calving_choice_alive_hint">פותח את מסך הכבשה החדשה עם האם כבר נבחרת</string>
+    <string name="calving_choice_dead">טלה שנולד מת</string>
+    <string name="calving_choice_dead_hint">נרשם כהמלטה בלי טלה</string>
+    <string name="calving_choice_aborted_hint">נרשמת כהמלטה בלי טלה, ולא נספרת</string>
+    <string name="calving_aborted_message">הפלה של %1$s תירשם כהמלטה בלי טלה. היא לא נספרת במספר ההמלטות, וההריון של הכבשה מסתיים.</string>
+    <string name="calving_dead_button">טלה שנולד מת</string>
+    <string name="calving_dead_title">טלה שנולד מת</string>
+    <string name="calving_dead_message">תיעוד שכבשה %1$s המליטה והטלה נולד מת. מספר ההמלטות שלה יעלה ב-1.</string>
+    <string name="history_calving_dead">המלטה · טלה נולד מת</string>
+    <string name="history_calving_calves">טלאים: %1$s</string>
+    <string name="calving_row_calf">טלה %1$s</string>
+    <string name="calving_row_calf_missing">טלה (לא ברשימה)</string>
+    <string name="calving_row_dead">טלה מת</string>
+    <string name="calving_row_litter">%1$d טלאים</string>
+    <string name="calving_row_calves">%1$d טלאים</string>
+    <string name="calf_not_in_list">הטלה לא נמצא ברשימה</string>
+    <string name="card_calf_chip">טלה %1$s</string>
+    <string name="card_mom_seen_calf_not">האמא נראתה, הטלה לא</string>
+    <string name="card_calf_not_seen">הטלה לא נראה</string>
+    <string name="card_calf_seen_mom_not">הטלה נראה, האמא לא</string>
+    <string name="grid_legend_mom_seen">כתום עם עין: האמא נראתה והטלה עדיין לא</string>
+    <string name="grid_legend_calf_seen">משולש: הטלה נראה והאמא עדיין לא</string>
+
+    <!-- weaning and the stages -->
+    <string name="action_weaned_hint">הטלה לא יונק יותר: נקבה הופכת לרחלה צעירה וזכר לאיל צעיר</string>
+    <string name="weaned_confirm_title">הטלה נגמל?</string>
+    <string name="weaned_confirm_message">הטלה (%1$s) נגמל ולא יונק יותר? נקבה הופכת לרחלה צעירה וזכר לאיל צעיר, והאמא תפסיק להיות מסומנת כמניקה.</string>
+    <string name="weaned_saved">הטלה סומן כנגמל</string>
+    <string name="action_unweaned_hint">החיה חוזרת להיות טלה, והאמא מסומנת שוב כמניקה</string>
+    <string name="unweaned_confirm_message">החיה (%1$s) חוזרת להיות טלה שעדיין יונק, והאמא מסומנת שוב כמניקה.</string>
+    <string name="action_make_bull">הפוך לאיל</string>
+    <string name="action_make_bull_hint">זכר עם אשכים שיכול להרביע</string>
+    <string name="action_castrate_hint">הופך לאיל מסורס</string>
+    <string name="make_bull_confirm_title">להפוך את %1$s לאיל?</string>
+    <string name="make_bull_confirm_message">הוא יסומן כאיל: זכר עם אשכים שיכול להרביע.</string>
+    <string name="make_bull_confirm_yes">הפוך לאיל</string>
+    <string name="castrate_confirm_message">הוא יהפוך לאיל מסורס.</string>
+    <string name="fix_status_confirm_message">הסטטוס של %1$s ישתנה. הוא עדיין מתעדכן לפי אירועים וגיל, למשל רחלה צעירה בת שנתיים הופכת לרחלה.</string>
+
+    <!-- weights of sheep (the highest weight is the same as weight_max_kg and Species.MAX_WEIGHT_KG) -->
+    <string name="weighing_invalid">יש להזין משקל בין 1 ל-250 ק״ג</string>
+
+    <!-- the groups -->
+    <string name="group_kind_calves">טלאים</string>
+    <string name="group_pick_nursing_calves">הטלאים של המניקות</string>
+    <string name="group_confirm_calves">הטלאים עוברים עם אימם (%1$d)</string>
+    <string name="group_calves_title">להעביר גם את הטלאים?</string>
+    <string name="group_calves_message">טלאים שלא נגמלו: %1$s</string>
+</resources>

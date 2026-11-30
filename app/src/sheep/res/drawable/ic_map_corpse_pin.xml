@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin of a dead sheep: dark iron drop with a golden border and a ram skull with curled horns; tap it to see the details -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="56dp"
+    android:viewportWidth="44"
+    android:viewportHeight="56">
+    <path
+        android:pathData="M22,54 C22,54 3,34 3,20 A19,19 0 1 1 41,20 C41,34 22,54 22,54 Z"
+        android:fillColor="@color/ww_iron"
+        android:strokeColor="@color/ww_brass"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <!-- skull: curled horns, head, eyes -->
+    <path
+        android:pathData="M18,13.5 C13,8 7,11 7.5,18 C8,23.5 15,23.5 15,19.5 C15,17 11.8,16.6 11.4,19 M26,13.5 C31,8 37,11 36.5,18 C36,23.5 29,23.5 29,19.5 C29,17 32.2,16.6 32.6,19"
+        android:strokeColor="@color/ww_brass_light"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M17,12.5 H27 L26.5,22 L25,26 V32.5 H19 V26 L17.5,22 Z"
+        android:fillColor="@color/ww_brass_light"
+        android:strokeColor="@color/ww_brass_light"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M19.2,19.5 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 M24.8,19.5 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"
+        android:fillColor="@color/ww_iron" />
+</vector>

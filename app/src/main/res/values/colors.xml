@@ -20,4 +20,6 @@
     <color name="ww_tab_indicator">#E8924B</color>
     <color name="ww_brass">#C9A94E</color>
     <color name="ww_brass_light">#E4CD86</color>
+    <!-- the light side of the round wooden buttons of the map (gate, pen, area, bones) -->
+    <color name="ww_wood_light">#B98550</color>
 </resources>

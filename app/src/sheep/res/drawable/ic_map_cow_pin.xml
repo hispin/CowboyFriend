@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin of a living sheep: a golden drop with a dark border and a front view of a woolly sheep head (a halo of wool, ears to the sides, a tan
+     face with a tuft on the forehead); tap it to see the details of the sheep -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="44dp"
+    android:height="56dp"
+    android:viewportWidth="44"
+    android:viewportHeight="56">
+    <path
+        android:pathData="M22,54 C22,54 3,34 3,20 A19,19 0 1 1 41,20 C41,34 22,54 22,54 Z"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="15"
+                android:centerY="11"
+                android:gradientRadius="36">
+                <item android:offset="0.0" android:color="#F4E3A4" />
+                <item android:offset="0.55" android:color="@color/ww_brass" />
+                <item android:offset="1.0" android:color="#9C7E2E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the wool around the head: first the outline, then the fill over the inner lines -->
+    <path
+        android:pathData="M22,10.5 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M16,12.5 m-4.6,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 M28,12.5 m-4.6,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 M12.8,17.5 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 M31.2,17.5 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 M15,23 m-3.8,0 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0 M29,23 m-3.8,0 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="2.6"
+        android:fillColor="#F6EEDC" />
+    <path
+        android:pathData="M22,10.5 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M16,12.5 m-4.6,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 M28,12.5 m-4.6,0 a4.6,4.6 0 1,0 9.2,0 a4.6,4.6 0 1,0 -9.2,0 M12.8,17.5 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 M31.2,17.5 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 M15,23 m-3.8,0 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0 M29,23 m-3.8,0 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0"
+        android:fillColor="#F6EEDC" />
+    <!-- the ears -->
+    <path
+        android:pathData="M15.5,19 C11.5,18.5 8.3,21 7.5,25 C11.5,26 15,24.2 17,21.8 Z M28.5,19 C32.5,18.5 35.7,21 36.5,25 C32.5,26 29,24.2 27,21.8 Z"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:fillColor="#B98A68" />
+    <!-- the face -->
+    <path
+        android:pathData="M16.5,16 C16.5,13 27.5,13 27.5,16 C28.8,20.5 27.5,25 25.8,29 C25,32.5 23.8,34.8 22,34.8 C20.2,34.8 19,32.5 18.2,29 C16.5,25 15.2,20.5 16.5,16 Z"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:fillColor="#C99E7A" />
+    <!-- the tuft on the forehead -->
+    <path
+        android:pathData="M19,15.2 m-2.8,0 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0 M22,13.8 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 M25,15.2 m-2.8,0 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0"
+        android:fillColor="#F6EEDC" />
+    <!-- eyes -->
+    <path
+        android:pathData="M19.2,21.5 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 M24.8,21.5 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0"
+        android:fillColor="@color/ww_iron" />
+    <!-- nose and mouth -->
+    <path
+        android:pathData="M19.8,28.6 C21,27.6 23,27.6 24.2,28.6 L22,31 Z M22,31 L22,32.6"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="1.1"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:fillColor="#7D4C40" />
+</vector>

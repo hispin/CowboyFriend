@@ -405,13 +405,13 @@ class CowEventDialogs(
                 day = it
                 tvDate.text = dayFormat.format(Date(day))
                 if (kind == Kind.PREGNANCY && !expectedByHand) {
-                    expected = Pregnancy.expectedFrom(day, Pregnancy.CATTLE_GESTATION_DAYS)
+                    expected = Pregnancy.expectedFrom(day, com.israel.cowboyfriend.species.Species.GESTATION_DAYS)
                     showExpected()
                 }
             }
         }
         if (kind == Kind.PREGNANCY) {
-            expected = Pregnancy.expectedFrom(day, Pregnancy.CATTLE_GESTATION_DAYS)
+            expected = Pregnancy.expectedFrom(day, com.israel.cowboyfriend.species.Species.GESTATION_DAYS)
             showExpected()
             content.findViewById<View>(R.id.llEventExpected).setOnClickListener {
                 pickDate(R.string.event_expected_label, expected ?: System.currentTimeMillis(), allowPast = true, allowFuture = true, allowToday = true) {

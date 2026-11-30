@@ -62,7 +62,7 @@
                 android:fontFamily="@font/rye_regular"
                 android:gravity="center"
                 android:letterSpacing="0.08"
-                android:text="RANCH №7"
+                android:text="@string/brand_placeholder"
                 android:textColor="@color/ww_saddle_dark"
                 android:textDirection="ltr"
                 android:textSize="14sp"

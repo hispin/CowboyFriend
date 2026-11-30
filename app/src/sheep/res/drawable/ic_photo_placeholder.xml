@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder shown in the photo frame before a picture is taken: the outback with a sun, a windmill and red earth -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="102dp"
+    android:viewportWidth="120"
+    android:viewportHeight="102">
+    <path
+        android:pathData="M0,0 H120 V102 H0 Z"
+        android:fillColor="#D6E0D6" />
+    <path
+        android:pathData="M86,28 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"
+        android:fillColor="#F3DC9C" />
+    <path
+        android:pathData="M0,102 V68 L18,56 L42,56 L56,66 C76,60 96,64 120,58 V102 Z"
+        android:fillColor="#C98062" />
+    <path
+        android:pathData="M0,102 V80 C30,72 62,86 92,76 C104,72 114,74 120,76 V102 Z"
+        android:fillColor="#CDAA68" />
+    <path
+        android:pathData="M22,82 L28,44 L34,82 M25,66 L31,66 M28,34 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M28,24 L28,44 M18,34 L38,34 M21,27 L35,41 M35,27 L21,41"
+        android:strokeColor="#8A7A5C"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>

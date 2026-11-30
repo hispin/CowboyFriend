@@ -14,8 +14,8 @@ import java.util.Calendar
  */
 object CowStages {
 
-    //the age at which a heifer is a cow, in years
-    const val COW_AGE_YEARS = 3
+    //the age at which a heifer is a cow, in years (of the species of the app: Species.kt)
+    const val COW_AGE_YEARS = com.israel.cowboyfriend.species.Species.ADULT_AGE_YEARS
 
     /** true when the birth date is at least [years] years before [now] (false when the birth date is not known) */
     fun isAtLeast(birthDate: Long?, years: Int, now: Long): Boolean {

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The English texts of the sheep app: only the texts that are different from the cattle app (app/src/main/res/values), in the words of an Australian
+     sheep station (lamb, ewe, ram, wether, flock, paddock, yard, shed). the stages are the ones of the document "טבלת מעברים כבשים". a new text of main
+     that speaks about cattle has to be written here too (the test SheepResourcesTest fails until it is) -->
+<resources>
+    <string name="app_name">ShepherdFriend</string>
+    <!-- stands where the name of the farm comes, until it is read from the server -->
+    <string name="brand_placeholder" translatable="false">STATION №7</string>
+    <string name="cattle_tour">Flock Tour</string>
+    <string name="number_cow">Number of the sheep</string>
+    <string name="gender_cow">Gender of the sheep</string>
+    <string name="cow_details">sheep details</string>
+    <string name="cow_type">type of sheep</string>
+    <string name="next_cow_type">Next type</string>
+    <string name="prev_cow_type">Previous type</string>
+    <string name="share_title">Send video from Shepherd Friend</string>
+    <string name="number_of_calvings">Number of lambings</string>
+
+    <!-- the order of the cattle app: lamb, first-lamber, ewe, wether, young ram, young ewe, ram (the saved texts do not change, see CowLabels) -->
+    <string-array name="cow_type">
+        <item>lamb</item>
+        <item>first-lamber</item>
+        <item>ewe</item>
+        <item>wether</item>
+        <item>young ram</item>
+        <item>young ewe</item>
+        <item>ram</item>
+    </string-array>
+
+    <!-- the names of the stages in the list of "fix the status" -->
+    <string name="stage_calf">Lamb</string>
+    <string name="stage_breeding_calf">Young ram</string>
+    <string name="stage_heifer">Young ewe</string>
+    <string name="stage_first_cow">First-lamber</string>
+    <string name="stage_cow">Ewe</string>
+    <string name="stage_bull">Ram</string>
+    <string name="stage_steer">Wether</string>
+
+    <!-- the letter in the corner of a tile of the grid -->
+    <string name="tile_type_calf">L</string>
+    <string name="tile_type_first_cow">F</string>
+    <string name="tile_type_cow">E</string>
+    <string name="tile_type_bull">R</string>
+    <string name="tile_type_steer">W</string>
+    <string name="tile_type_breeding_calf">Y</string>
+    <string name="tile_type_heifer">H</string>
+
+    <!-- the bar of the filters -->
+    <string name="filter_calves">Lambs</string>
+    <string name="filter_calves_not_seen">Lambs not seen today</string>
+    <string name="filter_calves_menu">Lambs ▾</string>
+    <string name="filter_cows_menu">Ewes ▾</string>
+    <string name="filter_bulls_menu">Rams ▾</string>
+    <string name="filter_breeding_calves">Young rams</string>
+    <string name="filter_heifers">Young ewes</string>
+    <string name="filter_first_cows">First-lambers</string>
+    <string name="filter_empty_cows">Empty ewes</string>
+    <string name="filter_breeding_bulls">Breeding rams</string>
+    <string name="filter_steers">Wethers</string>
+    <string name="filter_bar_calves_not_seen">Lambs not seen</string>
+    <string name="no_cows_match_filter">No sheep match the filter</string>
+
+    <!-- the list, the forms and the windows of an animal -->
+    <string name="voice_prompt_cow_number">Choose the number of the sheep</string>
+    <string name="voice_prompt_cow_gender">Choose the gender of the sheep</string>
+    <string name="voice_prompt_calvings_number">Choose the number of lambings</string>
+    <string name="saving_cow">Saving the sheep…</string>
+    <string name="cow_saved">Sheep saved successfully</string>
+    <string name="photo_required">Take a picture of the sheep before saving</string>
+    <string name="refresh_cows">Refresh the sheep list</string>
+    <string name="comment_title">Sheep comment</string>
+    <string name="edit_cow_title">Edit sheep</string>
+    <string name="mom_number_several">Several sheep have this number, choose from the list</string>
+    <string name="cow_photo_open">Take a new picture of the sheep</string>
+    <string name="cow_photo_title">Picture of sheep %1$s</string>
+    <string name="cow_photo_empty">Take a picture of the sheep</string>
+    <string name="cow_photo_replace">Replace the picture of the sheep</string>
+    <string name="cow_photo_replaced">The picture of the sheep was replaced</string>
+    <string name="delete_cow_confirm_message">%1$s will be deleted with its picture, events and lambings. This cannot be undone. If it only left the flock (sold, transferred), \"Leave the flock\" in the \"+ event\" menu is better: the history is kept.</string>
+    <string name="settings_closed_days_hint">How many days an event that was closed still shows on the card of the animal (after that it is only in the history)</string>
+
+    <!-- the voice search -->
+    <string name="voice_prompt_search_cow">Say a sheep number and birth year, comma between sheep, end to finish</string>
+    <string name="voice_search_cow">Voice search for a sheep</string>
+    <string name="no_cow_with_number">No sheep match the search</string>
+    <string name="search_guide_title">How to search sheep by voice</string>
+    <string name="search_guide_text">1. Tap the microphone and say the number of a sheep.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” … “26” shows sheep 2 born in 2026.\n3. A number without a year shows every sheep with that number, in any year.\n4. Several sheep: say “comma” between them. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
+
+    <!-- the map, the tours and the dashboard -->
+    <string name="map_cows_count">%1$d sheep on the map</string>
+    <string name="map_heat_all">Heat map: all the sheep</string>
+    <string name="map_heat_attention">Heat map: sheep that need attention</string>
+    <string name="tour_dialog_idle_info">Start a tour to follow the sheep you see, and get a summary when it ends.</string>
+    <string name="tour_end_not_seen">%1$d sheep were not seen yet.</string>
+    <string name="tour_end_all_seen">All the sheep were seen.</string>
+    <string name="history_empty">No tours yet. Start the first one from the flock tour screen.</string>
+    <string name="history_chip_calves">New lambs %1$d</string>
+    <string name="dash_title">Station dashboard</string>
+    <string name="dash_herd">The flock</string>
+    <string name="dash_alive">living sheep</string>
+    <string name="dash_health_count">%1$d sheep with a problem</string>
+    <string name="dash_years_hint">Year (sheep registered) · share of dead sheep</string>
+    <string name="dash_trend_last">Last tour: %1$d%% of the sheep seen</string>
+    <string name="dash_map_hint">Where the sheep are concentrated</string>
+    <string name="dash_heat_all">All the sheep</string>
+    <string name="summary_new_calves">New lambs</string>
+    <string name="summary_changed">Sheep changed</string>
+    <string name="summary_show_attention">Show the sheep that need attention</string>
+    <string name="summary_vs_calves">New lambs</string>
+    <string name="summary_vs_no_mom">Lambs without mom</string>
+    <string name="attention_calf_without_mom">Lambs without mom</string>
+    <string name="attention_calf_without_tag">Lambs without ear tag</string>
+    <string name="attention_calf_mom_seen">Lambs not seen (mom was)</string>
+
+    <!-- the paddocks (the grazing areas) -->
+    <string name="map_element_pasture">Paddock</string>
+    <string name="map_element_pen">Yard</string>
+    <string name="map_draw_hint">Paddock · tap the map to add a corner, drag a corner to move it, long press a corner to delete it</string>
+    <string name="map_pasture_name_title">Paddock</string>
+    <string name="cow_pasture_label">Paddock</string>
+    <string name="cow_pasture_none">No paddock</string>
+    <string name="cow_pasture_unknown">Unknown paddock</string>
+    <string name="cow_pasture_empty_hint">There are no paddocks yet. Draw them on the map screen.</string>
+    <string name="cow_pasture_card">Paddock: %1$s</string>
+    <string name="group_card_no_pasture">No paddock</string>
+    <string name="group_card_pasture">Paddock: %1$s</string>
+    <string name="group_move_pasture">Move paddock</string>
+    <string name="group_did_pasture_none">%1$s has no paddock now</string>
+    <string name="group_remove_message">The animals stay in the flock, without a group, in the same paddock. The history keeps the group.</string>
+
+    <!-- health, treatments and pregnancy -->
+    <string name="health_calving">Close to lambing</string>
+    <string name="health_weak_calf">Weak lamb / not suckling</string>
+    <string name="treatment_location_hint">For example: in the yard</string>
+    <string name="place_pen">In the yard</string>
+    <string name="place_pasture">In the paddock</string>
+    <string name="place_barn">In the shed</string>
+    <string name="event_kind_abortion_hint">A ewe that may have aborted</string>
+    <string name="event_expected_label">Expected lambing date</string>
+    <string name="event_chip_pregnancy_days">%1$s · lambing in %2$d days</string>
+    <string name="event_chip_pregnancy_today">%1$s · lambing expected today</string>
+    <string name="event_status_near">Lambing soon</string>
+    <string name="event_detail_expected">Expected lambing: %1$s</string>
+    <string name="abortion_resolve_message">%1$s: was the abortion confirmed? If it was, the pregnancy ends and the abortion is recorded as a lambing without a lamb.</string>
+
+    <!-- the lambing and the lambs -->
+    <string name="card_calvings">Lambings: %1$d</string>
+    <string name="calving_difficulty_title">How was the lambing?</string>
+    <string name="card_hard_calving">Hard lambing</string>
+    <string name="attention_hard_calving">After a hard lambing</string>
+    <string name="calving_screen_title">Lambing</string>
+    <string name="event_calving">Lambing</string>
+    <string name="fab_calving">Lambing</string>
+    <string name="fab_add">Add to the flock</string>
+    <string name="event_kind_calving_hint">A live lamb, a dead lamb or an abortion</string>
+    <string name="calving_choice_title">Lambing of %1$s</string>
+    <string name="calving_choice_alive">A live lamb</string>
+    <string name="calving_choice_alive_hint">Opens the new sheep screen with the mother chosen</string>
+    <string name="calving_choice_dead">A lamb born dead</string>
+    <string name="calving_choice_dead_hint">Recorded as a lambing without a lamb</string>
+    <string name="calving_choice_aborted_hint">Recorded as a lambing without a lamb, not counted</string>
+    <string name="calving_aborted_message">An abortion of %1$s will be recorded as a lambing without a lamb. It is not counted in her number of lambings, and her pregnancy ends.</string>
+    <string name="calving_dead_button">Lamb born dead</string>
+    <string name="calving_dead_title">Lamb born dead</string>
+    <string name="calving_dead_message">Record that sheep %1$s lambed and the lamb was born dead. Her number of lambings goes up by one.</string>
+    <string name="calving_dead_saved">The lambing was recorded</string>
+    <string name="calving_dead_failed">Recording the lambing failed, please try again</string>
+    <string name="edit_calvings_minus">One lambing less</string>
+    <string name="edit_calvings_plus">One lambing more</string>
+    <string name="history_filter_calvings">Lambings</string>
+    <string name="history_calving">Lambing</string>
+    <string name="history_calving_litter">Lambing · %1$d born</string>
+    <string name="history_calving_dead">Lambing · lamb born dead</string>
+    <string name="history_calving_calves">Lambs: %1$s</string>
+    <string name="add_calvings_before_label">Previous lambings (if known)</string>
+    <string name="add_origin_born">Born in the flock</string>
+    <string name="calvings_list_title">Lambings: %1$s</string>
+    <string name="calvings_list_empty">No lambings recorded</string>
+    <string name="calvings_list_before">Lambings before she joined the flock: %1$d</string>
+    <string name="calvings_back">Back to lambings</string>
+    <string name="calving_row_calf">Lamb %1$s</string>
+    <string name="calving_row_calf_missing">Lamb (not in the list)</string>
+    <string name="calving_row_dead">Dead lamb</string>
+    <string name="calving_row_litter">%1$d lambs</string>
+    <string name="calving_row_calves">%1$d lambs</string>
+    <string name="calf_not_in_list">The lamb is not in the list</string>
+    <string name="card_calf_chip">Lamb %1$s</string>
+    <string name="card_mom_seen_calf_not">Mom seen, lamb not</string>
+    <string name="card_calf_not_seen">Lamb not seen</string>
+    <string name="card_calf_seen_mom_not">Lamb seen, mom not</string>
+    <string name="grid_legend_mom_seen">Amber with an eye: the mother was seen, the lamb not yet</string>
+    <string name="grid_legend_calf_seen">Triangle: the lamb was seen, the mother not yet</string>
+
+    <!-- weaning, the stages and leaving the flock -->
+    <string name="action_weaned_hint">The lamb does not nurse any more: a female becomes a young ewe, a male a young ram</string>
+    <string name="weaned_confirm_title">Is the lamb weaned?</string>
+    <string name="weaned_confirm_message">Is the lamb (%1$s) weaned? A female becomes a young ewe and a male a young ram, and its mother stops being marked as nursing.</string>
+    <string name="weaned_saved">The lamb was marked as weaned</string>
+    <string name="action_unweaned_hint">The animal is a lamb again, and its mother is marked as nursing again</string>
+    <string name="unweaned_confirm_message">The animal (%1$s) is a nursing lamb again, and its mother is marked as nursing again.</string>
+    <string name="action_leave_herd">Leave the flock</string>
+    <string name="action_leave_herd_hint">Sold, transferred or left the flock another way</string>
+    <string name="leave_herd_title">Leaving the flock: %1$s</string>
+    <string name="leave_herd_sold_hint">Left the flock because it was sold</string>
+    <string name="leave_herd_given_hint">Moved to another flock or given away</string>
+    <string name="leave_herd_confirm_title">Remove from the flock?</string>
+    <string name="leave_herd_saved">Removed from the flock</string>
+    <string name="action_make_bull">Make it a ram</string>
+    <string name="action_make_bull_hint">A male with testicles that can mate</string>
+    <string name="action_castrate_hint">Becomes a wether (a castrated ram)</string>
+    <string name="action_fix_status_hint">To fix a mistake, or for an animal that was already in the flock</string>
+    <string name="make_bull_confirm_title">Make %1$s a ram?</string>
+    <string name="make_bull_confirm_message">It will be marked as a ram: a male with testicles that can mate.</string>
+    <string name="make_bull_confirm_yes">Make it a ram</string>
+    <string name="castrate_confirm_message">It will become a wether (a castrated ram).</string>
+    <string name="fix_status_confirm_message">The status of %1$s will change. It still follows the events and the age, for example a young ewe of 2 becomes a ewe.</string>
+
+    <!-- weights of sheep (the highest weight is the same as weight_max_kg and Species.MAX_WEIGHT_KG) -->
+    <string name="weighing_invalid">Enter a weight between 1 and 250 kg</string>
+
+    <!-- the groups -->
+    <string name="group_name_hint">For example: lambing 2027</string>
+    <string name="group_kind_herd">Flock</string>
+    <string name="group_kind_calving">Lambing</string>
+    <string name="group_kind_calves">Lambs</string>
+    <string name="group_season_label">Lambing season</string>
+    <string name="group_pick_nursing_calves">Lambs of the nursing</string>
+    <string name="group_confirm_calves">The lambs move with their mothers (%1$d)</string>
+    <string name="group_calves_title">Move the lambs too?</string>
+    <string name="group_calves_message">Lambs that are not weaned: %1$s</string>
+</resources>

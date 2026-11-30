@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background of the top tab bar of the sheep app: a wall of corrugated iron painted gum green (light and dark ridges); it is stretched to the bar -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="56dp"
+    android:viewportWidth="360"
+    android:viewportHeight="56"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:pathData="M0,0h360v56h-360z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="56">
+                <item android:offset="0.0" android:color="#4C6043" />
+                <item android:offset="1.0" android:color="#3A4A33" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the light side of every ridge -->
+    <path
+        android:pathData="M3,0h4v56h-4z M19,0h4v56h-4z M35,0h4v56h-4z M51,0h4v56h-4z M67,0h4v56h-4z M83,0h4v56h-4z M99,0h4v56h-4z M115,0h4v56h-4z M131,0h4v56h-4z M147,0h4v56h-4z M163,0h4v56h-4z M179,0h4v56h-4z M195,0h4v56h-4z M211,0h4v56h-4z M227,0h4v56h-4z M243,0h4v56h-4z M259,0h4v56h-4z M275,0h4v56h-4z M291,0h4v56h-4z M307,0h4v56h-4z M323,0h4v56h-4z M339,0h4v56h-4z M355,0h4v56h-4z"
+        android:fillColor="#14FFFFFF" />
+    <!-- the shadow between the ridges -->
+    <path
+        android:pathData="M11,0h4v56h-4z M27,0h4v56h-4z M43,0h4v56h-4z M59,0h4v56h-4z M75,0h4v56h-4z M91,0h4v56h-4z M107,0h4v56h-4z M123,0h4v56h-4z M139,0h4v56h-4z M155,0h4v56h-4z M171,0h4v56h-4z M187,0h4v56h-4z M203,0h4v56h-4z M219,0h4v56h-4z M235,0h4v56h-4z M251,0h4v56h-4z M267,0h4v56h-4z M283,0h4v56h-4z M299,0h4v56h-4z M315,0h4v56h-4z M331,0h4v56h-4z M347,0h4v56h-4z"
+        android:fillColor="#22000000" />
+</vector>

@@ -43,9 +43,9 @@ data class WeighingSummary(val first: Weighing, val last: Weighing, val gain: Do
 /** the rules of the weighings, without the screen and without the database (so they are tested on their own) */
 object Weighings {
 
-    //the limits of a weight, the same as the check of the table
+    //the limits of a weight: inside the check of the table; the highest one is of the species of the app (Species.kt)
     const val MIN_KG = 0.5
-    const val MAX_KG = 5000.0
+    const val MAX_KG = com.israel.cowboyfriend.species.Species.MAX_WEIGHT_KG
 
     //the weight that the user typed ("35", "35.5" or "35,5"), kept with one digit after the point; null when it is not a weight in the limits
     fun parseKg(text: String?): Double? {

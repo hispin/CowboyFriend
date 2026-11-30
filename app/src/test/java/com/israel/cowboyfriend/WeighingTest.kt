@@ -41,8 +41,10 @@ class WeighingTest {
         assertNull(Weighings.parseKg("abc"))
         assertNull(Weighings.parseKg("0"))
         assertNull(Weighings.parseKg("-4"))
-        assertEquals(5000.0, Weighings.parseKg("5000")!!, 0.0)
-        assertNull(Weighings.parseKg("5001"))
+        //the highest weight of the species of the app, and one above it
+        val max = Weighings.MAX_KG.toInt()
+        assertEquals(Weighings.MAX_KG, Weighings.parseKg("$max")!!, 0.0)
+        assertNull(Weighings.parseKg("${max + 1}"))
         assertNull(Weighings.parseKg("NaN"))
     }
 

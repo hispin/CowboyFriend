@@ -1,3 +1,5 @@
 <resources>
     <!-- Default screen margins, per the Android Design guidelines. -->
+    <!-- the width of one digit of the odometer of a number (OdometerNumberView) -->
+    <dimen name="odometer_tile_width">44dp</dimen>
 </resources>

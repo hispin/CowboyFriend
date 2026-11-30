@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- narrower digits than in the cattle app, so 5 digits and the voice button fit in the width of a phone -->
+    <dimen name="odometer_tile_width">38dp</dimen>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sheep app does not use the western font of the cattle app: the places that ask for it (the numbers, the name of the farm) get the old serif of
+     the app, like the stencils and the signs of a sheep station. it has Hebrew letters too -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font
+        android:font="@font/frank_ruhl_bold"
+        android:fontStyle="normal"
+        android:fontWeight="400" />
+</font-family>

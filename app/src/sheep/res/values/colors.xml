@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the sheep app, an Australian sheep station: wool cream, gum (eucalyptus) green, red ochre earth, dry grass gold, a dusty sky and
+     the charcoal of corrugated iron. the names are the ones of the cattle app (app/src/main), so every screen takes them without a change; a name says
+     the role of the color (saddle = the main color of the headers, brass = the color of the buttons) -->
+<resources>
+    <!-- wool and moleskin: the cards and the backgrounds -->
+    <color name="ww_parchment">#F2E9D5</color>
+    <color name="ww_parchment_2">#E6D9BC</color>
+    <color name="ww_parchment_3">#D3C09A</color>
+    <!-- the text: oilskin charcoal -->
+    <color name="ww_ink">#2F2A21</color>
+    <color name="ww_ink_soft">#655A45</color>
+    <!-- gum green: the headers and the main color -->
+    <color name="ww_saddle">#5F7350</color>
+    <color name="ww_saddle_dark">#42543A</color>
+    <!-- red ochre: problems and warnings -->
+    <color name="ww_rust">#B0482A</color>
+    <color name="ww_rust_dark">#87341C</color>
+    <!-- a dusty sky: the good states -->
+    <color name="ww_turquoise">#3C7280</color>
+    <color name="ww_turquoise_dark">#2A545F</color>
+    <!-- corrugated iron -->
+    <color name="ww_iron">#25241E</color>
+    <!-- top tab bar: unselected tab text and the indicator under the selected tab -->
+    <color name="ww_tab_inactive">#C9D2B6</color>
+    <color name="ww_tab_indicator">#E2A24A</color>
+    <!-- dry grass gold: the buttons -->
+    <color name="ww_brass">#D1A64C</color>
+    <color name="ww_brass_light">#EBD08B</color>
+    <!-- the light side of the round buttons of the map (gate, yard, paddock, bones) -->
+    <color name="ww_wood_light">#8EA27E</color>
+</resources>

@@ -34,6 +34,25 @@ android {
             )
         }
     }
+    //one app for every species, from the same code. what differs is in app/src/cattle and app/src/sheep (the values of the species in Species.kt, and in
+    //sheep also the texts, colors, icons and graphics); everything else is shared, in app/src/main
+    flavorDimensions += "species"
+    productFlavors {
+        //the cattle app, as it was: the package, the version and the resources of defaultConfig and of main
+        create("cattle") {
+            dimension="species"
+            //the variant that Android Studio opens with
+            isDefault=true
+        }
+        //the sheep app: its own package (so it is installed next to the cattle app and has its own listing in the store) and its own versions
+        create("sheep") {
+            dimension="species"
+            applicationId="com.israel.cowboyfriend.sheep"
+            versionCode=1
+            versionName="1.0"
+        }
+    }
+
     compileOptions {
         sourceCompatibility=JavaVersion.VERSION_11
         targetCompatibility=JavaVersion.VERSION_11
@@ -57,7 +76,8 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     //implementation(libs.firebase.common.ktx)
-    implementation(libs.firebase.firestore)
+    //only the cattle app: the Firebase project (google-services.json) knows its package only, and the code does not use Firebase
+    "cattleImplementation"(libs.firebase.firestore)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -112,6 +132,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.1")
 
 }
+
+//the Google services file has no entry for the package of the sheep app (it has no Firebase), so its step is off for the sheep variants
+tasks.matching { it.name.startsWith("processSheep") && it.name.endsWith("GoogleServices") }.configureEach { enabled = false }
 
 // ----- the check of the size of the code (run by ./gradlew check) -----
 

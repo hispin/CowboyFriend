@@ -47,7 +47,8 @@ class OdometerNumberView @JvmOverloads constructor(
     private var userTouched = false
 
     private val density = resources.displayMetrics.density
-    private val tileW = 44 * density
+    //a resource, so an app with longer numbers (the sheep app) has narrower digits
+    private val tileW = resources.getDimension(R.dimen.odometer_tile_width)
     private val tileH = 60 * density
     private val gap = 6 * density
     private val pad = 6 * density

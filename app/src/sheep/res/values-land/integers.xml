@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- landscape of the sheep app: fewer columns than the cattle app, because the numbers are longer -->
+<resources>
+    <integer name="cow_grid_columns">6</integer>
+</resources>

@@ -343,7 +343,8 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         fun newInstance() = AddAnimalDialogFragment()
 
         //the oldest age that the stepper reaches
-        private const val MAX_AGE_YEARS = 25
+        //the highest estimated age, of the species of the app (Species.kt)
+        private const val MAX_AGE_YEARS = com.israel.cowboyfriend.species.Species.MAX_AGE_YEARS
 
         //the entries of the catalog that are not a problem of an animal that is added: a pregnancy is the state of the animal and a calving and a weak calf
         //belong to a calving

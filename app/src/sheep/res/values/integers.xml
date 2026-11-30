@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The numbers of the screens of the sheep app that are different from the cattle app -->
+<resources>
+    <!-- the number of a sheep has up to 5 digits (the lambing form of the shepherds), so the grid has wider tiles -->
+    <integer name="cow_grid_columns">3</integer>
+    <integer name="animal_number_digits">5</integer>
+    <!-- a weight up to 250 kg (the same as Species.MAX_WEIGHT_KG) -->
+    <integer name="weight_digits">3</integer>
+    <integer name="weight_max_kg">250</integer>
+</resources>

@@ -17,7 +17,7 @@
                 android:centerX="36"
                 android:centerY="28"
                 android:gradientRadius="78">
-                <item android:offset="0.0" android:color="#B98550" />
+                <item android:offset="0.0" android:color="@color/ww_wood_light" />
                 <item android:offset="0.55" android:color="@color/ww_saddle" />
                 <item android:offset="1.0" android:color="@color/ww_saddle_dark" />
             </gradient>

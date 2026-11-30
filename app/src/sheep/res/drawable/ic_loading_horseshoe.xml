@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loading indicator art of the sheep app: a golden coin with the wheel of a windmill in a group named spin (rotated by avd_ww_loading). one blade is
+     red, so the turning is seen -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M4,50 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="5">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="38"
+                android:centerY="30"
+                android:gradientRadius="78">
+                <item android:offset="0.0" android:color="#F4E3A4" />
+                <item android:offset="0.55" android:color="@color/ww_brass" />
+                <item android:offset="1.0" android:color="#9C7E2E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group
+        android:name="spin"
+        android:pivotX="50"
+        android:pivotY="50">
+        <!-- seven blades of iron, every 45 degrees -->
+        <path
+            android:pathData="M53,43 L73,25 L81,36 L57,47 Z M57,53 L81,64 L73,75 L53,57 Z M53,57 L56,83 L44,83 L47,57 Z M47,57 L27,75 L19,64 L43,53 Z M43,53 L17,56 L17,44 L43,47 Z M43,47 L19,36 L27,25 L47,43 Z M47,43 L44,17 L56,17 L53,43 Z"
+            android:fillColor="#F2E9D5"
+            android:strokeColor="@color/ww_iron"
+            android:strokeWidth="2.4"
+            android:strokeLineJoin="round" />
+        <!-- the red blade -->
+        <path
+            android:pathData="M57,47 L83,44 L83,56 L57,53 Z"
+            android:fillColor="@color/ww_rust"
+            android:strokeColor="@color/ww_iron"
+            android:strokeWidth="2.4"
+            android:strokeLineJoin="round" />
+        <!-- the hub -->
+        <path
+            android:pathData="M50,50 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0"
+            android:fillColor="@color/ww_iron" />
+        <path
+            android:pathData="M50,50 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0"
+            android:fillColor="@color/ww_brass_light" />
+    </group>
+</vector>

@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">CowboyFriend</string>
+    <!-- stands where the name of the farm comes, until it is read from the server -->
+    <string name="brand_placeholder" translatable="false">RANCH №7</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="cattle_tour">Cattle Tour</string>
     <string name="number_cow">Number of cow</string>
