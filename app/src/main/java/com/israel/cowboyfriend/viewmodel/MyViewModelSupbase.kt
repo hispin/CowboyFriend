@@ -184,11 +184,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     fun currentEmail(): String? = supabase.auth.currentUserOrNull()?.email ?: db.kvGet("user_email")
 
     /**
-     * get user name
+     * get user name; empty when no e-mail is saved (a fresh install), never the text "null"
      */
-    fun getUserName():String{
-        return currentEmail().toString()
-    }
+    fun getUserName(): String = currentEmail().orEmpty()
 
 
     /**
