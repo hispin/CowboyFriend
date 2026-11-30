@@ -2,14 +2,14 @@ package com.israel.cowboyfriend.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
-import com.israel.cowboyfriend.DB.UsersInfoMapElementsDto
+import com.israel.cowboyfriend.classes.MapChange
 import com.israel.cowboyfriend.classes.MapElement
 import com.israel.cowboyfriend.classes.Pasture
+import com.israel.cowboyfriend.offline.FarmData
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
 import com.israel.cowboyfriend.offline.SyncEngine
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.Columns
+import com.israel.cowboyfriend.offline.allRows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -28,20 +28,11 @@ class MapRepository(
     private val db get() = OfflineHub.db
     private val supabase get() = SupabaseProvider.get()
 
-    //the elements the user added to the map (column map_element of UsersInfo); the map screen follows it
+    //the elements added to the map, of the farm or of the user (see FarmData); the map screen follows it
     val mapElements = MutableLiveData<List<MapElement>>()
 
     //the grazing areas of the ranch; the map screen follows it. kept on the phone (the key "pastures") and in the table pastures (supabase/pastures.sql)
     val pastures = MutableLiveData<List<Pasture>>()
-
-    //reads the list of the map elements of the user from the database (suspend: the caller decides where to wait)
-    private suspend fun readMapElements(email: String): List<MapElement> {
-        return supabase.from("UsersInfo").select(Columns.list("map_element")) {
-            filter {
-                eq("email", email)
-            }
-        }.decodeList<UsersInfoMapElementsDto>().firstOrNull()?.mapElement.orEmpty()
-    }
 
     /**
      * loads the map elements of the user and publishes them in [mapElements]; a failure is only logged
@@ -56,7 +47,8 @@ class MapRepository(
         scope.launch {
             runCatching {
                 if (!SupabaseProvider.awaitLogin()) error("no login")
-                readMapElements(email)
+                //the ones of the farm for an owner and a coordinator, otherwise the ones of the user
+                FarmData.mapElements(supabase, db, email)
             }
                 .onSuccess {
                     if (db.ops().none { op -> op.type == SyncEngine.OP_MAP_ELEMENTS }) {
@@ -76,7 +68,7 @@ class MapRepository(
     /**
      * changes the list of the map elements: [change] makes the new list from the list on the phone, the new list is saved on the
      * phone and shown at once, and it waits in the outbox to be written to the column map_element of the server (a newer change
-     * replaces a waiting one). [callback] gets true when the new list was saved on the phone
+     * replaces a waiting one, and carries what that one changed). [callback] gets true when the new list was saved on the phone
      */
     fun dbChangeMapElements(change: (List<MapElement>) -> List<MapElement>, callback: (Boolean) -> Unit) {
         val email = email()
@@ -84,16 +76,19 @@ class MapRepository(
             callback(false)
             return
         }
-        val updated = change(mapElements.value ?: savedMapElements().orEmpty())
+        val before = mapElements.value ?: savedMapElements().orEmpty()
+        val updated = change(before)
         val text = Json.encodeToString(updated)
         db.kvSet("map_elements", text)
         mapElements.postValue(updated)
+        //what was changed, together with the changes that still wait (a list that the farm shares gets only these, see FarmData)
+        val waiting = db.ops(withFailed = true).lastOrNull { it.type == SyncEngine.OP_MAP_ELEMENTS }?.let { FarmData.changeOf(it.payload) }
+        val now = MapChange.between(before, updated)
         db.deleteOpsOfType(SyncEngine.OP_MAP_ELEMENTS)
-        db.enqueue(
-            SyncEngine.OP_MAP_ELEMENTS,
-            //"merge": the list of the server was never read on this phone, so the sync adds the elements that the server holds
-            JSONObject().put("email", email).put("elements", text).put("merge", db.kvGet("map_elements_loaded") == null)
-        )
+        //"merge": the list of the server was never read on this phone, so the sync adds the elements that the server holds
+        val payload = JSONObject().put("email", email).put("elements", text).put("merge", db.kvGet("map_elements_loaded") == null)
+        FarmData.putChange(payload, waiting?.then(now) ?: now)
+        db.enqueue(SyncEngine.OP_MAP_ELEMENTS, payload)
         callback(true)
         OfflineHub.requestSync()
     }
@@ -117,7 +112,7 @@ class MapRepository(
         scope.launch {
             runCatching {
                 if (!SupabaseProvider.awaitLogin()) error("no login")
-                supabase.from("pastures").select().decodeList<Pasture>()
+                supabase.allRows<Pasture>("pastures")
             }
                 .onSuccess { list ->
                     //a change that was made while the list was read wins: the list of the server is not used then

@@ -13,7 +13,7 @@ import com.israel.cowboyfriend.offline.GroupSync
 import com.israel.cowboyfriend.offline.LocalSummary
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
-import io.github.jan.supabase.postgrest.from
+import com.israel.cowboyfriend.offline.allRows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
@@ -67,7 +67,7 @@ class GroupsRepository(
         scope.launch {
             runCatching {
                 if (!SupabaseProvider.awaitLogin()) error("no login")
-                SupabaseProvider.get().from(GroupSync.TABLE).select().decodeList<CowGroup>()
+                SupabaseProvider.get().allRows<CowGroup>(GroupSync.TABLE)
             }
                 .onSuccess { server ->
                     val waiting = db.ops(withFailed = true).filter { it.type == GroupSync.OP_SAVE }

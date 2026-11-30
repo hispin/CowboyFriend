@@ -8,6 +8,7 @@ import com.israel.cowboyfriend.DB.EventRowDto
 import com.israel.cowboyfriend.DB.TreatmentRowDto
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.FarmAccess
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.Treatment
 import com.israel.cowboyfriend.global.CowExtras
@@ -15,11 +16,12 @@ import com.israel.cowboyfriend.global.parseTimestampMillis
 import com.israel.cowboyfriend.global.toCalving
 import com.israel.cowboyfriend.global.toEvent
 import com.israel.cowboyfriend.global.toTreatment
+import com.israel.cowboyfriend.offline.FarmScope
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
 import com.israel.cowboyfriend.offline.SyncEngine
 import com.israel.cowboyfriend.offline.TreatmentJson
-import io.github.jan.supabase.postgrest.from
+import com.israel.cowboyfriend.offline.allRows
 import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -43,16 +45,19 @@ class CowServerReader {
     //how the rows that come from the server are read (the table has more columns than the app uses)
     private val rowJson = Json { ignoreUnknownKeys = true }
 
-    /** reads the cows of the user [email] from the table and gives them back as cows (not sorted, the animals that left the herd are in) */
-    suspend fun fetchCows(email: String): List<Cow> {
-        val result = supabase.from("CowDetails").select {
-            filter {
-                eq("user_id", email)
-            }
-        }
+    /**
+     * reads the cows that [email] sees with [access] from the table (the whole herd of the farm for an owner or a coordinator, see FarmScope) and gives
+     * them back as cows (not sorted, the animals that left the herd are in)
+     */
+    suspend fun fetchCows(email: String, access: FarmAccess?): List<Cow> {
+        val results = FarmScope.cowRows(supabase, email, access)
 
-        //get the identity ids for each row and the add it to main array
-        val jsonArray = JSONArray(result.data)
+        //get the identity ids for each row and the add it to main array (the rows of all the answers, in their order)
+        val jsonArray = JSONArray()
+        for (result in results) {
+            val rows = JSONArray(result.data)
+            for (i in 0 until rows.length()) jsonArray.put(rows.getJSONObject(i))
+        }
         val strArr = ArrayList<String>()
         //the created_at column (the birth date) of each row, in the same order
         val createdArr = ArrayList<String?>()
@@ -75,7 +80,7 @@ class CowServerReader {
         }
 
         val fresh = ArrayList<Cow>()
-        for ((idx, item) in result.decodeList<CowDto>().withIndex()) {
+        for ((idx, item) in results.flatMap { it.decodeList<CowDto>() }.withIndex()) {
             //a row is turned into a cow in one place (buildCow), the same way as when a change comes from the server
             fresh.add(
                 buildCow(item, strArr[idx], createdArr.getOrNull(idx), healthArr.getOrNull(idx).orEmpty(), momIdArr.getOrNull(idx))
@@ -94,7 +99,7 @@ class CowServerReader {
      * kind that this version does not know is skipped
      */
     suspend fun loadEvents(cows: List<Cow>) {
-        val rows = supabase.from("events").select().decodeList<EventRowDto>()
+        val rows = supabase.allRows<EventRowDto>("events")
         Log.d("Events", "the events were read: ${rows.size} rows")
         val byAnimal = rows.mapNotNull { it.toEvent() }.groupBy { it.animalId }
         for (cow in cows) cow.events = byAnimal[cow.id]?.sortedByDescending { it.openedAt } ?: emptyList()
@@ -108,10 +113,10 @@ class CowServerReader {
         //the animals and the events of every treatment are read with it (the tables treatment_animals and treatment_events, embedded: one request);
         //without those tables (herd_model_v2.sql was not run) the treatments are read with the arrays that they hold
         val rows = runCatching {
-            supabase.from("treatments").select(Columns.raw(TREATMENTS_WITH_LINKS)).decodeList<TreatmentRowDto>()
+            supabase.allRows<TreatmentRowDto>("treatments", Columns.raw(TREATMENTS_WITH_LINKS))
         }.getOrElse {
             Log.w("Events", "the treatments with their links were not read, the arrays are read", it)
-            supabase.from("treatments").select().decodeList<TreatmentRowDto>()
+            supabase.allRows<TreatmentRowDto>("treatments")
         }
         val fromServer = rows.map { it.toTreatment() }
         //a treatment that was added on the phone and is not on the server (it waits to be sent, or the server did not take it yet) stays, and the phone's copy
@@ -135,18 +140,16 @@ class CowServerReader {
         //model. when the database does not have them yet (herd_model.sql / herd_model_v2.sql were not run) the columns of before are read, and
         //when even one of those is missing the three columns of the last calving, as before, so the last calving is still shown
         val rows = runCatching {
-            supabase.from("calvings")
-                .select(Columns.raw(CALVINGS_WITH_CALVES))
-                .decodeList<CalvingRowDto>()
+            supabase.allRows<CalvingRowDto>("calvings", Columns.raw(CALVINGS_WITH_CALVES))
         }.getOrElse { first ->
             Log.w("Calvings", "the calvings with their calves were not read, the columns of before are read", first)
             runCatching {
-                supabase.from("calvings")
-                    .select(Columns.list("id", "mother_id", "calf_id", "calved_at", "difficulty", "calf_outcome", "recorded_by", "created_at"))
-                    .decodeList<CalvingRowDto>()
+                supabase.allRows<CalvingRowDto>(
+                    "calvings", Columns.list("id", "mother_id", "calf_id", "calved_at", "difficulty", "calf_outcome", "recorded_by", "created_at")
+                )
             }.getOrElse {
                 Log.w("Calvings", "the full columns of the calvings were not read, only the last calving is read", it)
-                supabase.from("calvings").select(Columns.list("mother_id", "calved_at", "difficulty")).decodeList<CalvingRowDto>()
+                supabase.allRows<CalvingRowDto>("calvings", Columns.list("mother_id", "calved_at", "difficulty"))
             }
         }
         val byMother = rows.groupBy { it.mother_id }

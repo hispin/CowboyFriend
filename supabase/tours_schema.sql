@@ -517,9 +517,9 @@ create policy ranches_update on public.ranches for update to authenticated
 drop policy if exists ranch_members_select on public.ranch_members;
 create policy ranch_members_select on public.ranch_members for select to authenticated
   using (public.is_ranch_member(ranch_id));
+-- the policies of writing the members are in farm_access.sql: an owner writes every row, a coordinator only rows that are not of an owner. the old
+-- policy, which let a coordinator remove an owner, is not made here any more (running this file again must not bring it back)
 drop policy if exists ranch_members_write on public.ranch_members;
-create policy ranch_members_write on public.ranch_members for all to authenticated
-  using (public.is_ranch_coordinator(ranch_id)) with check (public.is_ranch_coordinator(ranch_id));
 
 -- cows: members read, add and update; only a coordinator / owner deletes. a cow without a ranch (not migrated yet) is
 -- still visible to the user in its user_id column. the policies are checked AFTER the trigger filled ranch_id

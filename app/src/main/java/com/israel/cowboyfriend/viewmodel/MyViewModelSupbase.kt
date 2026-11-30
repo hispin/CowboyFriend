@@ -11,7 +11,6 @@ import com.israel.cowboyfriend.DB.CowDto
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.classes.CowImageReplaceResult
-import com.israel.cowboyfriend.DB.UsersInfoDto
 import com.israel.cowboyfriend.classes.Treatment
 import com.israel.cowboyfriend.classes.HealthEvents
 import com.israel.cowboyfriend.classes.Death
@@ -46,7 +45,6 @@ import io.github.jan.supabase.postgrest.postgrest
 import com.israel.cowboyfriend.global.CowListMerge
 import com.israel.cowboyfriend.offline.CowRealtime
 import kotlinx.coroutines.delay
-import kotlinx.serialization.json.jsonPrimitive
 import io.github.jan.supabase.storage.storage
 import com.israel.cowboyfriend.offline.CowJson
 import com.israel.cowboyfriend.offline.LocalDb
@@ -65,7 +63,6 @@ import org.json.JSONObject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.contentOrNull
 import org.json.JSONArray
 import java.io.File
 import java.util.ArrayList
@@ -195,7 +192,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
 
 
     /**
-     * read the farm name (column "name") of the user from the table UsersInfo, by the email column.
+     * read the name of the farm of the user: of the farm for an owner and a coordinator, otherwise of the row of the user (see FarmData).
      * the name is published in [_farmName] (the screens follow it) and also given to the callback;
      * the callback gets null when there is no such row or the request failed
      */
@@ -210,11 +207,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             val name = runCatching {
                 if (!SupabaseProvider.awaitLogin()) error("no login")
-                supabase.from("UsersInfo").select {
-                    filter {
-                        eq("email", email)
-                    }
-                }.decodeList<UsersInfoDto>().firstOrNull()?.name?.takeIf { it.isNotBlank() }
+                com.israel.cowboyfriend.offline.FarmData.name(supabase, db, email)
             }.getOrNull()
             //a user without a row in the table has no farm name: nothing is published
             if (name != null) {
@@ -470,7 +463,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         val email = currentEmail() ?: return
         try {
             //the rows of the table, turned into cows (see CowServerReader)
-            val fresh = reader.fetchCows(email)
+            //an owner and a coordinator get the whole herd of their farm: the farm and the role are read first (see FarmScope)
+            val fresh = reader.fetchCows(email, com.israel.cowboyfriend.offline.FarmScope.refresh(supabase, db, email))
 
             //sort by calf number
             //the animals that left the herd (sold, given away) stay in the table but are not shown, so their mothers are not "calving" any more
@@ -1025,12 +1019,11 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     /**
      * a cow was added or changed on the server: it is put into the list of the cows, saved on the phone and shown at once. nothing
      * happens when a change waits on the phone to be sent (the phone is the truth, the server is read again after it was sent), when
-     * the cow is not of this user, or when the list already shows the same cow (the echo of a save that this phone made itself)
+     * the cow is not in the herd that the user sees (see FarmScope), or when the list already shows the same cow (the echo of a save of this phone)
      */
     private suspend fun onServerCowChanged(record: JsonObject) {
         val email = currentEmail() ?: return
-        val owner = record["user_id"]?.jsonPrimitive?.contentOrNull
-        if (!email.equals(owner, ignoreCase = true)) return
+        if (!com.israel.cowboyfriend.offline.FarmScope.includes(db, record, email)) return
         val cow = reader.cowFromRecord(record) ?: return
         val id = cow.id ?: return
         //an animal that left the herd (on another phone): it is taken out of the list like a deleted one

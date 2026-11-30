@@ -10,8 +10,8 @@ const val MAP_ELEMENT_BONES = "bones"
 const val MAP_ELEMENT_PEN = "pen"
 
 /**
- * an element the user added to the map (a gate, ...). the list of the elements of a user is saved as a json array in the
- * column map_element of the table UsersInfo, for example: [{"id":"..","type":"gate","lat":32.94,"lng":35.79}]
+ * an element the user added to the map (a gate, ...). the list of the elements is saved as a json array in the column map_element of the farm (the
+ * table ranches) or of the user (the table UsersInfo), see FarmData, for example: [{"id":"..","type":"gate","lat":32.94,"lng":35.79}]
  */
 @Serializable
 data class MapElement(

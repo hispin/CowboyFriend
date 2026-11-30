@@ -9,8 +9,7 @@ import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
 import com.israel.cowboyfriend.offline.WeighingJson
 import com.israel.cowboyfriend.offline.WeighingSync
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.Order
+import com.israel.cowboyfriend.offline.allRows
 import org.json.JSONObject
 import java.util.UUID
 
@@ -87,18 +86,10 @@ class WeighingsRepository(
 
     /**
      * reads the weighings of the ranch (the table weighings) and gives every animal of [fresh] its own, the latest first. they are read in pages
-     * (the server gives a limited number of rows in one answer). the changes that were not sent (also the ones that gave up) are kept
+     * (see ServerPages). the changes that were not sent (also the ones that gave up) are kept
      */
     suspend fun load(fresh: List<Cow>) {
-        val rows = ArrayList<WeighingRowDto>()
-        do {
-            val from = rows.size.toLong()
-            val page = SupabaseProvider.get().from(WeighingSync.TABLE).select {
-                order("id", Order.ASCENDING)
-                range(from, from + PAGE_SIZE - 1)
-            }.decodeList<WeighingRowDto>()
-            rows.addAll(page)
-        } while (page.size == PAGE_SIZE)
+        val rows = SupabaseProvider.get().allRows<WeighingRowDto>(WeighingSync.TABLE)
 
         val ops = db.ops(withFailed = true)
         val waiting = ops.filter { it.type == WeighingSync.OP_SAVE }.mapNotNull { op ->
@@ -114,10 +105,5 @@ class WeighingsRepository(
     fun keepFromPrevious(fresh: List<Cow>) {
         val previous = cows()?.associateBy { it.id } ?: return
         for (cow in fresh) previous[cow.id]?.let { cow.weighings = it.weighings }
-    }
-
-    private companion object {
-        //how many rows are asked for in one request (the limit of the server)
-        const val PAGE_SIZE = 1000
     }
 }

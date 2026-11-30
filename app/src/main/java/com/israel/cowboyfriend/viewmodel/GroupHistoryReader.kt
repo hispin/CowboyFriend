@@ -5,6 +5,7 @@ import com.israel.cowboyfriend.classes.GroupLogRow
 import com.israel.cowboyfriend.global.parseTimestampMillis
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
+import com.israel.cowboyfriend.offline.allRows
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
@@ -66,7 +67,6 @@ object GroupHistoryReader {
     }
 
     /** the numbers of the animals with these ids, for the ones that are not in the list of the phone */
-    suspend fun numbersOf(ids: List<Int>): List<AnimalNumberDto> = SupabaseProvider.get().from("CowDetails")
-        .select(Columns.list("id", "number", "created_at")) { filter { isIn("id", ids) } }
-        .decodeList<AnimalNumberDto>()
+    suspend fun numbersOf(ids: List<Int>): List<AnimalNumberDto> =
+        SupabaseProvider.get().allRows<AnimalNumberDto>("CowDetails", Columns.list("id", "number", "created_at")) { isIn("id", ids) }
 }

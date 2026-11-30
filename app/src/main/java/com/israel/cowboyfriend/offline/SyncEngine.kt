@@ -9,12 +9,10 @@ import com.israel.cowboyfriend.DB.CowCalvingsDto
 import com.israel.cowboyfriend.DB.CowDto
 import com.israel.cowboyfriend.DB.CowImageUrlDto
 import com.israel.cowboyfriend.DB.TourRowDto
-import com.israel.cowboyfriend.DB.UsersInfoMapElementsDto
 import com.israel.cowboyfriend.classes.Calving
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
-import com.israel.cowboyfriend.classes.MapElement
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.global.COW_IMAGES_BUCKET
 import com.israel.cowboyfriend.global.CowExtras
@@ -338,7 +336,7 @@ class SyncEngine(private val db: LocalDb) {
         }.decodeList<CowCalvingsDto>().firstOrNull()?.id
 
     /**
-     * the mother of the new [calf], from the table: the cow that was chosen in the list; without her id it is the living cow of the user that has
+     * the mother of the new [calf], from the table: the cow that was chosen in the list; without her id it is the living cow of the herd that has
      * the mother number, and when that number matches more than one cow it is not known which one is the mother (null). null also when she is not
      * found or the animal is not a calf
      */
@@ -352,12 +350,9 @@ class SyncEngine(private val db: LocalDb) {
         return if (momId != null) {
             client.from("CowDetails").select(columns) { filter { eq("id", momId) } }.decodeList<CowCalvingsDto>().singleOrNull()
         } else {
-            val sameNumber = client.from("CowDetails").select(columns) {
-                filter {
-                    eq("user_id", email)
-                    eq("number", momNumber)
-                }
-            }.decodeList<CowCalvingsDto>().filter { CowLabels.isFemaleBreeder(CowLabels.typeIndex(it.cow_type)) }
+            //in the herd that the user sees: the whole farm for an owner and a coordinator (see FarmScope)
+            val sameNumber = FarmScope.cowsWithNumber(client, db, email, momNumber, columns)
+                .filter { CowLabels.isFemaleBreeder(CowLabels.typeIndex(it.cow_type)) }
             sameNumber.filter { it.corpse != true }.ifEmpty { sameNumber }.singleOrNull()
         }
     }
@@ -551,22 +546,9 @@ class SyncEngine(private val db: LocalDb) {
 
     // ----- the elements the user added to the map -----
 
-    private suspend fun mapElements(client: SupabaseClient, op: LocalDb.Op) {
-        val email = op.payload.getString("email")
-        var elements = Json.decodeFromString<List<MapElement>>(op.payload.getString("elements"))
-        //the list of the server was never read on this phone: the elements that the server holds are kept
-        if (op.payload.optBoolean("merge", false)) {
-            val onServer = client.from("UsersInfo").select(Columns.list("map_element")) {
-                filter { eq("email", email) }
-            }.decodeList<UsersInfoMapElementsDto>().firstOrNull()?.mapElement.orEmpty()
-            elements = elements + onServer.filter { server -> elements.none { it.id == server.id } }
-        }
-        val rows = client.from("UsersInfo").update({ set("map_element", elements) }) {
-            filter { eq("email", email) }
-            select(Columns.list("map_element"))
-        }.decodeList<UsersInfoMapElementsDto>()
-        check(rows.isNotEmpty()) { "no row was updated" }
-    }
+    //the items of the farm or of the user, see FarmData
+    private suspend fun mapElements(client: SupabaseClient, op: LocalDb.Op) =
+        FarmData.saveMapElements(client, db, op.payload)
 
     // ----- the tour -----
 
