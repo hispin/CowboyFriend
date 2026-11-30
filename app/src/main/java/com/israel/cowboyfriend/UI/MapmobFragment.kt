@@ -391,16 +391,14 @@ class MapmobFragment : Fragment() {
      * show the loading plate (the spinning horseshoe with the message) and ask the service for the current location
      */
     private fun gotoMySingleLocation() {
+        //the plate waits only for a search that really started (no permission / not allowed now: nothing would answer). it is asked
+        //again the next time the map is shown or the locate button is tapped
+        if (!ServiceFindSingleLocation.start(context)) {
+            hideLoadLocation()
+            return
+        }
         llLoadLocation?.visibility = View.VISIBLE
         (ivLoadLocation?.drawable as? android.graphics.drawable.Animatable)?.start()
-        //the phone may not allow a foreground service at this moment (the app is resumed while the screen is still locked): that must
-        //not close the app, the location is asked again the next time the map is shown or the locate button is tapped
-        try {
-            activity?.startForegroundService(Intent(context, ServiceFindSingleLocation::class.java))
-        } catch (e: IllegalStateException) {
-            android.util.Log.w("Map", "the location service could not start now", e)
-            hideLoadLocation()
-        }
     }
 
     private fun hideLoadLocation() {

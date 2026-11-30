@@ -55,8 +55,8 @@ class LocationField(private val fragment: Fragment) {
         statusIcon = icon
         statusText = text
         saveButton.setOnClickListener {
-            saveButton.setText(R.string.load)
-            fragment.activity?.startForegroundService(Intent(fragment.context, ServiceFindSingleLocation::class.java))
+            //the button says it loads only when the search really started (without the permission a message is shown instead)
+            if (ServiceFindSingleLocation.start(fragment.context)) saveButton.setText(R.string.load)
         }
         show(false)
     }

@@ -462,6 +462,8 @@
     <string name="mother_pick_hint">The number of the mother</string>
     <string name="mother_pick_none">No mother with this number</string>
     <string name="location_failed">The location could not be found</string>
+    <!-- shown instead of searching for a place when the app has no location permission -->
+    <string name="location_permission_missing">No location permission. Allow location for the app in the phone settings</string>
     <string name="card_mom_unknown">Mother: unknown</string>
     <!-- the small floating plus of the list and its two choices -->
     <string name="fab_add">Add to the herd</string>

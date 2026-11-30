@@ -460,6 +460,8 @@
     <string name="mother_pick_hint">מספר האמא</string>
     <string name="mother_pick_none">אין אמא עם המספר הזה</string>
     <string name="location_failed">לא ניתן היה למצוא את המיקום</string>
+    <!-- מוצגת במקום חיפוש מיקום כשאין לאפליקציה הרשאת מיקום -->
+    <string name="location_permission_missing">אין הרשאת מיקום. אפשר לאשר מיקום לאפליקציה בהגדרות הטלפון</string>
     <string name="card_mom_unknown">אמא: לא ידוע</string>
     <!-- הפלוס הצף הקטן של הרשימה ושתי האפשרויות שלו -->
     <string name="fab_add">הוספה לעדר</string>

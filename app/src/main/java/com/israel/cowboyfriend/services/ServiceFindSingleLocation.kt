@@ -1,14 +1,19 @@
 package com.israel.cowboyfriend.services
 
 import android.Manifest
+//for the note to lint on startGetLocation
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+//for the permission check and the message of [start]
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -51,6 +56,7 @@ class ServiceFindSingleLocation : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        //the location permission was already checked by [start], the only way to this service
         startSysForeGround()
     }
 
@@ -67,13 +73,12 @@ class ServiceFindSingleLocation : Service() {
         return START_NOT_STICKY
     }
 
+    //lint does not see the check inside [hasPermission]
+    @SuppressLint("MissingPermission")
     private fun startGetLocation() {
         try {
-            if (ContextCompat.checkSelfPermission(
-                    this.applicationContext,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-            ) {
+            //the approximate permission alone also gets a place (asking only for the exact one left the screens waiting for ever)
+            if (hasPermission(this)) {
                 fusedLocationProviderClient.requestLocationUpdates(
                     locationRequest,
                     locationCallback,
@@ -118,8 +123,33 @@ class ServiceFindSingleLocation : Service() {
         startForeground(1, notification)
     }
 
-    private companion object {
-        const val TAG = "ServiceFindSingleLocation"
-        const val NOTIFICATION_CHANNEL_ID = "my_channel_01"
+    companion object {
+        private const val TAG = "ServiceFindSingleLocation"
+        private const val NOTIFICATION_CHANNEL_ID = "my_channel_01"
+
+        //the exact or the approximate place: either permission is enough for the service to run and to get a place
+        private fun hasPermission(context: Context): Boolean =
+            listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+        /**
+         * the only way the screens start the search. from Android 14 a foreground service of type location that starts without a location
+         * permission closes the app, so without it a message is shown instead. false = nothing started: the screen must not wait for a place
+         */
+        fun start(context: Context?): Boolean {
+            if (context == null) return false
+            if (!hasPermission(context)) {
+                Toast.makeText(context, R.string.location_permission_missing, Toast.LENGTH_LONG).show()
+                return false
+            }
+            return try {
+                context.startForegroundService(Intent(context, ServiceFindSingleLocation::class.java))
+                true
+            } catch (e: IllegalStateException) {
+                //the phone may not allow a foreground service at this moment (the app is resumed while the screen is still locked)
+                Log.w(TAG, "the location service could not start now", e)
+                false
+            }
+        }
     }
 }

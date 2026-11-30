@@ -1401,9 +1401,9 @@ class CattleTourFragment : Fragment() {
                 ContextCompat.registerReceiver(act, locationReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
                 receiverRegistered = true
             }
+            if (!ServiceFindSingleLocation.start(ctx)) return@setOnClickListener //nothing started (no permission): the line must not say it waits
             tvLocationStatus.setText(R.string.edit_location_waiting)
             tvLocationStatus.setTextColor(ContextCompat.getColor(ctx, R.color.ww_ink_soft))
-            act.startForegroundService(Intent(ctx, ServiceFindSingleLocation::class.java))
         }
 
         val dialog = newAppDialog(ctx, content, 0.94f, if (DialogSizing.isLandscape(ctx)) 0.94f else 0.88f)
