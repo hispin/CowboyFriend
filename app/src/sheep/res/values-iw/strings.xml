@@ -60,7 +60,9 @@
     <string name="voice_prompt_cow_gender">בחר את המין של הכבשה</string>
     <string name="saving_cow">שומר את הכבשה…</string>
     <string name="cow_saved">הכבשה נשמרה בהצלחה</string>
-    <string name="photo_required">יש לצלם את הכבשה לפני השמירה</string>
+    <string name="cow_saved_no_photo">הכבשה נשמרה, עדיין בלי תמונה</string>
+    <string name="number_required">יש להזין מספר כבשה לפני השמירה</string>
+    <string name="gender_required">יש לבחור את מין הכבשה לפני השמירה</string>
     <string name="refresh_cows">רענן את רשימת הכבשים</string>
     <string name="comment_title">הערה לכבשה</string>
     <string name="edit_cow_title">עריכת כבשה</string>
@@ -112,7 +114,7 @@
     <string name="treatment_location_label">איפה הכבשה נמצאת</string>
     <string name="place_barn">בדיר</string>
     <string name="event_kind_abortion_hint">כבשה שאולי הפילה</string>
-    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת כהמלטה בלי טלה.</string>
+    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת ברשימת ההמלטות, בלי להיספר כהמלטה.</string>
 
     <!-- the lambing and the lambs -->
     <string name="event_kind_calving_hint">טלה חי, טלה מת או הפלה</string>
@@ -120,8 +122,8 @@
     <string name="calving_choice_alive_hint">פותח את מסך הכבשה החדשה עם האם כבר נבחרת</string>
     <string name="calving_choice_dead">טלה שנולד מת</string>
     <string name="calving_choice_dead_hint">נרשם כהמלטה בלי טלה</string>
-    <string name="calving_choice_aborted_hint">נרשמת כהמלטה בלי טלה, ולא נספרת</string>
-    <string name="calving_aborted_message">הפלה של %1$s תירשם כהמלטה בלי טלה. היא לא נספרת במספר ההמלטות, וההריון של הכבשה מסתיים.</string>
+    <string name="calving_choice_aborted_hint">מופיעה ברשימת ההמלטות, אבל לא נספרת כהמלטה</string>
+    <string name="calving_aborted_message">הפלה של %1$s תירשם ברשימת ההמלטות. היא לא נספרת במספר ההמלטות, וההריון של הכבשה מסתיים.</string>
     <string name="calving_dead_button">טלה שנולד מת</string>
     <string name="calving_dead_title">טלה שנולד מת</string>
     <string name="calving_dead_message">תיעוד שכבשה %1$s המליטה והטלה נולד מת. מספר ההמלטות שלה יעלה ב-1.</string>

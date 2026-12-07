@@ -136,6 +136,27 @@
                     android:textColor="@color/ww_iron"
                     android:textSize="17sp" />
 
+                <!-- no picture yet: or choose one from the gallery (the picker of Android, no permission is needed) -->
+                <TextView
+                    android:id="@+id/btnCowPhotoGallery"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/shape_ww_btn_rect_sand"
+                    android:drawablePadding="8dp"
+                    app:drawableStartCompat="@drawable/ic_dialog_gallery"
+                    app:drawableTint="@color/ww_ink"
+                    android:elevation="4dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="9dp"
+                    android:text="@string/pick_from_gallery"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="16sp" />
+
                 <LinearLayout
                     android:id="@+id/llCowPhotoActions"
                     android:layout_width="match_parent"
@@ -204,6 +225,20 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="8dp"
                         android:text="@string/cow_photo_retake"
+                        android:textColor="@color/ww_saddle_dark"
+                        android:textSize="16sp" />
+
+                    <!-- a picture is shown: choose another one from the gallery instead -->
+                    <TextView
+                        android:id="@+id/btnCowPhotoPickOther"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:fontFamily="@font/heebo_bold"
+                        android:gravity="center"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/cow_photo_pick_other"
                         android:textColor="@color/ww_saddle_dark"
                         android:textSize="16sp" />
                 </LinearLayout>

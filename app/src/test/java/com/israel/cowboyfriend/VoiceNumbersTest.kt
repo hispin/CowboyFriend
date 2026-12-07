@@ -69,6 +69,64 @@ class VoiceNumbersTest {
         assertEquals("12", VoiceNumbers.extractNumber("12, 7"))
     }
 
+    //a number said digit after digit (the recognizer may write the digits as words): the digits are joined into one number
+    @Test
+    fun numberSaidDigitByDigit() {
+        assertEquals("123", VoiceNumbers.extractNumber("אחת שתיים שלוש"))
+        assertEquals("123", VoiceNumbers.extractNumber("1 2 3"))
+        assertEquals("123", VoiceNumbers.extractNumber("123"))
+        assertEquals("123", VoiceNumbers.extractNumber("מספר אחת שתיים ושלוש"))
+        //words and digits mixed
+        assertEquals("123", VoiceNumbers.extractNumber("אחת 2 שלוש"))
+        assertEquals("123", VoiceNumbers.extractNumber("one two three"))
+        //a zero is a digit: "ארבע אפס" = 40
+        assertEquals("40", VoiceNumbers.extractNumber("ארבע אפס"))
+        assertEquals("19878", VoiceNumbers.extractNumber("אחת תשע שמונה שבע שמונה"))
+        //a word after the number ends it
+        assertEquals("45", VoiceNumbers.extractNumber("ארבע חמש קילו"))
+        //a comma between numbers separates them: the first one is the answer
+        assertEquals("12", VoiceNumbers.extractNumber("12, 7"))
+    }
+
+    //a number of 5 digits (the sheep): the recognizer may write direction marks or dashes or dots between the digits, and it is still one number
+    @Test
+    fun aDictatedNumberTakesEveryDigitUntilTheEnd() {
+        assertEquals("90002", VoiceNumbers.extractSpokenNumber("תשע אפס אפס אפס שתיים"))
+        //several sentences, punctuation and other words between the digits
+        assertEquals("90002", VoiceNumbers.extractSpokenNumber("מספר תשע אפס, אפס. אה אפס שתיים"))
+        assertEquals("90002", VoiceNumbers.extractSpokenNumber("90 0 אפס 2."))
+        assertEquals("90002", VoiceNumbers.extractSpokenNumber("90,002"))
+        assertEquals("13", VoiceNumbers.extractSpokenNumber("שלוש עשרה"))
+        assertEquals(null, VoiceNumbers.extractSpokenNumber("שלום לכולם"))
+    }
+
+    @Test
+    fun fiveDigitsWrittenInTheWaysOfARecognizer() {
+        assertEquals("90002", VoiceNumbers.extractNumber("תשע אפס אפס אפס שתיים"))
+        assertEquals("90002", VoiceNumbers.extractNumber("9 0 0 0 2"))
+        assertEquals("90002", VoiceNumbers.extractNumber("90,002"))
+        //direction marks around each digit or around the whole number
+        val rlm = 0x200F.toChar()
+        assertEquals("90002", VoiceNumbers.extractNumber("9 0 0 0 2".split(" ").joinToString(" ") { "$rlm$it$rlm" }))
+        assertEquals("90002", VoiceNumbers.extractNumber("${rlm}90002$rlm"))
+        //digits joined by dashes or dots
+        assertEquals("90002", VoiceNumbers.extractNumber("9-0-0-0-2"))
+        assertEquals("90002", VoiceNumbers.extractNumber("90-002"))
+        assertEquals("90002", VoiceNumbers.extractNumber("9.0.0.0.2"))
+        //one dot between two digits is not joined (a decimal point): the number ends there as before
+        assertEquals("1", VoiceNumbers.extractNumber("1.5 קילו"))
+        assertEquals("6", VoiceNumbers.extractNumber("ששה"))
+    }
+
+    //a digit and "עשר" is a teen, and "עשר" alone is 10
+    @Test
+    fun teensAndTen() {
+        assertEquals("13", VoiceNumbers.extractNumber("שלוש עשרה"))
+        assertEquals("11", VoiceNumbers.extractNumber("אחד עשר"))
+        assertEquals("10", VoiceNumbers.extractNumber("עשר"))
+        assertEquals("10", VoiceNumbers.extractNumber("אחד אפס"))
+    }
+
     @Test
     fun noiseWordsAndEmptyGroupsAreIgnored() {
         assertEquals(listOf(CowQuery(5, null)), VoiceNumbers.parseCowQueries("פסיק פרה 5 פסיק פסיק"))

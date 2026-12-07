@@ -19,7 +19,9 @@ import com.israel.cowboyfriend.global.YesNo
 class VoiceYesNoListener(
     context: Context,
     private val onAnswer: (Boolean) -> Unit,
-    private val onGiveUp: () -> Unit
+    private val onGiveUp: () -> Unit,
+    //called every time the microphone is ready to hear the answer
+    private val onReady: () -> Unit = {}
 ) {
     private val appContext = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
@@ -82,7 +84,9 @@ class VoiceYesNoListener(
     }
 
     private val listener = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onReadyForSpeech(params: Bundle?) {
+            if (!stopped) onReady()
+        }
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}

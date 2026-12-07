@@ -37,6 +37,15 @@ class PhotoCapture<T : Any> {
         return target
     }
 
+    /**
+     * a picture was chosen from the gallery: it becomes the photo at once (it replaces the one before it), and a camera that is
+     * still open is forgotten - a picture that the user chose is a picture that exists, unlike the target of the camera
+     */
+    fun picked(source: T) {
+        photo = source
+        pending = null
+    }
+
     //the cow was saved with its picture: the next cow starts without a picture
     fun clear() {
         photo = null

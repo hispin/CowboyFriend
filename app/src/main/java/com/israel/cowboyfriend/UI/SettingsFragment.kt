@@ -21,8 +21,8 @@ import com.israel.cowboyfriend.global.DialogSizing
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 
 /**
- * The settings tab: the login (its screen opens over this one), the language, and how many days a closed event stays on the card of an animal.
- * the login used to be a tab of its own and the language button was in the tab bar; both are here now. when nobody is logged in the login screen
+ * The settings tab: the login (its screen opens over this one), the language, how many days a closed event stays on the card of an animal, and the
+ * installed version with the check for a newer one (VersionRow). the login used to be a tab of its own and the language button was in the tab bar; both are here now. when nobody is logged in the login screen
  * opens by itself (the main screen selects this tab), and after a good login it goes back to the list of the cows.
  */
 class SettingsFragment : Fragment() {
@@ -50,6 +50,8 @@ class SettingsFragment : Fragment() {
         view.findViewById<View>(R.id.btnLoginBack).setOnClickListener { hideLogin() }
         view.findViewById<View>(R.id.btnClosedDaysMinus).setOnClickListener { changeClosedDays(-1) }
         view.findViewById<View>(R.id.btnClosedDaysPlus).setOnClickListener { changeClosedDays(+1) }
+        //the installed version, and the check for a newer one
+        VersionRow(this, view)
 
         //a good login in the login screen: it goes back to the settings for a moment (the message of the login is seen), then to the list of the cows
         childFragmentManager.setFragmentResultListener(LoginFragment.RESULT_LOGIN_OK, viewLifecycleOwner) { _, _ ->

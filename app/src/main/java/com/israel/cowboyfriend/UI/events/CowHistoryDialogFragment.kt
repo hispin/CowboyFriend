@@ -206,7 +206,9 @@ class CowHistoryDialogFragment : DialogFragment() {
                     EventSummary.Tone.TREATED -> context.getString(R.string.event_status_treated)
                     EventSummary.Tone.NEAR -> context.getString(R.string.event_status_near)
                     EventSummary.Tone.STATE -> context.getString(R.string.event_status_open)
-                    EventSummary.Tone.CLOSED -> context.getString(R.string.event_status_closed, dayFormat.format(Date(event.closedAt ?: event.openedAt)))
+                    //a pregnancy check was not "closed": it was done
+                    EventSummary.Tone.CLOSED -> if (event is com.israel.cowboyfriend.classes.PregnancyCheck) context.getString(R.string.check_status_done)
+                        else context.getString(R.string.event_status_closed, dayFormat.format(Date(event.closedAt ?: event.openedAt)))
                 },
                 when (tone) {
                     EventSummary.Tone.PROBLEM -> R.drawable.shape_ww_chip_bad_bg

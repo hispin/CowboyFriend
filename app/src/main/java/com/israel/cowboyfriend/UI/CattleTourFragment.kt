@@ -1282,6 +1282,7 @@ class CattleTourFragment : Fragment() {
         content.findViewById<TextView>(R.id.tvEditTitle).text =
             getString(R.string.edit_cow_title) + " " + getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
 
+        val numberField = EditNumberField(content, cow) //the number of the animal can be fixed here
         val cbSeen = content.findViewById<android.widget.CheckBox>(R.id.cbEditSeen)
         val cbWithMom = content.findViewById<android.widget.CheckBox>(R.id.cbEditWithMom)
         val llWithMom = content.findViewById<View>(R.id.llEditWithMom)
@@ -1413,11 +1414,10 @@ class CattleTourFragment : Fragment() {
             val covered = imeBottom
             if (content.paddingBottom != covered) {
                 content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, covered)
-                if (covered > 0 && etComment.hasFocus()) {
-                    //after the layout has changed, scroll the field into view
-                    etComment.post {
-                        etComment.requestRectangleOnScreen(android.graphics.Rect(0, 0, etComment.width, etComment.height), false)
-                    }
+                val typing = if (etComment.hasFocus()) etComment else numberField.typingView()
+                if (covered > 0 && typing != null) {
+                    //after the layout has changed, scroll the field into view (the comment, or the number that is typed on the keyboard)
+                    typing.post { typing.requestRectangleOnScreen(android.graphics.Rect(0, 0, typing.width, typing.height), false) }
                 }
             }
         }
@@ -1480,7 +1480,7 @@ class CattleTourFragment : Fragment() {
 
             //the type of a cow is read only: a changed type makes a new object (same id, same data, the class of the new type) that
             //takes the place of the old one in the list (see dbUpdateCowDetails); the same object when the type is the same
-            val cow = cow.convertTo(selectedType)
+            val cow = cow.convertTo(selectedType).also { numberField.applyTo(it) } //the number that was fixed in the window goes with it
             cow.isCorpse = cbCorpse.isChecked
             //the ear tag is a calf field: it is kept as it is for the other types
             if (isCalf) cow.isMarkedTag = cbEarTag.isChecked

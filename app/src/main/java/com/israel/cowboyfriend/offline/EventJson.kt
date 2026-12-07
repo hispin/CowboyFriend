@@ -1,6 +1,8 @@
 package com.israel.cowboyfriend.offline
 
 import com.israel.cowboyfriend.classes.Attack
+import com.israel.cowboyfriend.classes.CheckResult
+import com.israel.cowboyfriend.classes.PregnancyCheck
 import com.israel.cowboyfriend.classes.Death
 import com.israel.cowboyfriend.classes.Event
 import com.israel.cowboyfriend.classes.EventStatus
@@ -25,6 +27,8 @@ object EventJson {
     const val DEATH = "death"
     const val PREGNANCY = "pregnancy"
     const val SUSPECTED_ABORTION = "suspected_abortion"
+    //a pregnancy check and its result (supabase/pregnancy_check.sql lets the table hold it)
+    const val PREGNANCY_CHECK = "pregnancy_check"
 
     //the name of the kind of an event
     fun typeOf(event: Event): String = when (event) {
@@ -34,6 +38,7 @@ object EventJson {
         is Death -> DEATH
         is Pregnancy -> PREGNANCY
         is SuspectedAbortion -> SUSPECTED_ABORTION
+        is PregnancyCheck -> PREGNANCY_CHECK
     }
 
     fun toJson(event: Event): JSONObject = JSONObject().apply {
@@ -79,6 +84,7 @@ object EventJson {
                 put("confirmed", event.confirmed ?: JSONObject.NULL)
                 put("calving_id", event.calvingId ?: JSONObject.NULL)
             }
+            is PregnancyCheck -> put("result", event.result.stored)
         }
     }
 
@@ -108,6 +114,7 @@ object EventJson {
                 it.confirmed = if (data.isNull("confirmed")) null else data.optBoolean("confirmed")
                 it.calvingId = data.stringOrNull("calving_id")
             }
+            PREGNANCY_CHECK -> PregnancyCheck(animalId, openedAt, CheckResult.fromStored(data.stringOrNull("result")))
             else -> return null
         }
         event.id = json.stringOrNull("id")

@@ -128,7 +128,8 @@ object CowCardEvents {
             EventSummary.Tone.TREATED -> context.getString(R.string.event_chip_treated, title)
             //a pregnancy with an expected day says how far the calving is (near it, or late, the chip is amber)
             EventSummary.Tone.NEAR, EventSummary.Tone.STATE -> pregnancyText(context, item.event, title, now)
-            EventSummary.Tone.CLOSED -> if (item.event is Death) {
+            //a death and a pregnancy check are facts of a day, not something that was "closed": the name and the day
+            EventSummary.Tone.CLOSED -> if (item.event is Death || item.event is com.israel.cowboyfriend.classes.PregnancyCheck) {
                 context.getString(R.string.event_row_on_day, title, dayText(item.event.openedAt))
             } else {
                 val days = EventSummary.daysSince(item.event.closedAt ?: now, now)

@@ -6,23 +6,69 @@ package com.israel.cowboyfriend.global
  */
 object VoiceNumbers {
 
+    //the invisible direction marks that a recognizer may write around a number (left-to-right / right-to-left marks, embeddings and isolates)
+    private fun isMark(c: Char): Boolean = c.code in 0x200E..0x200F || c.code in 0x202A..0x202E || c.code in 0x2066..0x2069
+    //digits joined by dashes ("9-0-0-0-2", "90-002") or by two dots or more ("9.0.0.0.2"); one dot between two digits ("1.5") stays a decimal point
+    private val JOINED_DIGITS = Regex("""\d(?:[-–]\d+)+|\d(?:\.\d){2,}""")
+
     /**
-     * pull a number out of a recognized sentence: "123", "1 2 3", "מספר 45", "ארבע".
+     * pull a number out of a recognized sentence. the number can be said as a whole ("123", "מספר 45") or digit after digit
+     * ("אחת שתיים שלוש", "1 2 3", "one two three"): digits and number words that come one after the other are joined into one
+     * number, and the first word that is not a number ends it ("משקל 1,200 קילו" = 1200). a comma or a period after a number
+     * ends it too ("12, 7" = 12). a digit and "עשר/עשרה" is a teen: "שלוש עשרה" = 13.
      * returns the number as digits, or null when the sentence has no number (noise, other words)
      */
     fun extractNumber(text: String): String? {
-        if (text.matches(Regex("""[\d\s]+"""))) {
-            return text.replace(" ", "").toIntOrNull()?.toString()
+        //the Hebrew recognizer may put invisible direction marks around a number: they are not a part of it, and a token that has them is not
+        //"only digits" (a number of 5 digits said one by one then came out as its first digit only)
+        val plain = text.filterNot { isMark(it) }
+        if (plain.matches(Regex("""[\d\s]+"""))) {
+            return plain.replace(" ", "").toIntOrNull()?.toString()
         }
+        //digits that the recognizer joins with dashes or dots ("9-0-0-0-2", "90-002", "9.0.0.0.2") are one number; a dot between longer groups is a decimal point
+        val joined = JOINED_DIGITS.replace(plain) { it.value.replace(Regex("""[-–.]"""), "") }
         //a comma of thousands ("1,200", as the recognizer writes a heavy weight) is a part of the number
-        Regex("""\d+""").find(text.replace(Regex("""(?<=\d),(?=\d{3}(?!\d))"""), ""))?.let { match ->
-            match.value.toIntOrNull()?.let { return it.toString() }
+        val cleaned = joined.replace(Regex("""(?<=\d),(?=\d{3}(?!\d))"""), "")
+        //the digits of the number so far; every number word adds its digit (a teen replaces the digit before it)
+        val run = StringBuilder()
+        for (rawToken in cleaned.split(Regex("""\s+""")).filter { it.isNotBlank() }) {
+            val token = rawToken.trim(',', '.', '!', '?')
+            val digits = Regex("""\d+""").find(token)?.value
+            val word = spokenDigit(token)
+            when {
+                //a token with digits ("45", "45קילו"): the first group of digits
+                digits != null -> run.append(digits)
+                word != null && word != "10" -> run.append(word)
+                //"עשר" / "עשרה" after a digit makes a teen ("שלוש עשרה" = 13); alone it is the number 10
+                word == "10" && run.length == 1 && run[0] != '0' -> run.insert(0, '1')
+                word == "10" -> run.append(word)
+                //another word ends the number, or is skipped when the number did not start yet
+                run.isNotEmpty() -> break
+                else -> continue
+            }
+            if (digits != null && token != digits || rawToken.endsWith(",") || rawToken.endsWith(".")) break
         }
-        for (word in text.split(" ", ",", ".")) {
-            hebrewWordToDigit(word)?.let { return it }
-        }
-        return null
+        return run.toString().toIntOrNull()?.toString()
     }
+
+    /**
+     * the number of an animal that was dictated, maybe in several sentences, until the end word: every digit and number word in the order they were
+     * said, whatever is between them (pauses, commas, other words). null when there is no number
+     */
+    fun extractSpokenNumber(text: String): String? {
+        val numberTokens = text.filterNot { isMark(it) }
+            //a comma of thousands ("90,002") stays inside its number
+            .replace(Regex("""(?<=\d),(?=\d{3}(?!\d))"""), "")
+            .split(Regex("""[\s,]+"""))
+            .map { token -> token.trim { !it.isLetterOrDigit() } }
+            //a token with digits is only its digits ("9-0-0", "45."), a number word stays, anything else is skipped
+            .mapNotNull { token -> if (token.any { it.isDigit() }) token.filter { it.isDigit() } else token.takeIf { spokenDigit(it) != null } }
+        return extractNumber(numberTokens.joinToString(" "))
+    }
+
+    //a number word (also with the "ו" prefix, "ושבע") as digits, or null
+    private fun spokenDigit(token: String): String? =
+        hebrewWordToDigit(token) ?: if (token.length > 1 && token.startsWith("ו")) hebrewWordToDigit(token.substring(1)) else null
 
 
     /**
@@ -102,7 +148,7 @@ object VoiceNumbers {
             "שלוש","שלושה"-> "3"
             "ארבע","ארבעה"-> "4"
             "חמש","חמישה"-> "5"
-            "שש","שישה"-> "6"
+            "שש","שישה","ששה"-> "6"
             "שבע","שבעה"-> "7"
             "שמונה"-> "8"
             "תשע","תשעה"-> "9"

@@ -54,7 +54,16 @@
     <string name="location_saved">המיקום נשמר</string>
     <string name="location_not_saved">המיקום לא נשמר</string>
     <!-- In-app voice input dialog -->
+    <!-- shown until the microphone is ready; the user starts to speak after the beep and "listening" -->
+    <string name="voice_preparing">מתכונן… המתן לצליל</string>
     <string name="voice_listening">מקשיב…</string>
+    <!-- the number of an animal by voice: the retry after "end" without a number, and the confirmation -->
+    <string name="voice_number_retry">לא הבנתי מספר, אמור שוב ואז ”סוף”</string>
+    <string name="voice_confirm_title">זה המספר?</string>
+    <!-- without "you chose": the voice reads the Hebrew verb in the feminine -->
+    <string name="voice_confirm_say">המספר הוא %1$s. לאשר?</string>
+    <string name="voice_yes">כן</string>
+    <string name="voice_no">לא</string>
     <string name="voice_hearing">שומע אותך…</string>
     <string name="voice_retry">לא שמעתי, נסה שוב</string>
     <string name="voice_cancel">ביטול</string>
@@ -73,7 +82,11 @@
     <string name="cow_saved">הפרה נשמרה בהצלחה</string>
     <string name="cow_save_failed">השמירה נכשלה, נסה שוב</string>
     <!-- Shown when saving a new cow without a picture: the picture is a must -->
-    <string name="photo_required">יש לצלם את הפרה לפני השמירה</string>
+    <!-- an animal can be saved without a picture: the note on the form, and the message after such a save -->
+    <string name="no_photo_yet">עדיין אין תמונה · אפשר להוסיף אחר כך</string>
+    <string name="cow_saved_no_photo">הפרה נשמרה, עדיין בלי תמונה</string>
+    <string name="number_required">יש להזין מספר פרה לפני השמירה</string>
+    <string name="gender_required">יש לבחור את מין הפרה לפני השמירה</string>
     <!-- Content descriptions of the password visibility toggle on the login screen -->
     <string name="show_password">הצג סיסמה</string>
     <string name="hide_password">הסתר סיסמה</string>
@@ -283,21 +296,30 @@
     <string name="cow_photo_title">צילום פרה %1$s</string>
     <string name="cow_photo_empty">צלם את הפרה</string>
     <string name="cow_photo_retake">צלם שוב</string>
+    <!-- בחירת תמונה מהגלריה בכל מקום שאפשר לצלם (טופס חיה והמלטה, חלון התמונה של כרטיס) -->
+    <string name="pick_from_gallery">מהגלריה</string>
+    <string name="cow_photo_pick_other">בחר תמונה אחרת מהגלריה</string>
+    <string name="gallery_picture_failed">לא ניתן לקרוא את התמונה, בחר תמונה אחרת</string>
     <string name="cow_photo_replace">החלף תמונת פרה</string>
     <string name="cow_photo_replace_hint">התמונה הקודמת תימחק לצמיתות</string>
     <string name="cow_photo_replaced">תמונת הפרה הוחלפה</string>
     <string name="cow_photo_replaced_old_kept">התמונה הוחלפה, אך מחיקת התמונה הישנה מהאחסון נכשלה</string>
     <string name="cow_photo_replace_failed">החלפת התמונה נכשלה, נסה שוב</string>
+    <!-- הסיבות לכישלון בהחלפה, עם הטקסט הקצר של השגיאה (למפתח) -->
+    <string name="cow_photo_replace_no_cow">החיה לא נמצאה בטלפון, רענן את הרשימה ונסה שוב (%1$s)</string>
+    <string name="cow_photo_replace_no_copy">שמירת התמונה בטלפון נכשלה, נסה שוב (%1$s)</string>
     <string name="cow_photo_no_camera">לא נמצאה אפליקציית מצלמה בטלפון</string>
     <!-- Number of calvings of a cow / first-cow: chip of the cow card and the row of the edit window -->
     <string name="card_calvings">המלטות: %1$d</string>
+    <!-- Added after the number of calvings on the card when the female aborted: an abortion is in the list of calvings but is not counted as one -->
+    <string name="card_abortions_suffix">" · הפלות: %1$d"</string>
     <!-- How a calving went (new cow screen, calf only), the chip of the mother's card and the attention list -->
     <string name="calving_difficulty_title">איך הייתה ההמלטה?</string>
     <string name="calving_diff_none">ללא קושי</string>
     <string name="calving_diff_easy_pull">משיכה קלה</string>
     <string name="calving_diff_hard_pull">משיכה קשה</string>
     <string name="calving_diff_caesarean">ניתוח קיסרי</string>
-    <string name="calving_diff_wrong_position">הצגה לא תקינה</string>
+    <string name="calving_diff_wrong_position">תנוחה לא תקינה של העובר</string>
     <string name="card_hard_calving">המלטה קשה</string>
     <!-- A calf that was born dead (it is not registered in the app): recorded from the edit window of its mother -->
     <string name="calving_dead_button">עגל שנולד מת</string>
@@ -430,7 +452,7 @@
     <string name="event_detail_abortion_confirmed">ההפלה אושרה</string>
     <string name="event_detail_abortion_ruled_out">החשד נשלל</string>
     <string name="abortion_resolve_title">מה נקבע?</string>
-    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת כהמלטה בלי עגל.</string>
+    <string name="abortion_resolve_message">%1$s: האם ההפלה אושרה? אם כן, ההריון מסתיים וההפלה נרשמת ברשימת ההמלטות, בלי להיספר כהמלטה.</string>
     <string name="abortion_confirmed">ההפלה אושרה</string>
     <string name="abortion_ruled_out">נשלל</string>
     <string name="title_with_number">%1$s %2$s</string>
@@ -443,9 +465,9 @@
     <string name="calving_choice_dead">עגל שנולד מת</string>
     <string name="calving_choice_dead_hint">נרשם כהמלטה בלי עגל</string>
     <string name="calving_choice_aborted">הפלה</string>
-    <string name="calving_choice_aborted_hint">נרשמת כהמלטה בלי עגל, ולא נספרת</string>
+    <string name="calving_choice_aborted_hint">מופיעה ברשימת ההמלטות, אבל לא נספרת כהמלטה</string>
     <string name="calving_aborted_title">הפלה</string>
-    <string name="calving_aborted_message">הפלה של %1$s תירשם כהמלטה בלי עגל. היא לא נספרת במספר ההמלטות, וההריון של הפרה מסתיים.</string>
+    <string name="calving_aborted_message">הפלה של %1$s תירשם ברשימת ההמלטות. היא לא נספרת במספר ההמלטות, וההריון של הפרה מסתיים.</string>
     <string name="calving_aborted_save">רשום הפלה</string>
     <string name="calving_aborted_saved">ההפלה נרשמה</string>
     <string name="history_calving_dead">המלטה · עגל נולד מת</string>
@@ -474,6 +496,27 @@
     <string name="edit_add_treatment">+ טיפול</string>
     <string name="event_row_on_day">%1$s · %2$s</string>
     <string name="filter_pregnant">הריוניות</string>
+    <!-- Pregnancy check: the action, its window, its results and the filters by them -->
+    <string name="event_pregnancy_check">בדיקת הריון</string>
+    <string name="event_kind_pregnancy_check_hint">בהריון, ריקה או לא ברור</string>
+    <string name="title_pregnancy_check">בדיקת הריון: %1$s</string>
+    <string name="check_result_pregnant">בהריון</string>
+    <string name="check_result_empty">ריקה</string>
+    <string name="check_result_unclear">לא ברור</string>
+    <string name="check_date_label">תאריך הבדיקה</string>
+    <string name="check_result_label">תוצאת הבדיקה</string>
+    <string name="check_effect_confirm">ההריון הרשום יסומן כמאושר.</string>
+    <string name="check_effect_open">יירשם הריון (בלי תאריך המלטה צפוי).</string>
+    <string name="check_effect_end">ההריון הרשום ייסגר.</string>
+    <string name="check_effect_none">רק הבדיקה תירשם.</string>
+    <string name="check_pick_result">בחר תוצאה</string>
+    <string name="check_save">רשום בדיקה</string>
+    <string name="check_saved">הבדיקה נרשמה</string>
+    <string name="check_status_done">בוצעה</string>
+    <string name="filter_check_pregnant">בדיקה: בהריון</string>
+    <string name="filter_check_empty">בדיקה: ריקה</string>
+    <string name="filter_check_unclear">בדיקה: לא ברור</string>
+    <string name="filter_not_checked">טרם נבדקו</string>
     <string name="card_nursing">מניקה</string>
     <string name="filter_nursing">מניקות</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
@@ -576,6 +619,18 @@
     <string name="grid_lock_60s">דקה</string>
     <string name="grid_lock_90s">דקה וחצי</string>
     <string name="grid_lock_120s">2 דקות</string>
+    <!-- שורת הגרסה בהגדרות והשורה של בדיקת העדכון (VersionRow) -->
+    <string name="settings_version_title">גרסה</string>
+    <string name="settings_update_hint">לחיצה לבדיקת עדכונים</string>
+    <string name="settings_update_checking">בבדיקה…</string>
+    <string name="settings_update_latest">זו הגרסה העדכנית</string>
+    <string name="settings_update_found">יש גרסה חדשה: %1$s</string>
+    <string name="settings_update_downloading">בהורדה… %1$d%%</string>
+    <string name="settings_update_not_beta">בדיקת עדכונים פועלת רק בגרסה שהופצה לבודקים</string>
+    <string name="settings_update_no_network">אין רשת</string>
+    <string name="settings_update_sign_in">ההתחברות כבודק לא הושלמה</string>
+    <string name="settings_update_cancelled">העדכון בוטל</string>
+    <string name="settings_update_failed">בדיקת העדכונים נכשלה</string>
     <!-- the button "hide the animals that were seen" of the grid -->
     <string name="grid_hide_seen">הסתר את מי שנראה</string>
     <string name="grid_show_all">הצג את כולם</string>

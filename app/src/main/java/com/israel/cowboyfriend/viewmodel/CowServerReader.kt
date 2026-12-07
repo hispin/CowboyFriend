@@ -7,15 +7,18 @@ import com.israel.cowboyfriend.DB.CowDto
 import com.israel.cowboyfriend.DB.EventRowDto
 import com.israel.cowboyfriend.DB.TreatmentRowDto
 import com.israel.cowboyfriend.classes.CalvingDifficulty
+import com.israel.cowboyfriend.classes.CalvingOutcome
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.FarmAccess
 import com.israel.cowboyfriend.classes.Mom
+import com.israel.cowboyfriend.classes.PregnancyCheck
 import com.israel.cowboyfriend.classes.Treatment
 import com.israel.cowboyfriend.global.CowExtras
 import com.israel.cowboyfriend.global.parseTimestampMillis
 import com.israel.cowboyfriend.global.toCalving
 import com.israel.cowboyfriend.global.toEvent
 import com.israel.cowboyfriend.global.toTreatment
+import com.israel.cowboyfriend.offline.EventJson
 import com.israel.cowboyfriend.offline.FarmScope
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
@@ -103,6 +106,18 @@ class CowServerReader {
         Log.d("Events", "the events were read: ${rows.size} rows")
         val byAnimal = rows.mapNotNull { it.toEvent() }.groupBy { it.animalId }
         for (cow in cows) cow.events = byAnimal[cow.id]?.sortedByDescending { it.openedAt } ?: emptyList()
+        keepWaitingChecks(cows)
+    }
+
+    //a pregnancy check that did not reach the server (for example pregnancy_check.sql was not run yet) stays on its animal
+    private fun keepWaitingChecks(cows: List<Cow>) {
+        val byId = cows.associateBy { it.id }
+        for (op in db.ops(withFailed = true).filter { it.type == SyncEngine.OP_EVENT_SAVE }) {
+            val check = runCatching { EventJson.fromJson(op.payload.getJSONObject("event")) }.getOrNull() as? PregnancyCheck ?: continue
+            val of = op.payload.optInt("cowId")
+            val cow = byId[db.resolveId(of) ?: of] ?: continue
+            if (cow.events.none { it.id == check.id }) cow.events = (cow.events + check).sortedByDescending { it.openedAt }
+        }
     }
 
     /**
@@ -159,10 +174,12 @@ class CowServerReader {
             val own = byMother[cow.id] ?: continue
             //the list of the calvings of the mother (the last calving, the hard ones and her calves are worked out from it by the day)
             cow.calvings = own.map { it.toCalving() }
-            val last = own.maxByOrNull { parseTimestampMillis(it.calved_at) ?: 0L } ?: continue
+            //an abortion is in the list but it is not a calving: it is not the last calving and not a hard one
+            val calved = own.filter { CalvingOutcome.fromStored(it.calf_outcome) != CalvingOutcome.ABORTED }
+            val last = calved.maxByOrNull { parseTimestampMillis(it.calved_at) ?: 0L } ?: continue
             cow.lastCalvingAt = parseTimestampMillis(last.calved_at)
             cow.lastCalvingDifficulty = last.difficulty
-            cow.hardCalvings = own.count { CalvingDifficulty.isHard(it.difficulty) }
+            cow.hardCalvings = calved.count { CalvingDifficulty.isHard(it.difficulty) }
         }
     }
 

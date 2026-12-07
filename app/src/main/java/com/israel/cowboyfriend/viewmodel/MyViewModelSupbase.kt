@@ -573,6 +573,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 fields.put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
                 fields.put("cow_type", cow.cowType ?: JSONObject.NULL)
                 fields.put("comment", cow.comment ?: JSONObject.NULL)
+                //the number of the animal is sent only when it was fixed in the window
+                if (cow.number != null && cow.number != db.getCow(id)?.number) fields.put("number", cow.number)
                 //the number of calvings is sent only when it was changed in the window
                 if (cow is Mom && cow.calvingsChanged) fields.put("num_of_calvings", cow.num_of_calvings ?: JSONObject.NULL)
                 //the location is sent only when it was updated in the window
@@ -725,7 +727,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         cow.events = (listOf(event) + cow.events).sortedByDescending { it.openedAt }
         val becameCorpse = event is Death && !cow.isCorpse
         if (becameCorpse) cow.isCorpse = true
-        commitEventChange(cow, listOf(event) + migrated, before, becameCorpse, cowRepositoryCallback)
+        //a pregnancy check also changes the pregnancy; those changes are sent first, so they arrive also when the server cannot take the check yet
+        commitEventChange(cow, migrated + com.israel.cowboyfriend.classes.PregnancyChecks.effects(cow, event, now, currentEmail()) + event, before, becameCorpse, cowRepositoryCallback)
     }
 
     /**
@@ -952,9 +955,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         val counted = outcome != CalvingOutcome.ABORTED
         val newCount = (cow.num_of_calvings ?: 0) + if (counted) 1 else 0
         cow.num_of_calvings = newCount
-        cow.lastCalvingAt = now
-        cow.lastCalvingDifficulty = difficulty
-        if (CalvingDifficulty.isHard(difficulty)) cow.hardCalvings++
+        //an abortion is in the list but it is not a calving: it is not the last calving and not a hard one
+        if (counted) { cow.lastCalvingAt = now; cow.lastCalvingDifficulty = difficulty; if (CalvingDifficulty.isHard(difficulty)) cow.hardCalvings++ }
         //a calf born dead and an abortion have no row in the herd: the calving is in the list of the mother without a calf
         cow.calvings = cow.calvings + Calving(
             motherId = cow.id, calvedAt = now, difficulty = difficulty, outcome = outcome,
@@ -977,14 +979,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
      */
     fun dbReplaceCowImage(cowId: Int, file: File, callback: (CowImageReplaceResult) -> Unit) {
         val cow = cowsDetails?.firstOrNull { it.id == cowId } ?: db.getCow(cowId)
-        val copy = if (cow == null) null else runCatching {
-            val folder = File(getApplication<Application>().filesDir, "offline_images").apply { mkdirs() }
-            File(folder, UUID.randomUUID().toString() + ".jpg").also { file.copyTo(it, overwrite = true) }
-        }.onFailure { Log.e("Offline", "the picture was not copied", it) }.getOrNull()
-        if (cow == null || copy == null) {
-            callback(CowImageReplaceResult(ok = false, oldDeleted = false))
-            return
-        }
+        //the reason of a failure is told to the user (with the short text of the error) and written to the log, so it can be found
+        if (cow == null) return callback(CowImageReplaceResult.noCow(cowId, cowsDetails?.size))
+        val copy = CowImageFiles.copyFile(file, getApplication()).getOrElse { return callback(CowImageReplaceResult.copyFailed(it)) }
         cow.image_url = copy.absolutePath
         cow.pendingSync = true
         db.saveCow(cow)

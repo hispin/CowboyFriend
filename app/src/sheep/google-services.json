@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "300186387784",
+    "project_id": "sheep-friend",
+    "storage_bucket": "sheep-friend.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:300186387784:android:4998d30ee2282f094a1f7d",
+        "android_client_info": {
+          "package_name": "com.israel.cowboyfriend.sheep"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfe4H3_5EoNjpKwIXtvYHhPfFNrxaf0Qc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

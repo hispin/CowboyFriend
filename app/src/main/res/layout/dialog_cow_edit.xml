@@ -44,12 +44,28 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- section: the visit -->
+                <!-- section: the number of the animal (it can be fixed here: a tap on the middle of a digit opens the number keyboard) -->
                 <TextView
                     style="@style/Ww.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:text="@string/number_cow" />
+
+                <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+                    android:id="@+id/odoEditNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:elevation="8dp"
+                    app:digitCount="@integer/animal_number_digits" />
+
+                <!-- section: the visit -->
+                <TextView
+                    style="@style/Ww.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
                     android:text="@string/edit_section_visit" />
 
                 <LinearLayout

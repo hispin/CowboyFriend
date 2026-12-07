@@ -100,9 +100,22 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
             fragment = this,
             mothers = mothers,
             voice = voice,
-            onPicked = { chosen -> setMother(chosen) },
+            onPicked = { chosen -> onMotherPicked(chosen) },
             onCancel = { if (!motherDecided) dismissAllowingStateLoss() }
         ).show()
+    }
+
+    //a mother was picked from the button of the list: the result of the calving is asked first (a live calf opens this screen again with her,
+    //a calf born dead and an abortion are recorded without a calf, see CowEventDialogs). "unknown" is a live calf, so the screen stays
+    private fun onMotherPicked(chosen: Cow?) {
+        val model = viewModel
+        val host = activity
+        if (chosen == null || model == null || host == null) {
+            setMother(chosen)
+            return
+        }
+        dismissAllowingStateLoss()
+        com.israel.cowboyfriend.UI.events.CowEventDialogs(host, model).showCalvingChoice(chosen)
     }
 
     //the mother is decided (a cow, or null for unknown): she is shown, and "with the mother" is for a known mother only
@@ -144,7 +157,7 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         }
     }
 
-    override fun createCow(imagePath: String, common: Common): Cow? {
+    override fun createCow(imagePath: String?, common: Common): Cow? {
         //the birth weight is not a must: nothing (or 0 on the odometer) is no weighing
         val birthWeight = Weighings.parseKg(birthWeightField?.text)
         val now = System.currentTimeMillis()

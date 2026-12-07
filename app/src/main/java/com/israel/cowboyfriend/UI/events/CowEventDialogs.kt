@@ -80,6 +80,7 @@ class CowEventDialogs(
         if (!cow.isCorpse) {
             //a pregnant mother: "calving" is the first action, with the same choice as the calving row of the event menu
             if (cow is Mom && PregnancyEvents.isPregnant(cow)) rows.add(PickRow(R.drawable.ic_chip_cow, R.string.event_calving, R.string.event_kind_calving_hint) { showCalvingChoice(cow) })
+            if (cow is Mom) rows.add(PickRow(R.drawable.ic_chip_check, R.string.event_pregnancy_check, R.string.event_kind_pregnancy_check_hint) { PregnancyCheckDialog(activity, viewModel, this).show(cow) })
             rows.add(PickRow(R.drawable.ic_chip_health, R.string.action_event, R.string.action_event_hint) { showAddEvent(cow) })
             rows.add(PickRow(R.drawable.ic_chip_note, R.string.action_treatment, R.string.action_treatment_hint) { showAddTreatment(cow) })
             //a calf that is not weaned yet: "weaned" (its mother stops being a calving mother)
@@ -98,8 +99,7 @@ class CowEventDialogs(
             if (stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF || stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BULL) {
                 rows.add(PickRow(R.drawable.ic_chip_cow, R.string.action_castrate, R.string.action_castrate_hint) { confirmStage(cow, com.israel.cowboyfriend.global.CowLabels.TYPE_STEER) })
             }
-            //fixing the status: for an animal that was already in the herd, or a mistake
-            rows.add(PickRow(R.drawable.ic_chip_note, R.string.action_fix_status, R.string.action_fix_status_hint) { showFixStatus(cow) })
+            rows.add(PickRow(R.drawable.ic_chip_note, R.string.action_fix_status, R.string.action_fix_status_hint) { showFixStatus(cow) }) //for a mistake, or an animal that was already in the herd
             //any living animal can leave the herd (sold, given away...): it is taken out of the list
             rows.add(PickRow(R.drawable.ic_chip_warning, R.string.action_leave_herd, R.string.action_leave_herd_hint) { showLeaveHerd(cow) })
         }
@@ -268,8 +268,8 @@ class CowEventDialogs(
     }
 
     // ----- a calving -----
-    //what was born: a live calf (the new cow screen registers it, with the mother already chosen), a dead calf or an abortion (a calving without a calf)
-    private fun showCalvingChoice(cow: Cow) {
+    //what was born: a live calf (the new cow screen registers it, with the mother already chosen), a dead calf or an abortion (a calving without a calf); public: the "calving" button of the list opens it too
+    fun showCalvingChoice(cow: Cow) {
         val id = cow.id ?: return
         showPicker(
             activity.getString(R.string.calving_choice_title, numberOf(cow)),

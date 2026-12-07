@@ -80,9 +80,9 @@ class SyncEngine(private val db: LocalDb) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                //the server misses a later script (pastures.sql, weighings.sql, cow_pasture.sql, treatment_pest_control.sql, groups.sql): it is put aside as failed at once, the
+                //the server misses a later script (pastures.sql, weighings.sql, cow_pasture.sql, treatment_pest_control.sql, groups.sql, pregnancy_check.sql): put aside as failed at once, the
                 //changes behind it (a cow, an event) are sent; it is sent when the script ran and the failed changes are tried again
-                if (e is RestException && (CowPasture.isMissingColumn(e) || CowGroupLink.isMissingColumn(e) || e.message?.contains("treatments_type_check") == true || (op.type.startsWith("pasture_") || op.type.startsWith("weighing_") || op.type.startsWith("group_")) && (e.statusCode == 404 || e.message?.contains("PGRST205") == true))) {
+                if (e is RestException && (CowPasture.isMissingColumn(e) || CowGroupLink.isMissingColumn(e) || e.message?.contains("treatments_type_check") == true || e.message?.contains("events_type_check") == true ||(op.type.startsWith("pasture_") || op.type.startsWith("weighing_") || op.type.startsWith("group_")) && (e.statusCode == 404 || e.message?.contains("PGRST205") == true))) {
                     Log.w(TAG, "the server misses a script for ${op.type}, it waits as failed", e)
                     db.markAttempt(op.seq, e.message, 1)
                     continue
@@ -209,7 +209,7 @@ class SyncEngine(private val db: LocalDb) {
 
         //2: the row. a row with the same picture is the same cow (the first try may have reached the server)
         if (stage() < 2) {
-            var serverId = imageUrl?.let { findIdByImageUrl(client, it) }
+            var serverId = if (imageUrl != null) findIdByImageUrl(client, imageUrl) else CowWithoutPhoto.findId(client, cow)
             if (serverId == null) {
                 val dto = CowDto(
                     number = cow.number, number_mom = cow.number_mom, gender = cow.gender, image_url = imageUrl,

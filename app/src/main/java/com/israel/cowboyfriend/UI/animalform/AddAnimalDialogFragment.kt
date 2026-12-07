@@ -286,7 +286,10 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
 
     // ----- the save -----
 
-    override fun createCow(imagePath: String, common: Common): Cow? {
+    //an added animal is not saved without its number
+    override val numberIsRequired: Boolean = true
+
+    override fun createCow(imagePath: String?, common: Common): Cow? {
         val now = System.currentTimeMillis()
         val typeIndex = selectedTypeIndex()
         val isMom = CowLabels.isFemaleBreeder(typeIndex)

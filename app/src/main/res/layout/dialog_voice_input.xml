@@ -76,6 +76,47 @@
             android:textColor="@color/ww_iron"
             android:textSize="22sp" />
 
+        <!-- yes / no of the confirmation of a number (VoiceConfirmDialog shows it); hidden while listening -->
+        <LinearLayout
+            android:id="@+id/llVoiceAnswer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnVoiceYes"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/shape_ww_btn_rect_brass"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="@string/voice_yes"
+                android:textColor="@color/ww_iron"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/btnVoiceNo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:elevation="4dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="@string/voice_no"
+                android:textColor="@color/ww_ink"
+                android:textSize="22sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/btnVoiceCancel"
             android:layout_width="wrap_content"

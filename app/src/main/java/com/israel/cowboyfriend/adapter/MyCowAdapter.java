@@ -226,7 +226,11 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
             if((typeIndex == CowLabels.TYPE_FIRST_COW || typeIndex == CowLabels.TYPE_COW) && !item.isCorpse()){
                 //the number of calvings is a field of a mother
                 Integer calvings = item instanceof Mom ? ((Mom) item).getNum_of_calvings() : null;
-                tvCalvings.setText(context.getString(R.string.card_calvings, calvings != null ? calvings : 0));
+                String calvingsText = context.getString(R.string.card_calvings, calvings != null ? calvings : 0);
+                //abortions are in the list of the calvings but they are not calvings: their number is shown next to the number of calvings, only when there is one
+                int abortions = item instanceof Mom ? ((Mom) item).abortionsCount() : 0;
+                if(abortions > 0) calvingsText += context.getString(R.string.card_abortions_suffix, abortions);
+                tvCalvings.setText(calvingsText);
                 tvCalvings.setVisibility(View.VISIBLE);
             }else{
                 tvCalvings.setVisibility(View.GONE);
@@ -354,8 +358,10 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                     () -> listener.onItemClick(item, NONE_TYPE, position, ACTION_SHOW_HISTORY_TYPE),
                     () -> listener.onItemClick(item, NONE_TYPE, position, ACTION_ADD_EVENT_TYPE));
 
-            //the photo opens the large picture, the pencil badge and the rest of the card open the edit window
-            ivCowImg.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_SHOW_LARGE_TYPE));
+            //the photo opens the large picture (an animal without one: the window that takes a picture), the pencil badge and the rest of the card
+            //open the edit window
+            ivCowImg.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,
+                    item.getImage_url() == null ? ACTION_TAKE_PHOTO_TYPE : ACTION_SHOW_LARGE_TYPE));
             showImage(item, ivCowImg);
 
             View.OnClickListener editListener = view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_EDIT_COW_TYPE);
@@ -432,6 +438,8 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                         .override(240, 240)
                         .dontAnimate()
                         .circleCrop()
+                        //an animal that was saved without a picture
+                        .fallback(R.drawable.ic_no_photo)
                         .into(ivCowImg);
             } catch(Exception e1) {
                 Log.e("MyCowAdapter", "the picture of the cow was not shown", e1);

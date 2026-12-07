@@ -35,9 +35,14 @@ class Mom(
 
     //the calvings that are known: the ones before it came to the herd and the ones of the list. the field num_of_calvings is still the
     //number that the table holds and that the screens show; this is the number that will replace it when the list is complete
-    fun totalCalvings(): Int = (calvingsBeforeArrival ?: 0) + calvings.size
+    //an abortion is in the list (the history of the female) but it is not a calving, so it is not counted here
+    fun totalCalvings(): Int = (calvingsBeforeArrival ?: 0) + calvings.count { it.outcome != CalvingOutcome.ABORTED }
+
+    //how many abortions the list holds: the card shows it next to the number of calvings, and it is never part of that number
+    fun abortionsCount(): Int = calvings.count { it.outcome == CalvingOutcome.ABORTED }
 
     //true when the animal calved at least once: the number of calvings that the table holds, or the calvings that are known
+    //(an abortion alone does not make a heifer a cow)
     fun hasCalved(): Boolean = (num_of_calvings ?: 0) > 0 || totalCalvings() > 0
 
     //a heifer (a first-cow): a mother that did not calve yet. it stays a [Mom] when it calves (the class does not change), only this answer does
@@ -74,11 +79,11 @@ class Mom(
         return false
     }
 
-    //the last calving of the list (the latest day), null when the list is empty
-    fun lastCalving(): Calving? = calvings.maxByOrNull { it.calvedAt }
+    //the last calving of the list (the latest day), null when the list holds no calving; an abortion is not a calving
+    fun lastCalving(): Calving? = calvings.filter { it.outcome != CalvingOutcome.ABORTED }.maxByOrNull { it.calvedAt }
 
-    //how many of the calvings of the list were hard (a hard pull or worse)
-    fun hardCalvingsInList(): Int = calvings.count { it.isHard() }
+    //how many of the calvings of the list were hard (a hard pull or worse); an abortion is not counted
+    fun hardCalvingsInList(): Int = calvings.count { it.outcome != CalvingOutcome.ABORTED && it.isHard() }
 
     /**
      * the ids of all the calves of this mother, from all her calvings: the way from a mother to her calves (the calf is found in the

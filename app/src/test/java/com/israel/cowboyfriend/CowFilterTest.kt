@@ -29,9 +29,13 @@ class CowFilterTest {
     }
 
     @Test
-    fun theMenuOfTheCowsHasFiveKindsInThisOrder() {
+    fun theMenuOfTheCowsHasTheKindsAndThenThePregnancyChecks() {
         assertEquals(
-            listOf(CowFilter.NURSING, CowFilter.PREGNANT, CowFilter.HEIFER, CowFilter.FIRST_COW, CowFilter.EMPTY_COW),
+            listOf(
+                CowFilter.NURSING, CowFilter.PREGNANT, CowFilter.HEIFER, CowFilter.FIRST_COW, CowFilter.EMPTY_COW,
+                //by the pregnancy check
+                CowFilter.CHECK_PREGNANT, CowFilter.CHECK_EMPTY, CowFilter.CHECK_UNCLEAR, CowFilter.NOT_CHECKED
+            ),
             CowFilter.optionsOf(FilterGroup.COWS)
         )
     }
@@ -45,8 +49,9 @@ class CowFilterTest {
 
     @Test
     fun heifersAndFirstCowsAreByTheirStage() {
-        assertEquals(listOf(CowFilter.HEIFER), shownBy(animal("עגלת גידול")))
-        assertEquals(listOf(CowFilter.FIRST_COW), shownBy(animal("מבכירה")))
+        //a female that was not checked is also among the not checked
+        assertEquals(listOf(CowFilter.HEIFER, CowFilter.NOT_CHECKED), shownBy(animal("עגלת גידול")))
+        assertEquals(listOf(CowFilter.FIRST_COW, CowFilter.NOT_CHECKED), shownBy(animal("מבכירה")))
     }
 
     @Test

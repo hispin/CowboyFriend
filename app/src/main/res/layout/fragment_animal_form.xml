@@ -124,14 +124,42 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <de.hdodenhof.circleimageview.CircleImageView
-                    android:id="@+id/ciTakePicture"
-                    style="@style/button_style"
-                    android:layout_width="108dp"
-                    android:layout_height="108dp"
-                    android:elevation="8dp"
-                    android:src="@drawable/ic_camera_badge"
-                    app:civ_border_width="0dp" />
+                <!-- the camera, and under it the small button of choosing the picture from the gallery -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <de.hdodenhof.circleimageview.CircleImageView
+                        android:id="@+id/ciTakePicture"
+                        style="@style/button_style"
+                        android:layout_width="108dp"
+                        android:layout_height="108dp"
+                        android:elevation="8dp"
+                        android:src="@drawable/ic_camera_badge"
+                        app:civ_border_width="0dp" />
+
+                    <TextView
+                        android:id="@+id/btnPickPicture"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/shape_ww_btn_rect_sand"
+                        android:drawablePadding="6dp"
+                        android:elevation="4dp"
+                        android:fontFamily="@font/heebo_bold"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingTop="7dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="7dp"
+                        android:text="@string/pick_from_gallery"
+                        android:textColor="@color/ww_ink"
+                        android:textSize="14sp"
+                        app:drawableStartCompat="@drawable/ic_dialog_gallery"
+                        app:drawableTint="@color/ww_ink" />
+                </LinearLayout>
 
                 <ImageView
                     android:id="@+id/ivTakePicture"
@@ -168,7 +196,7 @@
                 android:layout_marginTop="26dp"
                 android:text="@string/number_cow" />
 
-            <!-- the number: the voice button and the 3-digit odometer (the hidden field holds the value that the voice writes to) -->
+            <!-- the number: the voice button and the 5-digit odometer (the hidden field holds the value that the voice writes to) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -363,6 +391,22 @@
                 tools:ignore="RtlSymmetry" />
 
             <!-- the save button, centered; clipChildren is off so its shadow is not cut -->
+            <!-- a quiet note while there is no picture: saving is allowed (PhotoField shows and hides it) -->
+            <TextView
+                android:id="@+id/tvNoPhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:drawablePadding="6dp"
+                android:fontFamily="@font/heebo_medium"
+                android:gravity="center"
+                android:text="@string/no_photo_yet"
+                android:textColor="@color/ww_ink_soft"
+                android:textSize="15sp"
+                app:drawableStartCompat="@drawable/ic_card_camera"
+                app:drawableTint="@color/ww_ink_soft" />
+
             <FrameLayout
                 android:layout_width="100dp"
                 android:layout_height="100dp"

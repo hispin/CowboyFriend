@@ -1,8 +1,10 @@
 package com.israel.cowboyfriend.UI
 
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.classes.CheckResult
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Mom
+import com.israel.cowboyfriend.classes.PregnancyChecks
 import com.israel.cowboyfriend.classes.PregnancyEvents
 import com.israel.cowboyfriend.global.CowIssues
 import com.israel.cowboyfriend.global.CowLabels
@@ -31,6 +33,12 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
     HEIFER(FilterGroup.COWS, R.string.filter_heifers),
     FIRST_COW(FilterGroup.COWS, R.string.filter_first_cows),
     EMPTY_COW(FilterGroup.COWS, R.string.filter_empty_cows),
+
+    //by the pregnancy check of the present round (see PregnancyChecks.current): its result, or no check yet
+    CHECK_PREGNANT(FilterGroup.COWS, R.string.filter_check_pregnant),
+    CHECK_EMPTY(FilterGroup.COWS, R.string.filter_check_empty),
+    CHECK_UNCLEAR(FilterGroup.COWS, R.string.filter_check_unclear),
+    NOT_CHECKED(FilterGroup.COWS, R.string.filter_not_checked),
 
     //bulls: a bull (breeding), and a steer (castrated)
     BULL(FilterGroup.BULLS, R.string.filter_breeding_bulls),
@@ -61,6 +69,11 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
             HEIFER -> stage == CowLabels.TYPE_HEIFER
             FIRST_COW -> stage == CowLabels.TYPE_FIRST_COW
             EMPTY_COW -> stage == CowLabels.TYPE_COW && !cow.isCorpse && !cow.isNursing && !PregnancyEvents.isPregnant(cow)
+            CHECK_PREGNANT -> !cow.isCorpse && PregnancyChecks.current(cow)?.result == CheckResult.PREGNANT
+            CHECK_EMPTY -> !cow.isCorpse && PregnancyChecks.current(cow)?.result == CheckResult.EMPTY
+            CHECK_UNCLEAR -> !cow.isCorpse && PregnancyChecks.current(cow)?.result == CheckResult.UNCLEAR
+            //every living mother (also a young one) that has no check in the present round
+            NOT_CHECKED -> PregnancyChecks.canCheck(cow) && PregnancyChecks.current(cow) == null
             BULL -> stage == CowLabels.TYPE_BULL
             STEER -> stage == CowLabels.TYPE_STEER
         }

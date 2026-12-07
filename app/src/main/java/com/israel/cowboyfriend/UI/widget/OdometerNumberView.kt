@@ -7,19 +7,28 @@ import android.graphics.Outline
 import android.view.ViewOutlineProvider
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.text.InputType
 import android.util.AttributeSet
 import android.view.GestureDetector
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.israel.cowboyfriend.R
 
 /**
- * 3-digit odometer style number input. Tap the upper half of a digit to raise it, the lower half to
- * lower it, or drag a digit up / down. [setNumber] updates the digits without firing the callback.
+ * Odometer style number input (5 digits for the number of an animal, fewer for a weight or a number of calvings). Tap the upper third of a digit to raise it, the lower third to
+ * lower it, or drag a digit up / down. Tap the middle of a digit and the number keyboard opens: the number is typed at once, no need to
+ * turn digit after digit (the view is its own input of the keyboard, so every screen that has an odometer gets it).
+ * [setNumber] updates the digits without firing the callback.
  */
 class OdometerNumberView @JvmOverloads constructor(
     context: Context,
@@ -29,7 +38,7 @@ class OdometerNumberView @JvmOverloads constructor(
 
     var onNumberChanged: ((Int) -> Unit)? = null
 
-    //number of digit tiles, read from app:digitCount (3 for the cow number, 2 for the number of calvings)
+    //number of digit tiles, read from app:digitCount (5 for the number of an animal, 2 for the number of calvings)
     private val digitCount: Int = context.obtainStyledAttributes(attrs, R.styleable.OdometerNumberView).let {
         val count = it.getInt(R.styleable.OdometerNumberView_digitCount, 3)
         it.recycle()
@@ -105,9 +114,15 @@ class OdometerNumberView @JvmOverloads constructor(
         }
 
         //tap on the upper half of a tile raises the digit, on the lower half lowers it
+        //(changed: the middle third of the tile opens the keyboard, the upper third raises and the lower third lowers)
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             if (activeTile < 0) return false
-            step(activeTile, if (e.y < height / 2f) 1 else -1)
+            val inTile = (e.y - pad) / tileH
+            when {
+                inTile < 1f / 3 -> step(activeTile, 1)
+                inTile > 2f / 3 -> step(activeTile, -1)
+                else -> openKeyboard()
+            }
             return true
         }
 
@@ -127,6 +142,16 @@ class OdometerNumberView @JvmOverloads constructor(
             return true
         }
     })
+
+    //true from the moment the keyboard opens until the first typed digit: that digit starts a new number
+    private var freshTyping = false
+
+    //the frame is lit (brass) while the keyboard types into the odometer
+    private val typingEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f * density
+        color = ContextCompat.getColor(context, R.color.ww_brass_light)
+    }
 
     init {
         isClickable = true
@@ -161,6 +186,98 @@ class OdometerNumberView @JvmOverloads constructor(
         userTouched = true
         invalidate()
         onNumberChanged?.invoke(number)
+    }
+
+    // ----- typing on the number keyboard -----
+
+    //opens the number keyboard. the view takes the focus only now (not before), so a form that has an odometer does not scroll to it when it opens
+    private fun openKeyboard() {
+        isFocusableInTouchMode = true
+        requestFocus()
+        freshTyping = true
+        invalidate()
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.restartInput(this)
+        imm.showSoftInput(this, 0)
+    }
+
+    private fun closeKeyboard() {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(windowToken, 0)
+        clearFocus()
+    }
+
+    //a typed digit (the first one starts a new number) or a deleted one; reports the new number like a step does
+    private fun typeDigit(digit: Int) {
+        showDigits(OdometerSteps.type(number, digit, freshTyping, digitCount, maxNumber))
+        freshTyping = false
+        afterTyping()
+    }
+
+    private fun deleteDigit() {
+        showDigits(OdometerSteps.backspace(number))
+        freshTyping = false
+        afterTyping()
+    }
+
+    private fun afterTyping() {
+        userTouched = true
+        invalidate()
+        onNumberChanged?.invoke(number)
+    }
+
+    override fun onCheckIsTextEditor() = true
+
+    //the keyboard is a number keyboard; whatever it sends (text, key events or a delete) becomes a digit or a deleted digit, the rest is ignored
+    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
+        outAttrs.inputType = InputType.TYPE_CLASS_NUMBER
+        outAttrs.imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
+        return object : BaseInputConnection(this, false) {
+            override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+                text?.filter { it in '0'..'9' }?.forEach { typeDigit(it - '0') }
+                return true
+            }
+
+            override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
+                deleteDigit()
+                return true
+            }
+
+            override fun sendKeyEvent(event: KeyEvent): Boolean {
+                if (event.action != KeyEvent.ACTION_DOWN) return true
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_DEL -> deleteDigit()
+                    KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> closeKeyboard()
+                    in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> typeDigit(event.keyCode - KeyEvent.KEYCODE_0)
+                }
+                return true
+            }
+
+            //the "done" key of the keyboard
+            override fun performEditorAction(editorAction: Int): Boolean {
+                closeKeyboard()
+                return true
+            }
+        }
+    }
+
+    //the back key while typing closes the keyboard and puts the lit frame out (and does not close the window of the form)
+    override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && isFocused && isFocusableInTouchMode) {
+            if (event.action == KeyEvent.ACTION_UP) closeKeyboard()
+            return true
+        }
+        return super.onKeyPreIme(keyCode, event)
+    }
+
+    //when the keyboard goes (the focus moves away) the view stops taking the focus, and the lit frame goes out
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        if (!gainFocus) {
+            isFocusableInTouchMode = false
+            freshTyping = false
+        }
+        invalidate()
     }
 
     //index of the tile under x, or -1 when the touch is on the frame border
@@ -198,6 +315,8 @@ class OdometerNumberView @JvmOverloads constructor(
         tileRect.inset(frameEdgePaint.strokeWidth / 2, frameEdgePaint.strokeWidth / 2)
         canvas.drawRoundRect(tileRect, frameRadius, frameRadius, framePaint)
         canvas.drawRoundRect(tileRect, frameRadius, frameRadius, frameEdgePaint)
+        //typing mode: the frame is lit
+        if (isFocused && isFocusableInTouchMode) canvas.drawRoundRect(tileRect, frameRadius, frameRadius, typingEdgePaint)
 
         digitPaint.color = ContextCompat.getColor(context, R.color.ww_iron)
         digitPaint.alpha = if (userTouched) 255 else 110

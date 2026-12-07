@@ -10,6 +10,8 @@ import com.israel.cowboyfriend.classes.Injury
 import com.israel.cowboyfriend.classes.MedicalProblem
 import com.israel.cowboyfriend.classes.Pregnancy
 import com.israel.cowboyfriend.classes.SuspectedAbortion
+import com.israel.cowboyfriend.classes.CheckResult
+import com.israel.cowboyfriend.classes.PregnancyCheck
 import com.israel.cowboyfriend.classes.TreatmentType
 
 /**
@@ -31,6 +33,15 @@ object EventLabels {
         is Death -> context.getString(R.string.event_death)
         is Pregnancy -> context.getString(R.string.event_pregnancy)
         is SuspectedAbortion -> context.getString(R.string.event_suspected_abortion)
+        //the result is a part of the name, so the card and the history show it at a glance: "pregnancy check: empty"
+        is PregnancyCheck -> context.getString(R.string.title_pregnancy_check, context.getString(checkResultName(event.result)))
+    }
+
+    //the name of a result of a pregnancy check
+    fun checkResultName(result: CheckResult): Int = when (result) {
+        CheckResult.PREGNANT -> R.string.check_result_pregnant
+        CheckResult.EMPTY -> R.string.check_result_empty
+        CheckResult.UNCLEAR -> R.string.check_result_unclear
     }
 
     //the name of the kind of an event (a medical problem is "medical problem", whatever the problem is)
@@ -60,6 +71,8 @@ object EventLabels {
             is Attack -> predatorLabel(context, event.predator)?.let { parts.add(it) }
             is Death -> event.cause?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
             is MedicalProblem -> event.diagnosis?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+            //the result is in the title already
+            is PregnancyCheck -> {}
         }
         event.description?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
         return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")

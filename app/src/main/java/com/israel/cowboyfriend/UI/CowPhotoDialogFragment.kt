@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,17 +13,22 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.signature.ObjectKey
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.CowImageReplaceResult
 import com.israel.cowboyfriend.global.DialogSizing
+import com.israel.cowboyfriend.global.GalleryPicture
 import com.israel.cowboyfriend.global.shareImageFile
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
@@ -48,6 +54,8 @@ class CowPhotoDialogFragment : DialogFragment() {
     private var ivBusy: ImageView? = null
     private var tvNotice: TextView? = null
     private var btnTake: View? = null
+    private var btnGallery: View? = null
+    private var btnPickOther: View? = null
     private var llActions: View? = null
     private var btnReplace: View? = null
     private var btnShare: View? = null
@@ -56,6 +64,9 @@ class CowPhotoDialogFragment : DialogFragment() {
 
     //the camera app writes the picture to the file of the uri; the answer only tells if it did
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken -> onCameraResult(taken) }
+
+    //a picture chosen from the gallery (the picker of Android, no permission); null = the picker was closed without a choice
+    private val pickPicture = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { chosen -> chosen?.let { onGalleryResult(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +86,8 @@ class CowPhotoDialogFragment : DialogFragment() {
         ivBusy = view.findViewById(R.id.ivCowPhotoBusy)
         tvNotice = view.findViewById(R.id.tvCowPhotoNotice)
         btnTake = view.findViewById(R.id.btnCowPhotoTake)
+        btnGallery = view.findViewById(R.id.btnCowPhotoGallery)
+        btnPickOther = view.findViewById(R.id.btnCowPhotoPickOther)
         llActions = view.findViewById(R.id.llCowPhotoActions)
         btnReplace = view.findViewById(R.id.btnCowPhotoReplace)
         btnShare = view.findViewById(R.id.btnCowPhotoShare)
@@ -90,6 +103,9 @@ class CowPhotoDialogFragment : DialogFragment() {
         view.findViewById<View>(R.id.flCowPhotoArea).setOnClickListener { if (!busy && photoFile == null) openCamera() }
         btnTake?.setOnClickListener { openCamera() }
         btnRetake?.setOnClickListener { openCamera() }
+        //the gallery: from the empty state, or instead of retaking when a picture is already shown
+        btnGallery?.setOnClickListener { openGallery() }
+        btnPickOther?.setOnClickListener { openGallery() }
         btnShare?.setOnClickListener { photoFile?.let { shareImageFile(it, requireActivity()) } }
         btnReplace?.setOnClickListener { replacePhoto() }
 
@@ -126,6 +142,39 @@ class CowPhotoDialogFragment : DialogFragment() {
         }
     }
 
+    //opens the picker of the gallery (images only)
+    private fun openGallery() {
+        if (busy) return
+        hideNotice()
+        try {
+            pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (ex: ActivityNotFoundException) {
+            showNotice(R.string.gallery_picture_failed)
+        }
+    }
+
+    /**
+     * a picture was chosen from the gallery: it is turned to a jpeg file of the cache folder (like a taken picture) and replaces
+     * the previous picture of this window. the window is busy while the picture is read, so nothing else can be pressed
+     */
+    private fun onGalleryResult(source: Uri) {
+        val ctx = context ?: return
+        busy = true
+        updateState()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val file = GalleryPicture.toJpegFile(ctx, source)
+            busy = false
+            if (file != null) {
+                photoFile?.delete()
+                photoFile = file
+                showPhoto()
+            } else {
+                showNotice(R.string.gallery_picture_failed)
+            }
+            updateState()
+        }
+    }
+
     //the camera closed: a taken picture replaces the previous one of this window, a cancel keeps what the window had
     private fun onCameraResult(taken: Boolean) {
         val file = pendingFile
@@ -157,13 +206,14 @@ class CowPhotoDialogFragment : DialogFragment() {
         ivPhoto?.visibility = if (hasPhoto) View.VISIBLE else View.GONE
         llEmpty?.visibility = if (!hasPhoto && !busy) View.VISIBLE else View.GONE
         btnTake?.visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        btnGallery?.visibility = if (hasPhoto) View.GONE else View.VISIBLE
         llActions?.visibility = if (hasPhoto) View.VISIBLE else View.GONE
 
         ivBusy?.visibility = if (busy) View.VISIBLE else View.GONE
         (ivBusy?.drawable as? Animatable)?.let { if (busy) it.start() else it.stop() }
         //nothing can be pressed (and the window cannot be closed) while the picture is uploaded
         val enabled = !busy
-        for (button in listOf(btnTake, btnReplace, btnShare, btnRetake, ibClose)) {
+        for (button in listOf(btnTake, btnGallery, btnPickOther, btnReplace, btnShare, btnRetake, ibClose)) {
             button?.isEnabled = enabled
         }
         llActions?.alpha = if (enabled) 1f else 0.5f
@@ -192,7 +242,14 @@ class CowPhotoDialogFragment : DialogFragment() {
                 dismiss()
             } else {
                 updateState()
-                showNotice(R.string.cow_photo_replace_failed)
+                //what failed (the animal is not in the list, or the picture could not be saved on the phone), with the short text of the error
+                val text = when (result.reason) {
+                    CowImageReplaceResult.REASON_COW_NOT_FOUND -> getString(R.string.cow_photo_replace_no_cow, result.detail.orEmpty())
+                    CowImageReplaceResult.REASON_COPY_FAILED -> getString(R.string.cow_photo_replace_no_copy, result.detail.orEmpty())
+                    else -> getString(R.string.cow_photo_replace_failed)
+                }
+                tvNotice?.text = text
+                tvNotice?.visibility = View.VISIBLE
             }
         }
     }
@@ -240,6 +297,8 @@ class CowPhotoDialogFragment : DialogFragment() {
         ivBusy = null
         tvNotice = null
         btnTake = null
+        btnGallery = null
+        btnPickOther = null
         llActions = null
         btnReplace = null
         btnShare = null

@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# the signing keys are secrets, and the signed builds are not code: Android Studio may not add them to git
+KeyStore*
+/app/cattle/
+/app/sheep/
+# the session files of the Kotlin compiler
+.kotlin/

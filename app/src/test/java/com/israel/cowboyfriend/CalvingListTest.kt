@@ -222,4 +222,31 @@ class PurchasedAnimalTest {
         mom.calvings = listOf(Calving(motherId = 9), Calving(motherId = 9))
         assertEquals(5, mom.totalCalvings())
     }
+
+    //an abortion is in the list of the female (so it is shown) but it is not a calving
+    @Test
+    fun anAbortionIsInTheListButIsNotACalving() {
+        val mom = cow("פרה") as Mom
+        mom.calvings = listOf(
+            Calving(motherId = 9, calvedAt = 100L, difficulty = CalvingDifficulty.NONE),
+            Calving(motherId = 9, calvedAt = 200L, difficulty = CalvingDifficulty.HARD_PULL, outcome = CalvingOutcome.ABORTED)
+        )
+        assertEquals(2, mom.calvings.size)
+        assertEquals(1, mom.totalCalvings())
+        assertEquals(1, mom.abortionsCount())
+        //the last calving and the hard ones are not the abortion
+        assertEquals(100L, mom.lastCalving()!!.calvedAt)
+        assertEquals(0, mom.hardCalvingsInList())
+    }
+
+    @Test
+    fun anAbortionAloneDoesNotMakeAHeiferACow() {
+        val mom = cow("פרה") as Mom
+        mom.calvings = listOf(Calving(motherId = 9, outcome = CalvingOutcome.ABORTED))
+        assertEquals(0, mom.totalCalvings())
+        assertEquals(1, mom.abortionsCount())
+        assertFalse(mom.hasCalved())
+        assertTrue(mom.isHeifer())
+        assertNull(mom.lastCalving())
+    }
 }

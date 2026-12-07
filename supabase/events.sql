@@ -24,7 +24,7 @@ create table if not exists public.events (
   id          uuid primary key default gen_random_uuid(),
   ranch_id    uuid not null default public.my_ranch_id() references public.ranches(id),
   animal_id   bigint not null references public."CowDetails"(id) on delete cascade,
-  type        text not null check (type in ('medical_problem', 'injury', 'attack', 'death', 'pregnancy', 'suspected_abortion')),
+  type        text not null check (type in ('medical_problem', 'injury', 'attack', 'death', 'pregnancy', 'suspected_abortion', 'pregnancy_check')), -- pregnancy_check: see pregnancy_check.sql
   status      text not null default 'open' check (status in ('open', 'closed')),
   opened_at   timestamptz not null default now(),
   closed_at   timestamptz,

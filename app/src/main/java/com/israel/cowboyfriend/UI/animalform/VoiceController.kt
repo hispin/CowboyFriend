@@ -3,6 +3,7 @@ package com.israel.cowboyfriend.UI.animalform
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -18,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.widget.VoiceConfirmDialog
 import com.israel.cowboyfriend.UI.widget.VoiceInputDialog
 import com.israel.cowboyfriend.global.AppLanguage
 import com.israel.cowboyfriend.global.VoiceNumbers
@@ -38,6 +40,12 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
     private var target: EditText? = null
     private var isNumber = false
     private var isGender = false
+    //the number of an animal: dictated until "end", then read back and confirmed by a yes
+    private var confirmed = false
+
+    //the open windows of the voice (closed with the screen)
+    private var voiceWindow: VoiceInputDialog? = null
+    private var confirmWindow: VoiceConfirmDialog? = null
 
     //what to do when the permission of the microphone is granted
     private var afterPermission: (() -> Unit)? = null
@@ -68,6 +76,9 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
     }
 
     fun release() {
+        //a window that listens must not stay after the screen
+        voiceWindow?.close()
+        confirmWindow?.close()
         speech?.stop()
         speech?.shutdown()
         speech = null
@@ -92,11 +103,13 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
             override fun onDone(utteranceId: String?) {
                 //the window that listens opens only after a question that expects an answer, not after a plain message (an error)
                 if (utteranceId == QUESTION_ID) startListening()
+                if (utteranceId == CONFIRM_ID) listenForAnswer()
             }
 
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
                 Log.e("TTS", "Speech error: $utteranceId")
+                if (utteranceId == CONFIRM_ID) listenForAnswer()
             }
         })
     }
@@ -105,11 +118,15 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
 
     fun askNumber(text: String, field: EditText?) = ask(text, field, number = true, gender = false)
 
+    /** the number of an animal: the window stays until "end" is said, then the number is read back and taken only after a yes */
+    fun askAnimalNumber(text: String, field: EditText?) = ask(text, field, number = true, gender = false, confirm = true)
+
     fun askGender(text: String) = ask(text, null, number = false, gender = true)
 
     fun askText(text: String, field: EditText?) = ask(text, field, number = false, gender = false)
 
-    private fun ask(text: String, field: EditText?, number: Boolean, gender: Boolean) {
+    private fun ask(text: String, field: EditText?, number: Boolean, gender: Boolean, confirm: Boolean = false) {
+        confirmed = confirm
         question = text
         target = field
         isNumber = number
@@ -154,21 +171,63 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
 
     private fun showVoiceWindow() {
         val context = fragment.context ?: return
+        if (confirmed) {
+            showNumberWindow(context)
+            return
+        }
         val freeText = !isNumber && !isGender
         val bias = when {
             isGender -> (1 until (genderSpinner()?.adapter?.count ?: 0)).mapNotNull { genderSpinner()?.adapter?.getItem(it)?.toString() }
             isNumber -> (0..9).map { it.toString() }
             else -> emptyList()
         }
-        VoiceInputDialog(
+        voiceWindow = VoiceInputDialog(
             context = context,
             prompt = question,
             freeText = freeText,
             biasStrings = bias,
             resolve = { resolve(it) },
             onResult = { apply(it) },
-            onFailed = { notUnderstood(it) }
-        ).show()
+            onFailed = { notUnderstood(it) },
+            //a number can be said digit after digit, so the dialog waits longer for the next digit
+            patient = isNumber
+        ).also { it.show() }
+    }
+
+    // ----- the number of an animal: said until "end", then confirmed -----
+
+    private fun showNumberWindow(context: Context) {
+        voiceWindow = VoiceInputDialog(
+            context = context,
+            prompt = question,
+            freeText = true,
+            biasStrings = (0..9).map { it.toString() },
+            resolve = { VoiceNumbers.extractSpokenNumber(it) },
+            onResult = { heard -> VoiceNumbers.extractSpokenNumber(heard)?.let { confirmNumber(it) } },
+            onFailed = { notUnderstood(it) },
+            endWords = END_WORDS,
+            keepOpen = true
+        ).also { it.show() }
+    }
+
+    //shows the number, reads it aloud, and then listens for a yes or a no; a no asks the number again
+    private fun confirmNumber(number: String) {
+        val context = fragment.context ?: return
+        confirmWindow = VoiceConfirmDialog(context, number, onYes = { apply(number) }, onNo = { showVoiceWindow() }).also { it.show() }
+        //a long number is read digit after digit, the way it is said
+        val spoken = if (number.length >= DIGIT_BY_DIGIT_FROM) number.toList().joinToString(", ") else number
+        val voice = speech
+        if (voice == null || !speechReady) {
+            listenForAnswer()
+            return
+        }
+        val params = Bundle().apply { putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, CONFIRM_ID) }
+        voice.speak(fragment.getString(R.string.voice_confirm_say, spoken), TextToSpeech.QUEUE_FLUSH, params, CONFIRM_ID)
+    }
+
+    //the reading of the number ended (it runs on another thread): the microphone starts now, so it does not hear the voice of the app
+    private fun listenForAnswer() {
+        fragment.activity?.runOnUiThread { confirmWindow?.listen() }
     }
 
     private fun openSystemVoiceWindow() {
@@ -277,5 +336,10 @@ class VoiceController(private val fragment: Fragment, private val genderSpinner:
     private companion object {
         const val QUESTION_ID = "animal_form_question"
         const val MESSAGE_ID = "animal_form_message"
+        const val CONFIRM_ID = "animal_form_confirm"
+        //the words that end the dictation of a number (the Hebrew recognizer may write "end" in Hebrew letters)
+        val END_WORDS = listOf("סוף", "end", "אנד")
+        //from this many digits the number is read digit after digit
+        const val DIGIT_BY_DIGIT_FROM = 4
     }
 }

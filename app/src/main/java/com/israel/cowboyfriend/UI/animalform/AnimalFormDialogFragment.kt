@@ -75,6 +75,9 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     /** true when the plaque starts on today (a calf is born today); false for a screen whose animal has an unknown birth date until one is chosen */
     protected open val birthDateStartsAsToday: Boolean = true
 
+    /** true when the animal is not saved without a number (an added animal; a calf of a calving may not have one yet) */
+    protected open val numberIsRequired: Boolean = false
+
     /** a birth date was chosen in the date window (or the "today" button): the screen may update what depends on it */
     protected open fun onBirthDateChosen() {}
 
@@ -82,7 +85,7 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     protected abstract fun addSections(inflater: LayoutInflater, top: ViewGroup, afterPhoto: ViewGroup, afterGender: ViewGroup)
 
     /** makes the animal to save from the shared part of the form and what the screen added; null when it cannot be saved (the screen told the user why) */
-    protected abstract fun createCow(imagePath: String, common: Common): Cow?
+    protected abstract fun createCow(imagePath: String?, common: Common): Cow?
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,12 +116,14 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
             if (hasFocus) field.postDelayed({ field.requestRectangleOnScreen(android.graphics.Rect(0, 0, field.width, field.height + 200), false) }, 350)
         }
 
-        photo.bind(view.findViewById(R.id.ivTakePicture), view.findViewById(R.id.ciTakePicture))
+        //the camera button and, beside it, the button of choosing the picture from the gallery
+        photo.bind(view.findViewById(R.id.ivTakePicture), view.findViewById(R.id.ciTakePicture), view.findViewById(R.id.btnPickPicture), view.findViewById(R.id.tvNoPhoto))
         location.bind(view.findViewById(R.id.btnSaveLocation), view.findViewById(R.id.ivLocationStatus), view.findViewById(R.id.tvLocationStatus))
 
         //the voice buttons: the app asks, then it listens
         view.findViewById<CircleImageView>(R.id.ciNumberOfCalf).setOnClickListener {
-            voice.askNumber(getString(R.string.voice_prompt_cow_number), etNumber)
+            //said until "end", then read back and confirmed by voice
+            voice.askAnimalNumber(getString(R.string.voice_prompt_cow_number), etNumber)
         }
         view.findViewById<CircleImageView>(R.id.ciGenderOfCalf).setOnClickListener { voice.askGender(getString(R.string.voice_prompt_cow_gender)) }
         view.findViewById<CircleImageView>(R.id.ciComments).setOnClickListener {
@@ -261,18 +266,25 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
 
     // ----- the save -----
 
-    //the picture is a must: without it nothing is saved and the user is told. then the picture is copied to the app, and the animal is saved
+    //the picture is not a must (a quiet note above the button says when there is none). a picture that was taken is copied to the app first, and
+    //then the animal is saved
     private fun save() {
         val picture = photo.photo
         val progress = feedback ?: return
-        if (picture == null) {
-            photo.showRequired(progress)
+        if (numberIsRequired && (etNumber?.text?.toString()?.toIntOrNull() ?: 0) <= 0) {
+            showMissing(progress, R.string.number_required, R.id.odoNumberOfCalf)
+            return
+        }
+        //the gender is a must for every new animal (position 0 of the list is "choose")
+        if ((genderSpinner?.selectedItemPosition ?: 0) <= 0) {
+            showMissing(progress, R.string.gender_required, R.id.spGenderCalf)
             return
         }
         progress.showLoading()
         //a short delay so the loading overlay is drawn before the save blocks the screen
         handler.postDelayed({
-            if (viewModel != null) com.israel.cowboyfriend.viewmodel.CowImageFiles.upload(picture, requireContext(), object : CowStorageRespose {
+            if (picture == null) insert(null)
+            else if (viewModel != null) com.israel.cowboyfriend.viewmodel.CowImageFiles.upload(picture, requireContext(), object : CowStorageRespose {
                 //the picture is on the phone (a path of a file): it is sent to the storage together with the animal when there is a network
                 override fun onRequestResult(url: String) = insert(url)
 
@@ -285,6 +297,15 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         }, 500)
     }
 
+    //something that is a must is missing, so nothing is saved: a message, and the field is brought into view and shaken
+    private fun showMissing(progress: SaveFeedback, message: Int, fieldId: Int) {
+        progress.showMessage(false, message)
+        view?.findViewById<View>(fieldId)?.let { field ->
+            field.requestRectangleOnScreen(android.graphics.Rect(0, 0, field.width, field.height), false)
+            progress.shake(field)
+        }
+    }
+
     private fun sendPlace(cow: Cow) {
         if (cow.pastureId == null && cow.groupId == null) return
         val db = com.israel.cowboyfriend.offline.OfflineHub.db
@@ -293,7 +314,7 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         com.israel.cowboyfriend.offline.OfflineHub.requestSync()
     }
 
-    private fun insert(imagePath: String) {
+    private fun insert(imagePath: String?) {
         if (!isAdded) return
         val progress = feedback ?: return
         val genderIndex = genderSpinner?.selectedItemPosition ?: 0
@@ -324,7 +345,7 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
                     return
                 }
                 //the animal was saved: a short message that stays after the window, and the window closes
-                Toast.makeText(requireContext(), R.string.cow_saved, Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), if (imagePath == null) R.string.cow_saved_no_photo else R.string.cow_saved, Toast.LENGTH_SHORT).show()
                 dismissAllowingStateLoss()
             }
         })

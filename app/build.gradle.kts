@@ -18,8 +18,8 @@ android {
         applicationId="com.israel.cowboyfriend"
         minSdk=26
         targetSdk=36
-        versionCode=11
-        versionName="11.0"
+        versionCode=12
+        versionName="12.0"
 
         testInstrumentationRunner="androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,6 +32,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        //the build that is sent to the testers by Firebase App Distribution (cattleBeta, sheepBeta): the release build, and the code that checks for a
+        //newer version and installs it (see the dependencies). NOT for Google Play, which does not allow an app to update itself
+        create("beta") {
+            initWith(getByName("release"))
         }
     }
     //one app for every species, from the same code. what differs is in app/src/cattle and app/src/sheep (the values of the species in Species.kt, and in
@@ -48,8 +53,8 @@ android {
         create("sheep") {
             dimension="species"
             applicationId="com.israel.cowboyfriend.sheep"
-            versionCode=1
-            versionName="1.0"
+            versionCode=3
+            versionName="3.0"
         }
     }
 
@@ -76,8 +81,12 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     //implementation(libs.firebase.common.ktx)
-    //only the cattle app: the Firebase project (google-services.json) knows its package only, and the code does not use Firebase
+    //only the cattle app, and the code does not use it
     "cattleImplementation"(libs.firebase.firestore)
+    //the check for a newer version in the settings (Firebase App Distribution): the calls are in every build, the code that does the work is only in
+    //the beta build; in the other builds a call answers "not implemented"
+    implementation("com.google.firebase:firebase-appdistribution-api:16.0.0-beta21")
+    "betaImplementation"("com.google.firebase:firebase-appdistribution:16.0.0-beta21")
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -133,8 +142,10 @@ dependencies {
 
 }
 
-//the Google services file has no entry for the package of the sheep app (it has no Firebase), so its step is off for the sheep variants
-tasks.matching { it.name.startsWith("processSheep") && it.name.endsWith("GoogleServices") }.configureEach { enabled = false }
+//google-services.json in app/ knows the cattle app only. the sheep app is in its own Firebase project: its file is src/sheep/google-services.json,
+//and while it is not there the step is off for the sheep variants (the app builds, only the check for updates does not work)
+val sheepFirebaseFile = file("src/sheep/google-services.json")
+tasks.matching { it.name.startsWith("processSheep") && it.name.endsWith("GoogleServices") }.configureEach { enabled = sheepFirebaseFile.exists() }
 
 // ----- the check of the size of the code (run by ./gradlew check) -----
 

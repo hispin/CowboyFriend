@@ -56,7 +56,15 @@
     <string name="location_saved">location saved</string>
     <string name="location_not_saved">location not saved</string>
     <!-- In-app voice input dialog -->
+    <!-- shown until the microphone is ready; the user starts to speak after the beep and "listening" -->
+    <string name="voice_preparing">Getting ready… wait for the beep</string>
     <string name="voice_listening">Listening…</string>
+    <!-- the number of an animal by voice: the retry after "end" without a number, and the confirmation -->
+    <string name="voice_number_retry">No number understood, say it again and then ”end”</string>
+    <string name="voice_confirm_title">Is this the number?</string>
+    <string name="voice_confirm_say">The number is %1$s. Confirm?</string>
+    <string name="voice_yes">Yes</string>
+    <string name="voice_no">No</string>
     <string name="voice_hearing">Hearing you…</string>
     <string name="voice_retry">Could not hear you, try again</string>
     <string name="voice_cancel">Cancel</string>
@@ -75,7 +83,11 @@
     <string name="cow_saved">Cow saved successfully</string>
     <string name="cow_save_failed">Saving failed, please try again</string>
     <!-- Shown when saving a new cow without a picture: the picture is a must -->
-    <string name="photo_required">Take a picture of the cow before saving</string>
+    <!-- an animal can be saved without a picture: the note on the form, and the message after such a save -->
+    <string name="no_photo_yet">No photo yet · you can add it later</string>
+    <string name="cow_saved_no_photo">Cow saved, no photo yet</string>
+    <string name="number_required">Enter the number of the cow before saving</string>
+    <string name="gender_required">Choose the gender of the cow before saving</string>
     <!-- Content descriptions of the password visibility toggle on the login screen -->
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
@@ -286,21 +298,30 @@
     <string name="cow_photo_title">Picture of cow %1$s</string>
     <string name="cow_photo_empty">Take a picture of the cow</string>
     <string name="cow_photo_retake">Retake</string>
+    <!-- choosing a picture from the gallery, wherever a picture can be taken (the form of an animal and a calving, the window of the picture of a card) -->
+    <string name="pick_from_gallery">From the gallery</string>
+    <string name="cow_photo_pick_other">Choose another picture from the gallery</string>
+    <string name="gallery_picture_failed">The picture could not be read, please choose another one</string>
     <string name="cow_photo_replace">Replace the cow picture</string>
     <string name="cow_photo_replace_hint">The previous picture is deleted for good</string>
     <string name="cow_photo_replaced">The cow picture was replaced</string>
     <string name="cow_photo_replaced_old_kept">The picture was replaced, but the old one could not be deleted from the storage</string>
     <string name="cow_photo_replace_failed">Replacing the picture failed, please try again</string>
+    <!-- the reasons of a failed replace, with the short text of the error (for the developer) -->
+    <string name="cow_photo_replace_no_cow">The animal was not found on the phone, refresh the list and try again (%1$s)</string>
+    <string name="cow_photo_replace_no_copy">The picture could not be saved on the phone, please try again (%1$s)</string>
     <string name="cow_photo_no_camera">No camera app was found on this phone</string>
     <!-- Number of calvings of a cow / first-cow: chip of the cow card and the row of the edit window -->
     <string name="card_calvings">Calvings: %1$d</string>
+    <!-- Added after the number of calvings on the card when the female aborted: an abortion is in the list of calvings but is not counted as one -->
+    <string name="card_abortions_suffix">" · Abortions: %1$d"</string>
     <!-- How a calving went (new cow screen, calf only), the chip of the mother's card and the attention list -->
     <string name="calving_difficulty_title">How was the calving?</string>
     <string name="calving_diff_none">No difficulty</string>
     <string name="calving_diff_easy_pull">Easy pull</string>
     <string name="calving_diff_hard_pull">Hard pull</string>
     <string name="calving_diff_caesarean">Caesarean</string>
-    <string name="calving_diff_wrong_position">Wrong position</string>
+    <string name="calving_diff_wrong_position">Wrong position of the fetus</string>
     <string name="card_hard_calving">Hard calving</string>
     <!-- A calf that was born dead (it is not registered in the app): recorded from the edit window of its mother -->
     <string name="calving_dead_button">Calf born dead</string>
@@ -433,7 +454,7 @@
     <string name="event_detail_abortion_confirmed">The abortion was confirmed</string>
     <string name="event_detail_abortion_ruled_out">The suspicion was ruled out</string>
     <string name="abortion_resolve_title">What was decided?</string>
-    <string name="abortion_resolve_message">%1$s: was the abortion confirmed? If it was, the pregnancy ends and the abortion is recorded as a calving without a calf.</string>
+    <string name="abortion_resolve_message">%1$s: was the abortion confirmed? If it was, the pregnancy ends and the abortion is recorded in the list of calvings, without being counted as a calving.</string>
     <string name="abortion_confirmed">Abortion confirmed</string>
     <string name="abortion_ruled_out">Ruled out</string>
     <string name="title_with_number">%1$s %2$s</string>
@@ -446,9 +467,9 @@
     <string name="calving_choice_dead">A calf born dead</string>
     <string name="calving_choice_dead_hint">Recorded as a calving without a calf</string>
     <string name="calving_choice_aborted">An abortion</string>
-    <string name="calving_choice_aborted_hint">Recorded as a calving without a calf, not counted</string>
+    <string name="calving_choice_aborted_hint">Shown in the list of calvings, but not counted as a calving</string>
     <string name="calving_aborted_title">Abortion</string>
-    <string name="calving_aborted_message">An abortion of %1$s will be recorded as a calving without a calf. It is not counted in her number of calvings, and her pregnancy ends.</string>
+    <string name="calving_aborted_message">An abortion of %1$s will be recorded in the list of calvings. It is not counted in her number of calvings, and her pregnancy ends.</string>
     <string name="calving_aborted_save">Record the abortion</string>
     <string name="calving_aborted_saved">The abortion was recorded</string>
     <string name="history_calving_dead">Calving · calf born dead</string>
@@ -477,6 +498,27 @@
     <string name="edit_add_treatment">+ Treatment</string>
     <string name="event_row_on_day">%1$s · %2$s</string>
     <string name="filter_pregnant">Pregnant</string>
+    <!-- Pregnancy check: the action, its window, its results and the filters by them -->
+    <string name="event_pregnancy_check">Pregnancy check</string>
+    <string name="event_kind_pregnancy_check_hint">Pregnant, empty or unclear</string>
+    <string name="title_pregnancy_check">Pregnancy check: %1$s</string>
+    <string name="check_result_pregnant">Pregnant</string>
+    <string name="check_result_empty">Empty</string>
+    <string name="check_result_unclear">Unclear</string>
+    <string name="check_date_label">Day of the check</string>
+    <string name="check_result_label">Result of the check</string>
+    <string name="check_effect_confirm">The recorded pregnancy will be marked as confirmed.</string>
+    <string name="check_effect_open">A pregnancy will be recorded (without an expected day).</string>
+    <string name="check_effect_end">The recorded pregnancy will be closed.</string>
+    <string name="check_effect_none">Only the check will be recorded.</string>
+    <string name="check_pick_result">Choose a result</string>
+    <string name="check_save">Record the check</string>
+    <string name="check_saved">The check was recorded</string>
+    <string name="check_status_done">Done</string>
+    <string name="filter_check_pregnant">Check: pregnant</string>
+    <string name="filter_check_empty">Check: empty</string>
+    <string name="filter_check_unclear">Check: unclear</string>
+    <string name="filter_not_checked">Not checked yet</string>
     <string name="card_nursing">Nursing</string>
     <string name="filter_nursing">Nursing</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
@@ -579,6 +621,18 @@
     <string name="grid_lock_60s">1 minute</string>
     <string name="grid_lock_90s">1.5 minutes</string>
     <string name="grid_lock_120s">2 minutes</string>
+    <!-- the row of the version in the settings and the line of the check for a newer one (VersionRow) -->
+    <string name="settings_version_title">Version</string>
+    <string name="settings_update_hint">Tap to check for updates</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_latest">This is the latest version</string>
+    <string name="settings_update_found">A new version: %1$s</string>
+    <string name="settings_update_downloading">Downloading… %1$d%%</string>
+    <string name="settings_update_not_beta">Checking for updates works only in the version that was sent to testers</string>
+    <string name="settings_update_no_network">No network</string>
+    <string name="settings_update_sign_in">The sign-in of the tester was not finished</string>
+    <string name="settings_update_cancelled">The update was cancelled</string>
+    <string name="settings_update_failed">The check for updates failed</string>
     <!-- the button "hide the animals that were seen" of the grid -->
     <string name="grid_hide_seen">Hide the animals that were seen</string>
     <string name="grid_show_all">Show all</string>

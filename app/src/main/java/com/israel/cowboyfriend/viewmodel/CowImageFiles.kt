@@ -20,6 +20,12 @@ object CowImageFiles {
         if (path != null) cowStorageRespose.onRequestResult(path) else cowStorageRespose.onError()
     }
 
+    /** copies [file] (the new picture of a cow) to a file of the app; the error is kept (with what the source looked like) when the copy fails */
+    fun copyFile(file: File, context: Context): Result<File> = runCatching {
+        val folder = File(context.filesDir, "offline_images").apply { mkdirs() }
+        File(folder, UUID.randomUUID().toString() + ".jpg").also { file.copyTo(it, overwrite = true) }
+    }.onFailure { Log.e("Offline", "the picture was not copied (source ${file.absolutePath}, exists ${file.exists()}, size ${file.length()})", it) }
+
     /**
      * copies the picture that the camera took to a file of the app, so it is kept until it is sent (the camera file can be removed
      * by the phone). gives back the path of the copy, or null when it could not be copied

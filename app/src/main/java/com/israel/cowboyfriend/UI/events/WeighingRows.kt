@@ -48,16 +48,17 @@ object WeighingRows {
             val row = LayoutInflater.from(context).inflate(R.layout.item_weighing_row, list, false)
             row.findViewById<TextView>(R.id.tvWeighingRowTitle).text =
                 context.getString(R.string.weighing_row_title, day(weighing.weighedAt), Weighings.kgText(weighing.weightKg))
-            row.findViewById<TextView>(R.id.tvWeighingRowDetail).text = detailOf(context, weighing, all.getOrNull(index + 1))
+            row.findViewById<TextView>(R.id.tvWeighingRowDetail).text = detailOf(context, weighing, all.drop(index + 1))
             row.findViewById<View>(R.id.ivWeighingDelete).setOnClickListener { onDelete(weighing) }
             list.addView(row)
         }
     }
 
-    //no gain for the first weighing, or for two of the same day
-    private fun detailOf(context: Context, weighing: Weighing, before: Weighing?): String {
+    //no gain for the first weighing. a weighing of the same day as the one before it (a second weighing in one day) is compared with the
+    //latest weighing of an earlier day, so it has a gain too ([olderOnes]: the weighings before it, the latest first)
+    private fun detailOf(context: Context, weighing: Weighing, olderOnes: List<Weighing>): String {
         val label = context.getString(labelOf(weighing.kind))
-        val gain = before?.let { Weighings.dailyGain(it, weighing) } ?: return label
+        val gain = olderOnes.firstNotNullOfOrNull { Weighings.dailyGain(it, weighing) } ?: return label
         return label + " · " + context.getString(R.string.weighing_daily_gain, signedDaily(gain))
     }
 

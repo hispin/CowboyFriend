@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pregnancy check: the day of the check (a tap changes it), what was found (three chips that the code adds), a line that says what the
+     result changes, and the buttons. the same layout serves portrait and landscape (it scrolls when the screen is short) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/shape_ww_dialog_card_bg"
+            android:elevation="12dp"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:id="@+id/tvCheckTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_extrabold"
+                android:gravity="center"
+                android:textColor="@color/ww_ink"
+                android:textSize="22sp" />
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/check_date_label" />
+
+            <TextView
+                android:id="@+id/tvCheckDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/shape_ww_btn_rect_sand"
+                android:fontFamily="@font/heebo_bold"
+                android:gravity="center"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:textColor="@color/ww_ink"
+                android:textSize="18sp" />
+
+            <TextView
+                style="@style/Ww.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/check_result_label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgCheckResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="8dp" />
+
+            <!-- what the chosen result changes about the pregnancy -->
+            <TextView
+                android:id="@+id/tvCheckEffect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/heebo_medium"
+                android:textColor="@color/ww_ink_soft"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnCheckSave"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/shape_ww_btn_rect_brass"
+                    android:elevation="4dp"
+                    android:fontFamily="@font/heebo_extrabold"
+                    android:gravity="center"
+                    android:paddingTop="11dp"
+                    android:paddingBottom="11dp"
+                    android:text="@string/check_save"
+                    android:textColor="@color/ww_iron"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnCheckCancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/shape_ww_btn_rect_sand"
+                    android:elevation="4dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:gravity="center"
+                    android:paddingStart="22dp"
+                    android:paddingTop="11dp"
+                    android:paddingEnd="22dp"
+                    android:paddingBottom="11dp"
+                    android:text="@string/voice_cancel"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="17sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</ScrollView>

@@ -12,6 +12,7 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
@@ -37,7 +38,12 @@ class VoiceInputDialog(
     private val onFailed: (lastHeard: String?) -> Unit,
     //dictation mode (comments): the dialog keeps listening and collecting sentences until one of these words is said as the
     //last word of a sentence (e.g. "end"); empty = the normal mode that closes after one answer
-    private val endWords: List<String> = emptyList()
+    private val endWords: List<String> = emptyList(),
+    //a number said digit after digit has pauses between the digits: the dialog waits longer before it takes what it heard as the answer
+    private val patient: Boolean = false,
+    //dictation of a number of an animal: the window stays until the end word is said (silence and errors do not close it), it beeps when it is
+    //ready, and an end word without a usable number ([resolve] gives null) starts over
+    private val keepOpen: Boolean = false
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var dialog: Dialog? = null
@@ -51,6 +57,8 @@ class VoiceInputDialog(
     private val endWordsLower = endWords.map { it.lowercase() }
     private var dictated = ""
     private var idleRounds = 0
+    //the beep of a window that stays open is only at the first round, not at every new round
+    private var beeped = false
 
     //how many times listening was restarted because nothing usable was heard
     private var attempts = 0
@@ -89,12 +97,14 @@ class VoiceInputDialog(
             it.setRecognitionListener(listener)
         }
         //dictation shows a longer text, so the live text field gets more lines and a smaller font
+        //a number window shows only the number, large
         if (dictation) {
-            tvPartial?.maxLines = 6
-            tvPartial?.textSize = 18f
+            tvPartial?.maxLines = if (keepOpen) 2 else 6
+            tvPartial?.textSize = if (keepOpen) 34f else 18f
         }
-        //short pause so the end of the spoken prompt (TTS) is not picked up by the microphone
-        showListeningStatus()
+        //short pause so the end of the spoken prompt (TTS) is not picked up by the microphone. the window says "listening" only when the recognizer is
+        //ready (onReadyForSpeech), with a short beep: before that the first word is lost ("תשע אפס אפס אפס שתיים" was heard as 00002)
+        if (!dictation || keepOpen) tvStatus?.setText(R.string.voice_preparing) else showListeningStatus()
         handler.postDelayed({ startListening() }, START_DELAY_MS)
     }
 
@@ -102,7 +112,7 @@ class VoiceInputDialog(
         if (finished) return
         pendingValue = null
         //short answers end after 0.7s of silence, free text (comments) waits 2s so sentences are not cut
-        val silenceMillis = if (dictation) 2500L else if (freeText) 2000L else 700L
+        val silenceMillis = if (dictation) 2500L else if (freeText) 2000L else if (patient) PATIENT_SILENCE_MS else 700L
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -127,6 +137,8 @@ class VoiceInputDialog(
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
             showListeningStatus()
+            if (!dictation || (keepOpen && !beeped)) VoiceBeep.play(handler)
+            beeped = true
         }
 
         override fun onBeginningOfSpeech() {
@@ -154,19 +166,20 @@ class VoiceInputDialog(
                 if (ending != null) {
                     finishDictation(joinText(dictated, stripEndWord(ending).first))
                 } else {
-                    candidates.firstOrNull()?.let { tvPartial?.text = joinText(dictated, it) }
+                    candidates.firstOrNull()?.let { showDictated(joinText(dictated, it)) }
                 }
                 return
             }
             val shown = candidates.firstOrNull() ?: return
             tvPartial?.text = shown
             val value = candidates.firstNotNullOfOrNull { resolve(it) }
+            Log.d("VoiceInput", "partial $candidates -> $value") //what the recognizer wrote, to find why a number is taken wrong
             if (value != null && !freeText) {
                 //a usable short answer: close as soon as it stays the same for a moment
                 if (value != pendingValue) {
                     pendingValue = value
                     handler.removeCallbacks(acceptPending)
-                    handler.postDelayed(acceptPending, EARLY_ACCEPT_DELAY_MS)
+                    handler.postDelayed(acceptPending, if (patient) PATIENT_ACCEPT_DELAY_MS else EARLY_ACCEPT_DELAY_MS)
                 }
             }
         }
@@ -178,6 +191,7 @@ class VoiceInputDialog(
                 return
             }
             val value = candidates.firstNotNullOfOrNull { resolve(it) }
+            Log.d("VoiceInput", "final $candidates -> $value")
             if (value != null) {
                 finishWith(value)
             } else {
@@ -240,13 +254,19 @@ class VoiceInputDialog(
         idleRounds = 0
         val (clean, isEnd) = stripEndWord(text)
         dictated = joinText(dictated, clean)
-        tvPartial?.text = dictated
+        showDictated(dictated)
         if (isEnd) finishDictation(dictated) else handler.postDelayed({ startListening() }, 150)
     }
 
-    //nothing was heard in this round: listen again; after many silent rounds the text collected so far is returned
+    //what was said so far; a number window shows the number that was understood from it
+    private fun showDictated(text: String) {
+        tvPartial?.text = if (keepOpen) resolve(text) ?: text else text
+    }
+
+    //nothing was heard in this round: listen again; after many silent rounds the text collected so far is returned (a window that stays open
+    //does not count them)
     private fun onDictationIdle() {
-        idleRounds++
+        if (!keepOpen) idleRounds++
         if (idleRounds > MAX_IDLE_ROUNDS) finishDictation(dictated) else handler.postDelayed({ startListening() }, 150)
     }
 
@@ -260,14 +280,29 @@ class VoiceInputDialog(
             }
             else -> {
                 tvStatus?.setText(R.string.voice_error)
-                handler.postDelayed({ finishDictation(dictated) }, 1200)
+                //a window that stays open tries again (without the microphone permission there is nothing to try)
+                if (keepOpen && error != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) listenAgain(ERROR_RETRY_MS)
+                else handler.postDelayed({ finishDictation(dictated) }, 1200)
             }
         }
     }
 
     //the end word was said (or listening was idle for too long): return the text, or report a failure when nothing was said
     private fun finishDictation(text: String) {
+        if (keepOpen && resolve(text) == null) {
+            //"end" without a number: start over, the window stays
+            dictated = ""
+            tvPartial?.text = ""
+            tvStatus?.setText(R.string.voice_number_retry)
+            listenAgain(RESTART_MS)
+            return
+        }
         if (text.isBlank()) giveUp() else finishWith(text)
+    }
+
+    private fun listenAgain(delayMillis: Long) {
+        recognizer?.cancel()
+        handler.postDelayed({ startListening() }, delayMillis)
     }
 
     private fun retryOrGiveUp() {
@@ -297,6 +332,9 @@ class VoiceInputDialog(
         onFailed(lastHeard)
     }
 
+    /** closes the window without an answer (the screen that opened it goes away) */
+    fun close() = dismissSilently()
+
     private fun dismissSilently() {
         if (finished) return
         finished = true
@@ -321,6 +359,12 @@ class VoiceInputDialog(
         //dictation: silent listening rounds in a row (each a few seconds) before the dialog closes by itself
         private const val MAX_IDLE_ROUNDS = 10
         private const val START_DELAY_MS = 700L
+        //a window that stays open: the wait before the next round after "end" without a number, and after an error
+        private const val RESTART_MS = 400L
+        private const val ERROR_RETRY_MS = 1500L
         private const val EARLY_ACCEPT_DELAY_MS = 650L
+        //a number: digit after digit needs a longer pause before the dialog closes (silence of the recognizer, and the early accept)
+        private const val PATIENT_SILENCE_MS = 1300L
+        private const val PATIENT_ACCEPT_DELAY_MS = 1200L
     }
 }

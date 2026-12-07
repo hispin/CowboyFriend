@@ -17,6 +17,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -132,7 +133,13 @@ class CowFilterBar(
         })
         pointer.translationZ = 1f
         //the card takes the width of its widest row (the width of the pointer alone would squeeze it)
-        content.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        //a long menu (the cows) on a short screen scrolls
+        val scroll = ScrollView(ctx).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(card, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        content.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val popup = PopupWindow(content, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
         for (item in rows) {
@@ -176,6 +183,9 @@ class CowFilterBar(
         val corner = ctx.dp(14)
         val center = (anchor.width / 2 - x).coerceIn(corner + half, (content.measuredWidth - corner - half).coerceAtLeast(corner + half))
         pointer.translationX = (center - half).toFloat()
+        //not taller than the room under the segment (then the rows scroll)
+        val room = popup.getMaxAvailableHeight(anchor, ctx.dp(1))
+        if (content.measuredHeight > room) popup.height = room
         popup.showAsDropDown(anchor, x, ctx.dp(1), Gravity.TOP or Gravity.LEFT)
         return center.toFloat()
     }

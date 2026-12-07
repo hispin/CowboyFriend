@@ -23,4 +23,19 @@ object OdometerSteps {
         val digitsBefore = number - number % (place * 10)
         return if (digitsBefore + next * place <= max && number < max) max else without
     }
+
+    /**
+     * the number after the user types [digit] (0-9) on the keyboard. the first digit after the keyboard opened ([fresh]) starts a new number
+     * (so typing 1, 2, 3 gives 123 and not the old number with a digit added); the next digits are added at the right, like a calculator.
+     * a digit that would make the number longer than [digitCount] digits or higher than [max] is ignored (the number stays)
+     */
+    fun type(number: Int, digit: Int, fresh: Boolean, digitCount: Int, max: Int): Int {
+        if (fresh) return digit.coerceAtMost(max)
+        val next = number * 10 + digit
+        val tooLong = next >= Math.pow(10.0, digitCount.toDouble()).toInt()
+        return if (tooLong || next > max) number else next
+    }
+
+    //the number after the user deletes the last typed digit (the right one goes, the others move right)
+    fun backspace(number: Int): Int = number / 10
 }
