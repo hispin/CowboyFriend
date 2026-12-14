@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What the screen of the added animal has after the gender (slot llSlotAfterGender): the number of calvings, for a first-cow and a cow (the code hides
-     this block for another type). the voice button, a 2-digit odometer, and the hidden field that the voice writes to -->
+     this block for another type). the voice button, a field of 2 digits, and the hidden field that the voice writes to -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/llAddCalvings"
@@ -30,7 +30,7 @@
             android:src="@drawable/ic_mic_badge"
             app:civ_border_width="0dp" />
 
-        <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+        <com.israel.cowboyfriend.UI.widget.NumberField
             android:id="@+id/odoNumberOfCalvings"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

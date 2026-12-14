@@ -1,6 +1,5 @@
 package com.israel.cowboyfriend
 
-import com.israel.cowboyfriend.UI.widget.OdometerSteps
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Weighing
 import com.israel.cowboyfriend.classes.WeighingKind
@@ -52,24 +51,6 @@ class WeighingTest {
     fun showsWholeKilogramsWithoutAPoint() {
         assertEquals("314", Weighings.kgText(314.0))
         assertEquals("35.5", Weighings.kgText(35.5))
-    }
-
-    //the odometer of a weight has four digits and stops at 5000
-    @Test
-    fun odometerNeverPassesItsHighestValue() {
-        fun step(number: Int, tile: Int, delta: Int) = OdometerSteps.step(number, tile, delta, 4, 5000)
-        //an ordinary step, and the wrap of a digit
-        assertEquals(1300, step(300, 0, 1))
-        assertEquals(309, step(300, 3, -1))
-        //up: a step that would pass the highest value stops on it, and from there the first digit goes back to 0
-        assertEquals(5000, step(4500, 0, 1))
-        assertEquals(0, step(5000, 0, 1))
-        assertEquals(5000, step(5000, 3, 1))
-        //down from 0: the digit goes to the highest one that fits
-        assertEquals(5000, step(0, 0, -1))
-        assertEquals(4300, step(300, 0, -1))
-        //without a lower highest value every digit goes around
-        assertEquals(900, OdometerSteps.step(0, 0, -1, 3, 999))
     }
 
     @Test

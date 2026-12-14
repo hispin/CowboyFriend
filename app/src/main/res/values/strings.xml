@@ -119,7 +119,7 @@
     <string name="voice_prompt_search_cow">Say a cow number and birth year, comma between cows, end to finish</string>
     <string name="voice_search_not_understood">I did not understand the number</string>
     <string name="voice_search_cow">Voice search for a cow</string>
-    <string name="search_number_chip">Search: %1$s ×</string>
+    <string name="search_number_chip">Search: %1$s</string>
     <string name="no_cow_with_number">No cows match the search</string>
     <!-- Cow card: comment mark and the comment window -->
     <string name="has_comment">Has a comment</string>
@@ -162,7 +162,7 @@
     <string name="dictation_guide_button">Dictation guide</string>
     <string name="search_guide_title">How to search cows by voice</string>
     <!-- search guide: real curly quotes (they were encoded twice and showed as garbage) -->
-    <string name="search_guide_text">1. Tap the microphone and say a cow number.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” … “26” shows cow 2 born in 2026.\n3. A number without a year shows every cow with that number, in any year.\n4. Several cows: say “comma” between the cows. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
+    <string name="search_guide_text">1. Tap the microphone and say a cow number. Digit after digit works too: “5, 2, 3” is 523.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” … “26” shows cow 2 born in 2026.\n3. A number without a year shows every cow with that number, in any year.\n4. Several cows: say “comma” between the cows. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
     <string name="search_guide_button">Voice search guide</string>
     <string name="birth_year_description">Born in %1$d</string>
     <!-- Date window of the new cow screen -->
@@ -519,6 +519,9 @@
     <string name="filter_check_empty">Check: empty</string>
     <string name="filter_check_unclear">Check: unclear</string>
     <string name="filter_not_checked">Not checked yet</string>
+    <!-- the menu of the pregnancy check inside the menu of the cows: the row that opens it, and its first row that goes back -->
+    <string name="filter_checks_menu">Pregnancy check ▸</string>
+    <string name="filter_checks_back">◂ Pregnancy check</string>
     <string name="card_nursing">Nursing</string>
     <string name="filter_nursing">Nursing</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
@@ -878,4 +881,10 @@
     <string name="map_alone">On their own: %1$d</string>
     <string name="map_group_row">%1$s · animals: %2$d</string>
     <string name="map_alone_list">On their own (%1$d): %2$s</string>
+
+    <!-- the search bar at the top of the list -->
+    <string name="search_hint">Search a cow by number</string>
+    <string name="search_clear">Clear the search</string>
+    <string name="search_only">Only %1$s</string>
+    <string name="search_count" translatable="false">%1$d/%2$d</string>
 </resources>

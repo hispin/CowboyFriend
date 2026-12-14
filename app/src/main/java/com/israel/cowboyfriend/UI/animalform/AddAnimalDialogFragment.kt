@@ -8,7 +8,7 @@ import android.widget.TextView
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.groups.PlacePicker
 import com.israel.cowboyfriend.UI.widget.CowTypeCarouselView
-import com.israel.cowboyfriend.UI.widget.OdometerNumberView
+import com.israel.cowboyfriend.UI.widget.NumberField
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Event
 import com.israel.cowboyfriend.classes.HealthIssues
@@ -87,7 +87,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
         typeCarousel = afterPhoto.findViewById(R.id.spNewCowType)
         calvingsBlock = afterGender.findViewById(R.id.llAddCalvings)
         etCalvings = afterGender.findViewById(R.id.etNumberOfCalvings)
-        bindOdometer(afterGender.findViewById<OdometerNumberView>(R.id.odoNumberOfCalvings), etCalvings)
+        bindNumberField(afterGender.findViewById<NumberField>(R.id.odoNumberOfCalvings), etCalvings)
         afterGender.findViewById<CircleImageView>(R.id.ciNumberOfCalvings).setOnClickListener {
             voice.askNumber(getString(R.string.voice_prompt_calvings_number), etCalvings)
         }

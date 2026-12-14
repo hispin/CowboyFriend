@@ -32,6 +32,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.adapter.MyCowAdapter
@@ -89,7 +90,6 @@ class CattleTourFragment : Fragment() {
     private var gridMode = false
     private var myViewModelSupbase: MyViewModelSupbase? = null
     private var myCowsAdapter: MyCowAdapter?=null
-    private var fbRefreshCows: View? = null
 
     //the list filter (see CowFilter) and the bar that chooses it (all, groups, calves / cows / bulls with their menus; see CowFilterBar)
     private var currentFilter = CowFilter.ALL
@@ -97,7 +97,6 @@ class CattleTourFragment : Fragment() {
     //all the cows from the database, the list on the screen is this list after the filter
     private var allCows = ArrayList<Cow>()
     //counter of the cows shown, the message for an empty result and the filter chips
-    private var tvCowsCount: TextView? = null
     private var tvEmptyList: TextView? = null
     //fixed saving overlay (spinning horseshoe) and the result banner shown after a save
     private var loadingOverlay: View? = null
@@ -125,7 +124,9 @@ class CattleTourFragment : Fragment() {
     //voice search: the cows that were asked for (number and optional year of birth), in order (empty = no search),
     //and the chip that shows and cancels it
     private var searchQueries: List<CowQuery> = emptyList()
-    private var chipSearch: TextView? = null
+    private var searchBar: TourSearchBar? = null
+    //the number that is typed in the search bar (empty: no typed search)
+    private var typedNumber = ""
     //spoken instruction before listening; when Hebrew speech is not available the dialog opens directly
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
@@ -415,8 +416,6 @@ class CattleTourFragment : Fragment() {
     private fun initViews(view: View) {
         rcShowCows=view.findViewById(R.id.rcShowCows)
         initGrid(view)
-        fbRefreshCows=view.findViewById(R.id.fbRefreshCows)
-        tvCowsCount=view.findViewById(R.id.tvCowsCount)
         tvEmptyList=view.findViewById(R.id.tvEmptyList)
         //the tour pill opens the tour window
         llTourPill = view.findViewById(R.id.llTourPill)
@@ -429,12 +428,8 @@ class CattleTourFragment : Fragment() {
         ivResultIcon = view.findViewById(R.id.ivResultIcon)
         tvResultText = view.findViewById(R.id.tvResultText)
         resultBanner?.setOnClickListener { hideResult() }
-        chipSearch=view.findViewById(R.id.chipSearch)
-        //tapping the search chip cancels the voice search and shows the list of the selected filter again
-        chipSearch?.setOnClickListener { clearSearch() }
-        view.findViewById<View>(R.id.ivVoiceSearch).setOnClickListener { startVoiceSearch() }
-        //the small "?" next to the microphone opens the guide of the voice search
-        view.findViewById<View>(R.id.btnSearchGuide).setOnClickListener { showSearchGuide() }
+        //the search bar: the list follows the number while it is typed, and the microphone starts the voice search
+        searchBar = TourSearchBar(view, onTyped = { showTyped(it) }, onClear = { clearSearch() }, onMic = { startVoiceSearch() })
         //the small floating plus: it opens two small choices that add to the herd, a calving (the mother is chosen first, or is "unknown") and an
         //added animal (a bought one); they close by themselves when the list is scrolled or one of them is chosen
         val addMenu = view.findViewById<View>(R.id.llAddMenu)
@@ -480,17 +475,24 @@ class CattleTourFragment : Fragment() {
         val groupBar = com.israel.cowboyfriend.UI.groups.GroupBar(this, view)
         filterBar = CowFilterBar(view, { option -> allCows.count { option.matches(it) } }, groupBar) { filter -> selectFilter(filter) }
         updateFilterChips()
-        fbRefreshCows?.setOnClickListener {
-            myCowsAdapter=null
-            getCowDetails()
+        setPullToRefresh(view)
+    }
+
+    //a pull down on the list (or on the grid) reads the animals again; the circle stays until the reading ends
+    private fun setPullToRefresh(view: View) {
+        val refresh = view.findViewById<SwipeRefreshLayout>(R.id.srCows)
+        refresh.setColorSchemeResources(R.color.ww_saddle_dark)
+        refresh.setProgressBackgroundColorSchemeResource(R.color.ww_parchment_3)
+        refresh.setOnChildScrollUpCallback { _, _ -> (if (gridMode) rcGrid else rcShowCows)?.canScrollVertically(-1) == true }
+        refresh.setOnRefreshListener {
+            myCowsAdapter = null
+            getCowDetails { refresh.post { refresh.isRefreshing = false } }
         }
     }
 
-    /**
-     * get details of all cows
-     */
-    fun getCowDetails(){
-        myViewModelSupbase?.dbGetCowsDetails()
+    //get details of all cows; [onDone] runs (not on the main thread) when the reading ends
+    fun getCowDetails(onDone: () -> Unit = {}){
+        myViewModelSupbase?.dbGetCowsDetails(onDone)
         //the state of the tour (an open tour and its progress) is loaded together with the cows
         myViewModelSupbase?.tours?.dbLoadTourState()
     }
@@ -508,6 +510,7 @@ class CattleTourFragment : Fragment() {
     private fun selectFilter(filter: CowFilter) {
         currentFilter = filter
         searchQueries = emptyList()
+        typedNumber = ""
         //a new filter works out again who is hidden
         hideSeenIds = null
         //the row positions change with the filter, so the last edited row is no longer valid
@@ -516,17 +519,23 @@ class CattleTourFragment : Fragment() {
         applyFilter()
     }
 
-    //only the segment of the current filter is selected (dark), the others are sand colored;
-    //during a voice search none of them is selected and the search chip shows the searched number
+    //only the segment of the current filter is selected (dark), the others are sand colored; during a search (typed or said) none of them is
+    //selected and the search bar shows what is searched
     private fun updateFilterChips() {
-        filterBar?.update(currentFilter, searchQueries.isNotEmpty())
-        chipSearch?.let { chip ->
-            val queries = searchQueries
-            chip.visibility = if (queries.isNotEmpty()) View.VISIBLE else View.GONE
-            //the search chip is always shown selected (dark) while it is visible
-            chip.isSelected = true
-            if (queries.isNotEmpty()) chip.text = getString(R.string.search_number_chip, queries.joinToString(", ") { it.label() })
-        }
+        val queries = searchQueries
+        filterBar?.update(currentFilter, queries.isNotEmpty() || typedNumber.isNotEmpty())
+        val said = if (queries.isEmpty()) null else getString(R.string.search_number_chip, queries.joinToString(", ") { it.label() })
+        searchBar?.show(typedNumber, said)
+    }
+
+    //a number is typed in the search bar (or erased from it): the list follows it at once, from its top
+    private fun showTyped(typed: String) {
+        typedNumber = typed
+        searchQueries = emptyList()
+        lastPosition = null
+        updateFilterChips()
+        applyFilter()
+        rcShowCows?.scrollToPosition(0)
     }
 
     /**
@@ -536,7 +545,10 @@ class CattleTourFragment : Fragment() {
      */
     private fun applyFilter() {
         val queries = searchQueries
-        val filtered = if (queries.isNotEmpty()) {
+        val typed = typedNumber
+        val filtered = if (typed.isNotEmpty()) {
+            searchBar?.find(allCows, typed) { it.number }.orEmpty()
+        } else if (queries.isNotEmpty()) {
             //every cow that matches one of the asked cows is shown, in the order they were said: the number must be
             //the same, and when a year was said also the last two digits of the year of birth (two cows with the
             //same number both appear)
@@ -563,14 +575,17 @@ class CattleTourFragment : Fragment() {
         //the counter is the same in the grid and in the cards (it showed "7/9" in the grid and "10 of 14" in the cards for the same filter): "seen 12 of 40", for
         //the animals of the filter or the search (dead animals are not counted)
         val alive = filtered.filter { !it.isCorpse }
-        tvCowsCount?.text = getString(R.string.cows_count_seen, alive.count { CowIssues.isSeenToday(it) }, alive.size)
+        val seen = alive.count { CowIssues.isSeenToday(it) }
+        //under the chosen filter, or in the search bar while something is searched
+        val searching = queries.isNotEmpty() || typed.isNotEmpty()
+        if (searching) searchBar?.showCount(seen, alive.size) else filterBar?.showCount(seen, alive.size)
         //nothing matches: a message instead of an empty screen
         //(in the grid with the seen ones hidden, an empty grid means that all of them were seen)
         val allHidden = gridMode && hideSeen && tiles.isEmpty() && filtered.isNotEmpty()
         tvEmptyList?.setText(
             when {
                 allHidden -> R.string.grid_all_seen
-                queries.isNotEmpty() -> R.string.no_cow_with_number
+                searching -> R.string.no_cow_with_number
                 else -> R.string.no_cows_match_filter
             }
         )
@@ -751,7 +766,12 @@ class CattleTourFragment : Fragment() {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
             return
         }
-        //no spoken introduction: the dialog already shows what to say, so it opens and listens at once
+        //no spoken introduction: the dialog shows what to say and listens at once; the first time the guide opens before it
+        if (!com.israel.cowboyfriend.global.AppSettings.searchGuideSeen(ctx)) {
+            com.israel.cowboyfriend.global.AppSettings.setSearchGuideSeen(ctx)
+            GuideDialogs.search(ctx) { if (isResumed) showVoiceSearchDialog() }
+            return
+        }
         showVoiceSearchDialog()
     }
 
@@ -766,7 +786,7 @@ class CattleTourFragment : Fragment() {
             freeText = true,
             biasStrings = (0..9).map { it.toString() },
             resolve = { it.trim().takeIf { text -> text.isNotEmpty() } },
-            endWords = listOf("סוף", "end", "אנד"),
+            endWords = listOf("סוף", "end", "אנד"), startChime = true,
             onResult = { text ->
                 //the whole sentence (without the end word) becomes the list of asked cows
                 val queries = VoiceNumbers.parseCowQueries(text)
@@ -793,6 +813,7 @@ class CattleTourFragment : Fragment() {
     //show only the asked cows
     private fun applySearch(queries: List<CowQuery>) {
         searchQueries = queries
+        typedNumber = ""
         lastPosition = null
         updateFilterChips()
         applyFilter()
@@ -1445,7 +1466,7 @@ class CattleTourFragment : Fragment() {
         //dictation of the comment: the recognized text is added at the end of the comment
         content.findViewById<View>(R.id.ivEditCommentMic).setOnClickListener { startCommentDictation(etComment) }
         //the small "?" opens the guide about dictating a comment
-        content.findViewById<View>(R.id.btnDictationGuide).setOnClickListener { showDictationGuide() }
+        content.findViewById<View>(R.id.btnDictationGuide).setOnClickListener { context?.let { GuideDialogs.dictation(it) } }
         //delete the animal for good: it asks first; then the window closes and the animal, its picture, its events and its calvings are gone
         content.findViewById<View>(R.id.btnEditDelete).setOnClickListener {
             val confirm = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
@@ -1644,29 +1665,6 @@ class CattleTourFragment : Fragment() {
         return { model._cowsDetails.removeObserver(observer) }
     }
 
-    //the guide window of the comment dictation (pauses are allowed, say "end" / "סוף" to finish)
-    private fun showDictationGuide() = showGuideDialog(R.string.dictation_guide_title, R.string.dictation_guide_text, false)
-
-    //the guide window of the voice search of cows (number, year, comma between cows, end word)
-    private fun showSearchGuide() = showGuideDialog(R.string.search_guide_title, R.string.search_guide_text, true)
-
-    //one guide window for every voice feature: a parchment card with a title, the numbered steps and a close button
-    private fun showGuideDialog(titleRes: Int, textRes: Int, longText: Boolean) {
-        val ctx = context ?: return
-        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_dictation_guide, null, false)
-        content.findViewById<TextView>(R.id.tvGuideTitle).setText(titleRes)
-        content.findViewById<TextView>(R.id.tvGuideText).setText(textRes)
-        //a long guide gets a plate with a limited height that scrolls, so the close button always stays on the screen
-        if (longText) {
-            //in landscape the screen is short, so the plate is lower
-            val plateFraction = if (DialogSizing.isLandscape(ctx)) 0.4f else 0.55f
-            content.findViewById<View>(R.id.svGuide).layoutParams.height = (ctx.resources.displayMetrics.heightPixels * plateFraction).toInt()
-        }
-        val dialog = newAppDialog(ctx, content, 0.92f, null)
-        content.findViewById<View>(R.id.btnGuideClose).setOnClickListener { dialog.dismiss() }
-        dialog.show()
-    }
-
     //the in-app voice dialog for a free text comment; asks for the microphone permission first when needed
     private fun startCommentDictation(target: android.widget.EditText) {
         val ctx = context ?: return
@@ -1697,9 +1695,10 @@ class CattleTourFragment : Fragment() {
         ).show()
     }
 
-    //cancel the voice search and go back to the selected filter
+    //cancel the search and go back to the selected filter
     private fun clearSearch() {
         searchQueries = emptyList()
+        typedNumber = ""
         lastPosition = null
         updateFilterChips()
         applyFilter()

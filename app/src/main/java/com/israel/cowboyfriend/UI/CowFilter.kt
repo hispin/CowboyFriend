@@ -80,6 +80,9 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
     }
 
     companion object {
+        /** the filters by the pregnancy check: they have a menu of their own inside the menu of the cows, in this order (who still needs a check first) */
+        val PREGNANCY_CHECKS: List<CowFilter> = listOf(NOT_CHECKED, CHECK_PREGNANT, CHECK_EMPTY, CHECK_UNCLEAR)
+
         /** the filters of the menu that a segment opens (empty for a segment without a menu) */
         fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP }
     }

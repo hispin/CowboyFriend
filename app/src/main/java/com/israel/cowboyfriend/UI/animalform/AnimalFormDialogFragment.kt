@@ -20,7 +20,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.helper.FarmNameLabelBinder
-import com.israel.cowboyfriend.UI.widget.OdometerNumberView
+import com.israel.cowboyfriend.UI.widget.NumberField
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.DialogSizing
@@ -108,8 +108,8 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         genderAdapter.setDropDownViewResource(R.layout.item_spinner_mom)
         genderSpinner?.adapter = genderAdapter
 
-        //the odometer shows and edits the hidden field of the number (the voice writes to the field)
-        bindOdometer(view.findViewById(R.id.odoNumberOfCalf), etNumber)
+        //the field shows and edits the hidden field of the number (the voice writes to the field)
+        bindNumberField(view.findViewById(R.id.odoNumberOfCalf), etNumber)
 
         //after the keyboard opened, the comments and a bit below them stay in view
         etComments?.setOnFocusChangeListener { field, hasFocus ->
@@ -250,16 +250,16 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         dialog.show()
     }
 
-    // ----- the odometer -----
+    // ----- the field -----
 
-    /** the odometer shows and edits the value of a hidden field (the voice writes to the field), and the field follows the odometer */
-    protected fun bindOdometer(odometer: OdometerNumberView?, holder: EditText?) {
-        odometer?.onNumberChanged = { holder?.setText(it.toString()) }
+    /** the field shows and edits the value of a hidden field (the voice writes to the field), and the field follows the field */
+    protected fun bindNumberField(field: NumberField?, holder: EditText?) {
+        field?.onNumberChanged = { holder?.setText(it.toString()) }
         holder?.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) {
-                odometer?.setNumber(s?.toString()?.toIntOrNull())
+                field?.setNumber(s?.toString()?.toIntOrNull())
             }
         })
     }

@@ -43,7 +43,9 @@ class VoiceInputDialog(
     private val patient: Boolean = false,
     //dictation of a number of an animal: the window stays until the end word is said (silence and errors do not close it), it beeps when it is
     //ready, and an end word without a usable number ([resolve] gives null) starts over
-    private val keepOpen: Boolean = false
+    private val keepOpen: Boolean = false,
+    //the voice search: a clear two-note sound when the microphone is ready for the first words (see VoiceBeep.chime)
+    private val startChime: Boolean = false
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var dialog: Dialog? = null
@@ -104,7 +106,7 @@ class VoiceInputDialog(
         }
         //short pause so the end of the spoken prompt (TTS) is not picked up by the microphone. the window says "listening" only when the recognizer is
         //ready (onReadyForSpeech), with a short beep: before that the first word is lost ("תשע אפס אפס אפס שתיים" was heard as 00002)
-        if (!dictation || keepOpen) tvStatus?.setText(R.string.voice_preparing) else showListeningStatus()
+        if (!dictation || keepOpen || startChime) tvStatus?.setText(R.string.voice_preparing) else showListeningStatus()
         handler.postDelayed({ startListening() }, START_DELAY_MS)
     }
 
@@ -137,7 +139,9 @@ class VoiceInputDialog(
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {
             showListeningStatus()
-            if (!dictation || (keepOpen && !beeped)) VoiceBeep.play(handler)
+            //the chime is only before the first words, not at every new round of listening
+            if (startChime && !beeped) VoiceBeep.chime()
+            else if (!dictation || (keepOpen && !beeped)) VoiceBeep.play(handler)
             beeped = true
         }
 

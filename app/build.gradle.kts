@@ -18,8 +18,8 @@ android {
         applicationId="com.israel.cowboyfriend"
         minSdk=26
         targetSdk=36
-        versionCode=12
-        versionName="12.0"
+        versionCode=13
+        versionName="13.0"
 
         testInstrumentationRunner="androidx.test.runner.AndroidJUnitRunner"
     }
@@ -53,8 +53,8 @@ android {
         create("sheep") {
             dimension="species"
             applicationId="com.israel.cowboyfriend.sheep"
-            versionCode=3
-            versionName="3.0"
+            versionCode=4
+            versionName="4.0"
         }
     }
 
@@ -129,6 +129,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-maps:20.0.0")
 
     implementation("androidx.viewpager2:viewpager2:1.1.0")
+    //pull down on the list of the cows to read it again
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("com.google.android.material:material:1.14.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0") // Use the latest version

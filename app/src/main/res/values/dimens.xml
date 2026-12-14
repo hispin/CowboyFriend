@@ -1,5 +1,5 @@
 <resources>
     <!-- Default screen margins, per the Android Design guidelines. -->
-    <!-- the width of one digit of the odometer of a number (OdometerNumberView): narrow enough for 5 digits and the voice button in the width of a phone -->
-    <dimen name="odometer_tile_width">38dp</dimen>
+    <!-- the room of one digit in the field of a number (NumberField): the field of 5 digits and the voice button fit in the width of a phone -->
+    <dimen name="number_field_digit_width">38dp</dimen>
 </resources>

@@ -26,7 +26,7 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import java.util.Calendar
 
 /**
- * The window of the weighings of one animal (the weight chip of its card): a new weighing (why, how much with the odometer or the voice, which day) and
+ * The window of the weighings of one animal (the weight chip of its card): a new weighing (why, how much, typed or by voice, which day) and
  * the two latest weighings, with the average gain a day since the weighing before; when there are more, "all weighings" opens the history screen
  * ([WeighingHistoryDialogFragment]). a weighing can be deleted (a wrong number is deleted and entered again). it saves through the view model, so it
  * works without a network. after a weighing was added or deleted it sends a fragment result under [resultKey], so the card that opened it can draw

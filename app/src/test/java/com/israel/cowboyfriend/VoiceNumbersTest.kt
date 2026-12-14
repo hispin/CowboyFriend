@@ -46,6 +46,24 @@ class VoiceNumbersTest {
         assertEquals(listOf(CowQuery(2, 26)), VoiceNumbers.parseCowQueries("2 2026"))
     }
 
+    //a number said digit after digit, as words or as digits, is one number
+    @Test
+    fun digitAfterDigit_isOneNumber() {
+        assertEquals(listOf(CowQuery(523, null)), VoiceNumbers.parseCowQueries("5 2 3"))
+        assertEquals(listOf(CowQuery(523, null)), VoiceNumbers.parseCowQueries("חמש שתיים שלוש"))
+        assertEquals(listOf(CowQuery(523, null)), VoiceNumbers.parseCowQueries("5-2-3"))
+        assertEquals(listOf(CowQuery(90002, null)), VoiceNumbers.parseCowQueries("תשע אפס אפס אפס שתיים"))
+    }
+
+    @Test
+    fun digitAfterDigit_withYearAndCommas() {
+        assertEquals(listOf(CowQuery(523, 26)), VoiceNumbers.parseCowQueries("5 2 3 26"))
+        assertEquals(listOf(CowQuery(523, 26)), VoiceNumbers.parseCowQueries("523 2 6"))
+        assertEquals(listOf(CowQuery(52, null), CowQuery(7, 26)), VoiceNumbers.parseCowQueries("5 2 פסיק 7 26"))
+        //another word ends the number that is being said
+        assertEquals(listOf(CowQuery(5, 2)), VoiceNumbers.parseCowQueries("5 שנה 2"))
+    }
+
     @Test
     fun hebrewNumberWords() {
         assertEquals(listOf(CowQuery(4, null), CowQuery(7, null)), VoiceNumbers.parseCowQueries("ארבע פסיק ושבע"))

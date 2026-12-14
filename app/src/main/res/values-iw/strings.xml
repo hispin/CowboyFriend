@@ -118,7 +118,7 @@
     <string name="voice_prompt_search_cow">אמור מספר פרה ושנת לידה, פסיק בין פרות, וסוף לסיום</string>
     <string name="voice_search_not_understood">לא הבנתי את המספר</string>
     <string name="voice_search_cow">חיפוש קולי של פרה</string>
-    <string name="search_number_chip">חיפוש: %1$s ×</string>
+    <string name="search_number_chip">חיפוש: %1$s</string>
     <string name="no_cow_with_number">לא נמצאו פרות שמתאימות לחיפוש</string>
     <!-- Cow card: comment mark and the comment window -->
     <string name="has_comment">יש הערה</string>
@@ -160,7 +160,7 @@
     <string name="dictation_guide_text">1. לחץ על המיקרופון והתחל לדבר.\n2. אפשר לעשות הפסקות ולהמשיך, הכול נוסף להערה.\n3. כדי לסיים אמור ”סוף” או ”end” בסוף המשפט האחרון.\n4. הטקסט יופיע בשדה ההערה, אפשר לתקן אותו ואז ללחוץ שמור.\n5. ”ביטול” סוגר בלי להוסיף את מה שנאמר.</string>
     <string name="dictation_guide_button">הדרכה להכתבה</string>
     <string name="search_guide_title">איך מחפשים פרות בקול</string>
-    <string name="search_guide_text">1. לחץ על המיקרופון ואמור מספר פרה.\n2. כדי לחפש לפי שנת לידה, אמור אחרי המספר את שתי ספרות השנה. לדוגמה: ”2” ... ”26” מציג את פרה 2 שנולדה ב-2026.\n3. מספר בלי שנה מציג את כל הפרות עם המספר הזה, בכל שנה.\n4. כמה פרות: אמור ”פסיק” או ”comma” בין פרה לפרה. לדוגמה: ”2, 26, פסיק, 7, פסיק, 15, 24”.\n5. לסיום אמור ”סוף” או ”end”. ההקשבה לא נסגרת לפני כן, אפשר לעשות הפסקות.\n6. ”ביטול” סוגר בלי לחפש.</string>
+    <string name="search_guide_text">1. לחץ על המיקרופון ואמור מספר פרה. אפשר גם ספרה אחרי ספרה: ”5, 2, 3” זה 523.\n2. כדי לחפש לפי שנת לידה, אמור אחרי המספר את שתי ספרות השנה. לדוגמה: ”2” ... ”26” מציג את פרה 2 שנולדה ב-2026.\n3. מספר בלי שנה מציג את כל הפרות עם המספר הזה, בכל שנה.\n4. כמה פרות: אמור ”פסיק” או ”comma” בין פרה לפרה. לדוגמה: ”2, 26, פסיק, 7, פסיק, 15, 24”.\n5. לסיום אמור ”סוף” או ”end”. ההקשבה לא נסגרת לפני כן, אפשר לעשות הפסקות.\n6. ”ביטול” סוגר בלי לחפש.</string>
     <string name="search_guide_button">הדרכה לחיפוש קולי</string>
     <string name="birth_year_description">נולדה בשנת %1$d</string>
     <!-- Date window of the new cow screen -->
@@ -517,6 +517,9 @@
     <string name="filter_check_empty">בדיקה: ריקה</string>
     <string name="filter_check_unclear">בדיקה: לא ברור</string>
     <string name="filter_not_checked">טרם נבדקו</string>
+    <!-- the menu of the pregnancy check inside the menu of the cows: the row that opens it, and its first row that goes back -->
+    <string name="filter_checks_menu">בדיקת הריון ◂</string>
+    <string name="filter_checks_back">▸ בדיקת הריון</string>
     <string name="card_nursing">מניקה</string>
     <string name="filter_nursing">מניקות</string>
     <!-- the short names of two filters in the bar of the filters of the list (the segments are narrow, a long name is cut) -->
@@ -880,4 +883,9 @@
     <string name="map_alone">בודדות: %1$d</string>
     <string name="map_group_row">%1$s · חיות: %2$d</string>
     <string name="map_alone_list">חיות בודדות (%1$d): %2$s</string>
+
+    <!-- the search bar at the top of the list -->
+    <string name="search_hint">חיפוש פרה לפי מספר</string>
+    <string name="search_clear">ניקוי החיפוש</string>
+    <string name="search_only">רק %1$s</string>
 </resources>

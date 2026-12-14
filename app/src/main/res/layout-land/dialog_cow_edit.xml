@@ -55,7 +55,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <!-- section: the number of the animal (it can be fixed here: a tap on the middle of a digit opens the number keyboard) -->
+                <!-- section: the number of the animal (it can be fixed here: a tap opens the number keyboard) -->
                 <TextView
                     style="@style/Ww.Title"
                     android:layout_width="wrap_content"
@@ -63,7 +63,7 @@
                     android:layout_marginTop="6dp"
                     android:text="@string/number_cow" />
 
-                <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+                <com.israel.cowboyfriend.UI.widget.NumberField
                     android:id="@+id/odoEditNumber"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

@@ -158,7 +158,7 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
     }
 
     override fun createCow(imagePath: String?, common: Common): Cow? {
-        //the birth weight is not a must: nothing (or 0 on the odometer) is no weighing
+        //the birth weight is not a must: nothing (or 0 in the field) is no weighing
         val birthWeight = Weighings.parseKg(birthWeightField?.text)
         val now = System.currentTimeMillis()
         val withMom: Long? = if (mother != null && cbWithMom?.isChecked == true) now else null

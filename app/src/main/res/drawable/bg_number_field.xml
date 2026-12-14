@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The background of a NumberField: a gold plate in an iron frame; the frame is lit while the keyboard types into the field -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <solid android:color="@color/ww_iron" />
+                    <corners android:radius="14dp" />
+                    <stroke android:width="2.5dp" android:color="@color/ww_brass_light" />
+                </shape>
+            </item>
+            <item android:bottom="6dp" android:left="6dp" android:right="6dp" android:top="6dp">
+                <shape>
+                    <gradient android:angle="270" android:centerColor="#E8D08A" android:endColor="#CDAE5E" android:startColor="#F8EBC0" />
+                    <corners android:radius="8dp" />
+                    <stroke android:width="1.2dp" android:color="#8F7230" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape>
+                    <solid android:color="@color/ww_iron" />
+                    <corners android:radius="14dp" />
+                    <stroke android:width="1.5dp" android:color="#5A3E1F" />
+                </shape>
+            </item>
+            <item android:bottom="6dp" android:left="6dp" android:right="6dp" android:top="6dp">
+                <shape>
+                    <gradient android:angle="270" android:centerColor="#E8D08A" android:endColor="#CDAE5E" android:startColor="#F8EBC0" />
+                    <corners android:radius="8dp" />
+                    <stroke android:width="1.2dp" android:color="#8F7230" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

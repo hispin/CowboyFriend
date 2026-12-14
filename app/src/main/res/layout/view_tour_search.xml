@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search bar of the list of the cows (see TourSearchBar): the number is typed or said. the bar takes the first focus of the screen, so the
+     keyboard does not open by itself -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/llSearch"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:background="@drawable/shape_ww_search_bar"
+    android:descendantFocusability="beforeDescendants"
+    android:focusableInTouchMode="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="3dp">
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_search"
+        app:tint="@color/ww_saddle_dark" />
+
+    <EditText
+        android:id="@+id/etSearchNumber"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:autofillHints=""
+        android:background="@null"
+        android:fontFamily="@font/heebo_bold"
+        android:gravity="center_vertical|start"
+        android:hint="@string/search_hint"
+        android:imeOptions="actionSearch|flagNoExtractUi"
+        android:inputType="number"
+        android:maxLength="7"
+        android:maxLines="1"
+        android:saveEnabled="false"
+        android:textAlignment="viewStart"
+        android:textColor="@color/ww_ink"
+        android:textColorHint="@color/ww_ink_soft"
+        android:textDirection="ltr"
+        android:textSize="17sp" />
+
+    <!-- the result of a voice search, in place of the field -->
+    <TextView
+        android:id="@+id/tvSearchVoice"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/heebo_bold"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:textColor="@color/ww_ink"
+        android:textSize="17sp"
+        android:visibility="gone" />
+
+    <!-- "only 2": leaves just the animals with exactly the typed number (see TourSearchBar.find) -->
+    <TextView
+        android:id="@+id/tvSearchOnly"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/shape_ww_chip_bg"
+        android:fontFamily="@font/heebo_bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:textColor="@color/ww_saddle_dark"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:text="רק 2" />
+
+    <!-- the seen animals of the search (without a search it is under the chosen filter) -->
+    <TextView
+        android:id="@+id/tvSearchCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="4dp"
+        android:fontFamily="@font/heebo_extrabold"
+        android:textColor="@color/ww_saddle_dark"
+        android:textDirection="ltr"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_chip_eye"
+        app:drawableTint="@color/ww_saddle_dark"
+        tools:text="0/3" />
+
+    <ImageView
+        android:id="@+id/btnSearchClear"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/search_clear"
+        android:padding="11dp"
+        android:src="@drawable/ic_search_clear"
+        android:visibility="gone"
+        app:tint="@color/ww_saddle_dark" />
+
+    <!-- voice search: the app asks for a cow number and shows only the cows with that number -->
+    <ImageView
+        android:id="@+id/ivVoiceSearch"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:contentDescription="@string/voice_search_cow"
+        android:src="@drawable/ic_mic_badge" />
+</LinearLayout>

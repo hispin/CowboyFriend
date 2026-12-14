@@ -50,6 +50,15 @@ object AppSettings {
 
     private const val KEY_GRID_HIDE_SEEN = "grid_hide_seen"
 
+    //the guide of the voice search is shown by itself only before the first voice search
+    fun searchGuideSeen(context: Context): Boolean = prefs(context).getBoolean(KEY_SEARCH_GUIDE_SEEN, false)
+
+    fun setSearchGuideSeen(context: Context) {
+        prefs(context).edit().putBoolean(KEY_SEARCH_GUIDE_SEEN, true).apply()
+    }
+
+    private const val KEY_SEARCH_GUIDE_SEEN = "search_guide_seen"
+
     //the same, in milliseconds, for [com.israel.cowboyfriend.classes.EventSummary.shownEvents]
     fun closedEventsMillis(context: Context): Long = closedEventsDays(context) * DAY_MILLIS
 }

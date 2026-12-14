@@ -43,7 +43,7 @@
                 app:chipSpacingHorizontal="8dp"
                 app:chipSpacingVertical="8dp" />
 
-            <!-- the weight: the voice button and the odometer -->
+            <!-- the weight: the voice button and the field of the number -->
             <TextView
                 style="@style/Ww.Title"
                 android:layout_width="wrap_content"

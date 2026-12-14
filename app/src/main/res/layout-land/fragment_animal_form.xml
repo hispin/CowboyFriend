@@ -231,7 +231,7 @@
                             android:src="@drawable/ic_mic_badge"
                             app:civ_border_width="0dp" />
 
-                        <com.israel.cowboyfriend.UI.widget.OdometerNumberView
+                        <com.israel.cowboyfriend.UI.widget.NumberField
                             android:id="@+id/odoNumberOfCalf"
                             app:digitCount="@integer/animal_number_digits"
                             android:layout_width="wrap_content"

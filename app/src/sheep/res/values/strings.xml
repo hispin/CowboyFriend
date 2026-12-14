@@ -86,7 +86,7 @@
     <string name="voice_search_cow">Voice search for a sheep</string>
     <string name="no_cow_with_number">No sheep match the search</string>
     <string name="search_guide_title">How to search sheep by voice</string>
-    <string name="search_guide_text">1. Tap the microphone and say the number of a sheep.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” … “26” shows sheep 2 born in 2026.\n3. A number without a year shows every sheep with that number, in any year.\n4. Several sheep: say “comma” between them. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
+    <string name="search_guide_text">1. Tap the microphone and say the number of a sheep. Digit after digit works too: “5, 2, 3” is 523.\n2. To search by year of birth, say the last two digits of the year after the number. For example: “2” … “26” shows sheep 2 born in 2026.\n3. A number without a year shows every sheep with that number, in any year.\n4. Several sheep: say “comma” between them. For example: “2, 26, comma, 7, comma, 15, 24”.\n5. To finish, say “end”. Listening does not stop before that, you can pause.\n6. Cancel closes without searching.</string>
 
     <!-- the map, the tours and the dashboard -->
     <string name="map_cows_count">%1$d sheep on the map</string>
@@ -230,4 +230,6 @@
     <string name="group_confirm_calves">The lambs move with their mothers (%1$d)</string>
     <string name="group_calves_title">Move the lambs too?</string>
     <string name="group_calves_message">Lambs that are not weaned: %1$s</string>
+
+    <string name="search_hint">Search a sheep by number</string>
 </resources>

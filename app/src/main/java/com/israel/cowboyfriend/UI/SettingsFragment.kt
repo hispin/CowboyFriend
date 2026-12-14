@@ -48,6 +48,7 @@ class SettingsFragment : Fragment() {
         view.findViewById<View>(R.id.rowSettingsLanguage).setOnClickListener { showLanguageDialog() }
         view.findViewById<View>(R.id.rowSettingsGridLock).setOnClickListener { showGridLockDialog() }
         view.findViewById<View>(R.id.btnLoginBack).setOnClickListener { hideLogin() }
+        view.findViewById<View>(R.id.rowSettingsSearchGuide).setOnClickListener { GuideDialogs.search(requireContext()) }
         view.findViewById<View>(R.id.btnClosedDaysMinus).setOnClickListener { changeClosedDays(-1) }
         view.findViewById<View>(R.id.btnClosedDaysPlus).setOnClickListener { changeClosedDays(+1) }
         //the installed version, and the check for a newer one

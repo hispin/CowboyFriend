@@ -4,9 +4,9 @@
     <integer name="cow_list_columns">1</integer>
     <!-- the columns of the grid of the quick mark (the number and the year of every animal): 3, so a number of 5 digits is not cut -->
     <integer name="cow_grid_columns">3</integer>
-    <!-- the digits of the odometer of the number of an animal: up to 5, the same in the cattle app and in the sheep app -->
+    <!-- the digits of the field of the number of an animal: up to 5, the same in the cattle app and in the sheep app -->
     <integer name="animal_number_digits">5</integer>
-    <!-- the odometer of a weight: its digits and its highest value (the same as Species.MAX_WEIGHT_KG) -->
+    <!-- the field of a weight: its digits and its highest value (the same as Species.MAX_WEIGHT_KG) -->
     <integer name="weight_digits">4</integer>
     <integer name="weight_max_kg">5000</integer>
 </resources>

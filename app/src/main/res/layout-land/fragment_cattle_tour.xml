@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cattle tour screen in landscape: the cows counter, the "?" guide, the voice search button and the filter chips are in ONE
+<!-- Cattle tour screen in landscape: the search bar and the filter chips are in ONE
      row (the screen is short), and the list of cow cards below it is shown in two columns (see R.integer.cow_list_columns) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -14,7 +14,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- one row: counter, guide "?", voice search and, taking the rest of the width, the filter chips -->
+        <!-- one row: the search bar and, taking the rest of the width, the filter chips -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,80 +24,10 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvCowsCount"
-                android:layout_width="104dp"
-                android:layout_height="wrap_content"
-                android:background="@drawable/shape_ww_chip_bg"
-                android:fontFamily="@font/heebo_extrabold"
-                android:gravity="center"
-                android:paddingStart="8dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="8dp"
-                android:textColor="@color/ww_ink"
-                android:textSize="14sp"
-                tools:text="12 מתוך 40" />
-
-            <!-- refresh the list: a small quiet button next to the counter (it used to be a big round button in the corner, where the plus is now) -->
-            <ImageView
-                android:id="@+id/fbRefreshCows"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/shape_ww_chip_bg"
-                android:contentDescription="@string/refresh_cows"
-                android:padding="9dp"
-                android:src="@drawable/ic_chip_sync"
-                app:tint="@color/ww_saddle_dark" />
-
-            <!-- switches between the cards and the grid of the quick mark; its icon shows what a tap switches to -->
-            <ImageView
-                android:id="@+id/btnViewMode"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/shape_ww_chip_bg"
-                android:contentDescription="@string/view_mode_button"
-                android:padding="9dp"
-                android:src="@drawable/ic_view_grid"
-                app:tint="@color/ww_saddle_dark" />
-
-            <!-- the lock of the grid (only in the grid): the grid opens locked, a tap on a tile does nothing until this is tapped; it locks again by itself -->
-            <ImageView
-                android:id="@+id/btnGridLock"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/shape_ww_chip_bg"
-                android:contentDescription="@string/grid_unlock"
-                android:padding="9dp"
-                android:src="@drawable/ic_lock_closed"
-                android:visibility="gone"
-                app:tint="@color/ww_saddle_dark" />
-
-            <TextView
-                android:id="@+id/btnSearchGuide"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/shape_ww_photo_ring"
-                android:contentDescription="@string/search_guide_button"
-                android:fontFamily="@font/heebo_extrabold"
-                android:gravity="center"
-                android:text="\?"
-                android:textColor="@color/ww_brass_light"
-                android:textSize="18sp"
-                tools:ignore="HardcodedText" />
-
-            <ImageView
-                android:id="@+id/ivVoiceSearch"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:layout_marginStart="10dp"
-                android:contentDescription="@string/voice_search_cow"
-                android:elevation="8dp"
-                android:src="@drawable/ic_mic_badge" />
+            <include
+                layout="@layout/view_tour_search"
+                android:layout_width="320dp"
+                android:layout_height="50dp" />
 
             <!-- the filters as one bar with equal segments, like the filters of the history of a cow (nothing scrolls); one is selected at a time and a tap on
                  the selected one shows all the cows -->
@@ -111,14 +41,6 @@
                 android:orientation="horizontal"
                 android:padding="3dp">
 
-                <!-- shown only during a voice search: the searched number, tap to cancel the search -->
-                <TextView
-                    android:id="@+id/chipSearch"
-                    style="@style/Ww.Segment.Tight"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:visibility="gone" />
     
                 <TextView
                     android:id="@+id/chipFilterAll"
@@ -228,6 +150,19 @@
                 app:drawableTint="@color/ww_rust_dark" />
         </LinearLayout>
 
+            <!-- the lock of the grid (only in the grid): the grid opens locked, a tap on a tile does nothing until this is tapped; it locks again by itself -->
+            <ImageView
+                android:id="@+id/btnGridLock"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/shape_ww_chip_bg"
+                android:contentDescription="@string/grid_unlock"
+                android:padding="9dp"
+                android:src="@drawable/ic_lock_closed"
+                android:visibility="gone"
+                app:tint="@color/ww_saddle_dark" />
+
             <!-- hide the animals that were seen today (and the dead ones): only those that are left to see stay in the grid. a tap turns it on and off -->
             <ImageView
                 android:id="@+id/btnHideSeen"
@@ -241,13 +176,19 @@
                 app:tint="@color/ww_saddle_dark" />
         </LinearLayout>
 
-        <FrameLayout
+        <!-- a pull down on the list reads the animals again (it was a button at the top) -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/srCows"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1">
 
-            <!-- the cards in two columns; bottom padding keeps the last cards above the refresh button -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- the cards in two columns; bottom padding keeps the last cards above the floating buttons -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rcShowCows"
                 android:layout_width="match_parent"
@@ -285,9 +226,10 @@
                 android:textSize="20sp"
                 android:visibility="gone" />
         </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </LinearLayout>
 
-    <!-- the tour pill, above the refresh button: just a flag when there is no tour, turquoise with the progress ("12/18")
+    <!-- the tour pill, above the plus: just a flag when there is no tour, turquoise with the progress ("12/18")
          while a tour is open. a tap opens the tour window (start / end the tour, the history).
          it is hidden for now (visibility gone): the tour itself is not changed, only its button is not shown; to bring it back, remove the visibility line
          (and move the plus up again, see fabAdd) -->
@@ -328,6 +270,23 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- switches between the cards and the grid of the quick mark; it floats in the other corner from the plus, and its icon shows what a tap switches to
+         (it is under the veil of the plus, see vAddScrim) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnViewMode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="24dp"
+        android:layout_marginBottom="28dp"
+        android:contentDescription="@string/view_mode_button"
+        android:src="@drawable/ic_view_grid"
+        app:backgroundTint="@color/ww_brass"
+        app:borderWidth="0dp"
+        app:elevation="4dp"
+        app:fabSize="mini"
+        app:rippleColor="#55FFFFFF"
+        app:tint="@color/ww_iron" />
 
     <!-- a dark veil over the list while the choices of the plus are open, so they stand out from the cards behind them; a tap on it closes them -->
     <View
@@ -471,7 +430,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="54dp"
+        android:layout_marginTop="1dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/shape_ww_chip_warn_bg"
         android:drawablePadding="5dp"

@@ -93,11 +93,15 @@ object VoiceNumbers {
     //the words that separate one cow from the next one in a spoken search ("comma"; the Hebrew recognizer also writes
     //the English word "comma" as a Hebrew word, so those spellings count too) and the characters a recognizer may write
     private val SEPARATOR_WORDS = setOf("פסיק", "comma", "קומה", "קומא", "קומה.", ",")
+    //a number said digit after digit does not grow beyond 7 digits (more would not be a number of an animal)
+    private const val LONGEST_SPELLED = 1_000_000
 
     /**
      * turns a spoken search into a list of cow queries, in the order they were said. the grammar:
      * - a cow is a number, optionally followed by the last two digits of the year of birth: "2 26" = cow 2 born in 2026
      *   (a four digit year like 2026 is also understood)
+     * - a number may be said digit after digit: single digits that come one right after the other are one number
+     *   ("5 2 3" = cow 523, "5 2 3 26" = cow 523 born in 2026); a number of two digits or more stays on its own
      * - cows are separated by the word "פסיק" / "comma": "2 26 פסיק 7 פסיק 15 24"
      * - a number without a year means every cow with that number, in any year
      * words that are not numbers or separators (the end word, noise) are ignored
@@ -105,6 +109,8 @@ object VoiceNumbers {
     fun parseCowQueries(text: String): List<CowQuery> {
         val queries = ArrayList<CowQuery>()
         var numbers = ArrayList<Int>()
+        //true while the last number is being said digit after digit, so the next single digit is added to it
+        var spelling = false
 
         //a finished group of numbers becomes one query: the first number is the cow, the second one the year
         fun closeGroup() {
@@ -112,6 +118,16 @@ object VoiceNumbers {
                 queries.add(CowQuery(numbers[0], numbers.getOrNull(1)?.let { it % 100 }))
             }
             numbers = ArrayList()
+            spelling = false
+        }
+
+        //a number as it was heard ("523", "26", or one digit of a number that is said digit after digit)
+        fun add(digits: String) {
+            val value = digits.toIntOrNull() ?: return
+            val single = digits.length == 1
+            if (single && spelling && numbers.last() < LONGEST_SPELLED) numbers[numbers.lastIndex] = numbers.last() * 10 + value
+            else numbers.add(value)
+            spelling = single
         }
 
         //a comma written as a character is separated from the words around it
@@ -121,15 +137,14 @@ object VoiceNumbers {
                 closeGroup()
                 continue
             }
-            val digitGroups = Regex("""\d+""").findAll(token).mapNotNull { it.value.toIntOrNull() }.toList()
+            val digitGroups = Regex("""\d+""").findAll(token).map { it.value }.toList()
             if (digitGroups.isNotEmpty()) {
-                numbers.addAll(digitGroups)
+                digitGroups.forEach { add(it) }
                 continue
             }
-            //a Hebrew number word, also with the "ו" prefix ("ושבע")
-            val word = hebrewWordToDigit(token)
-                ?: if (token.length > 1 && token.startsWith("ו")) hebrewWordToDigit(token.substring(1)) else null
-            word?.toIntOrNull()?.let { numbers.add(it) }
+            //a number word (also with the "ו" prefix, "ושבע"); any other word ends a number that was said digit after digit
+            val word = spokenDigit(token)
+            if (word != null) add(word) else spelling = false
         }
         closeGroup()
         return queries

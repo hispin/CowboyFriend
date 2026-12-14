@@ -416,9 +416,9 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
      * get details of all cows: the cows that are saved on the phone are shown at once (also without a network), then the waiting
      * changes are sent and, when nothing waits any more, the list is read from the server and saved on the phone
      */
-    fun dbGetCowsDetails() {
+    fun dbGetCowsDetails(onDone: () -> Unit = {}) {
         if (cowsDetails.isNullOrEmpty()) loadCowsFromLocal()
-        viewModelScope.launch(Dispatchers.IO) { refreshFromServer() }
+        viewModelScope.launch(Dispatchers.IO) { refreshFromServer() }.invokeOnCompletion { onDone() }
     }
 
     //publishes the cows that are saved on the phone (nothing when the app was never online with this user)

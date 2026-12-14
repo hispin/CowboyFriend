@@ -7,6 +7,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.DynamicDrawableSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
+import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -59,12 +65,18 @@ class CowFilterBar(
 
     //the filter that is shown now, for the check in the menu
     private var current = CowFilter.ALL
+    //true during a search: no segment is chosen then
+    private var searching = false
+    //the animals of the list that is shown: how many were seen today, out of how many (see showCount)
+    private var count: Pair<Int, Int>? = null
     private var menu: PopupWindow? = null
     //true while the menu fades out, so a second tap does nothing
     private var closing = false
 
     init {
         for ((group, chip) in chips) {
+            //room for the name and the counter, so the bar keeps its height whichever segment is chosen
+            chip.minHeight = context.dp(SEGMENT_HEIGHT_DP)
             chip.setOnClickListener {
                 when (group) {
                     FilterGroup.ALL -> onSelect(CowFilter.ALL)
@@ -76,42 +88,109 @@ class CowFilterBar(
         groups?.attach(onSelect = { onSelect(CowFilter.GROUP) }, onLeave = { onSelect(CowFilter.ALL) })
     }
 
-    //the rows of the menu of the calves, the cows or the bulls
-    private fun rowsOf(group: FilterGroup): List<MenuRow> = CowFilter.optionsOf(group).map { filter ->
-        MenuRow(context.getString(filter.labelRes), countOf(filter), null, filter == current) { onSelect(filter) }
+    //the rows of the menu of the calves, the cows or the bulls. the filters by the pregnancy check are not in the menu of the cows itself (it was
+    //too long): its last row opens their menu
+    private fun rowsOf(group: FilterGroup): List<MenuRow> {
+        val rows = CowFilter.optionsOf(group).filterNot { it in CowFilter.PREGNANCY_CHECKS }.map { rowOf(it, it.labelRes) }
+        if (group != FilterGroup.COWS) return rows
+        return rows + MenuRow(context.getString(R.string.filter_checks_menu), null, null, current in CowFilter.PREGNANCY_CHECKS) {
+            showMenu(checkRows(), chips.getValue(FilterGroup.COWS))
+        }
     }
 
+    //the menu of the pregnancy check: its name (a tap goes back to the menu of the cows), and the filters with their short names
+    private fun checkRows(): List<MenuRow> {
+        val back = MenuRow(context.getString(R.string.filter_checks_back), null, null, false) {
+            showMenu(rowsOf(FilterGroup.COWS), chips.getValue(FilterGroup.COWS))
+        }
+        return listOf(back) + CowFilter.PREGNANCY_CHECKS.map { filter ->
+            rowOf(
+                filter,
+                when (filter) {
+                    CowFilter.CHECK_PREGNANT -> R.string.check_result_pregnant
+                    CowFilter.CHECK_EMPTY -> R.string.check_result_empty
+                    CowFilter.CHECK_UNCLEAR -> R.string.check_result_unclear
+                    else -> filter.labelRes
+                }
+            )
+        }
+    }
+
+    //the row of a filter, with the number of its animals
+    private fun rowOf(filter: CowFilter, nameRes: Int) =
+        MenuRow(context.getString(nameRes), countOf(filter), null, filter == current) { onSelect(filter) }
+
     /**
-     * only the segment of [filter] is dark; during a voice search ([searching]) none of them is. the dark segment of a menu (calves, cows, bulls) shows
-     * the kind that was chosen ("pregnant") in place of its own name, so the user knows what the list holds
+     * only the segment of [filter] is dark; during a search ([searching]) none of them is. the dark segment of a menu (calves, cows, bulls) shows
+     * the kind that was chosen ("pregnant") in place of its own name, so the user knows what the list holds, and under it the counter of [showCount]
      */
     fun update(filter: CowFilter, searching: Boolean) {
         current = filter
+        this.searching = searching
+        render()
+        groups?.show(!searching && filter == CowFilter.GROUP)
+    }
+
+    /** how many of the animals of the list were seen today: an eye and "3/16" under the name of the chosen segment */
+    fun showCount(seen: Int, total: Int) {
+        count = seen to total
+        render()
+    }
+
+    private fun render() {
         for ((group, chip) in chips) {
-            val shown = !searching && group == filter.group
+            val shown = !searching && group == current.group
             chip.isSelected = shown
             val kind = when {
                 !shown || group == FilterGroup.ALL -> null
                 group == FilterGroup.GROUPS -> groups?.title()
-                else -> chip.context.getString(filter.labelRes)
+                else -> chip.context.getString(current.labelRes)
             }
-            showName(chip, group, kind)
+            showName(chip, group, kind, count.takeIf { shown })
         }
-        groups?.show(!searching && filter == CowFilter.GROUP)
     }
 
-    //the name of a segment: its own, or the chosen [kind] with the arrow of the menu. the segment with a kind is wider than the others, and a long
-    //name takes two lines (with less room above and below, so the bar keeps its height)
-    private fun showName(chip: TextView, group: FilterGroup, kind: String?) {
+    //the name of a segment: its own, or the chosen [kind] with the arrow of the menu, and the counter under it on the chosen segment. the segment with
+    //a kind is wider than the others, and a long name takes two lines (with less room above and below, so the bar keeps its height)
+    private fun showName(chip: TextView, group: FilterGroup, kind: String?, seen: Pair<Int, Int>?) {
         //the space before the arrow does not break, so the arrow never stays alone on the second line
-        chip.text = if (kind == null) ownNames[group] else kind + " ▾"
-        chip.maxLines = if (kind == null) 1 else 2
-        chip.includeFontPadding = kind == null
-        val vertical = if (kind == null) ownPadding else chip.context.dp(CHOSEN_PADDING_DP)
+        val name = if (kind == null) ownNames.getValue(group) else kind + "\u00a0▾"
+        val plain = kind == null && seen == null
+        chip.text = if (seen == null) name else withCount(chip.context, name, kind != null, seen)
+        chip.contentDescription = seen?.let { "$name, ${chip.context.getString(R.string.cows_count_seen, it.first, it.second)}" }
+        chip.maxLines = if (plain) 1 else if (kind != null && seen != null) 3 else 2
+        chip.includeFontPadding = plain
+        val vertical = if (plain) ownPadding else chip.context.dp(CHOSEN_PADDING_DP)
         chip.setPaddingRelative(chip.paddingStart, vertical, chip.paddingEnd, vertical)
         val params = chip.layoutParams as LinearLayout.LayoutParams
         params.weight = if (kind == null) 1f else CHOSEN_WEIGHT
         chip.layoutParams = params
+    }
+
+    //the name and below it an eye and "3/16"; a chosen kind is written a little smaller, so it has room with the counter
+    private fun withCount(ctx: Context, name: CharSequence, smallName: Boolean, seen: Pair<Int, Int>): CharSequence {
+        val color = ContextCompat.getColor(ctx, R.color.ww_parchment)
+        val text = SpannableStringBuilder(name)
+        if (smallName) text.setSpan(RelativeSizeSpan(KIND_SIZE), 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        text.append("\n")
+        val start = text.length
+        ContextCompat.getDrawable(ctx, R.drawable.ic_chip_eye)?.mutate()?.let { eye ->
+            eye.setTint(color)
+            eye.setBounds(0, 0, ctx.dp(EYE_DP), ctx.dp(EYE_DP))
+            text.append("e")
+            text.setSpan(ImageSpan(eye, DynamicDrawableSpan.ALIGN_BASELINE), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.append("\u00a0")
+        }
+        text.append(ctx.getString(R.string.search_count, seen.first, seen.second))
+        text.setSpan(RelativeSizeSpan(COUNT_SIZE), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        text.setSpan(ForegroundColorSpan(color), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return text
+    }
+
+    //turns the arrow of a segment and leaves the rest of its text (the counter and its eye) as it is
+    private fun turnArrow(chip: TextView, from: Char, to: Char) {
+        val index = chip.text.indexOf(from)
+        if (index >= 0) chip.text = SpannableStringBuilder(chip.text).replace(index, index + 1, to.toString())
     }
 
     //the menu of a segment: a card with its rows, under the segment, with a small pointer to it
@@ -156,8 +235,8 @@ class CowFilterBar(
         popup.animationStyle = 0
         closeSoftlyOnOutsideTouch(popup, content)
         //the arrow of the segment points up while its menu is open (only the arrow is turned back, so a name that changed meanwhile stays)
-        anchor.text = anchor.text.toString().replace('▾', '▴')
-        popup.setOnDismissListener { anchor.text = anchor.text.toString().replace('▴', '▾') }
+        turnArrow(anchor, '▾', '▴')
+        popup.setOnDismissListener { turnArrow(anchor, '▴', '▾') }
         menu = popup
 
         val pointerCenter = showUnder(popup, content, pointer, anchor)
@@ -308,6 +387,11 @@ class CowFilterBar(
         //the segment that shows a chosen kind: how much wider than the others it is, and its padding above and below
         const val CHOSEN_WEIGHT = 1.45f
         const val CHOSEN_PADDING_DP = 2
+        //the height of a segment, the size of the eye, and the sizes of a chosen kind and of the counter next to the size of a name
+        const val SEGMENT_HEIGHT_DP = 46
+        const val EYE_DP = 13
+        const val KIND_SIZE = 0.9f
+        const val COUNT_SIZE = 0.86f
         const val OPEN_MILLIS = 200L
         const val CLOSE_MILLIS = 120L
         const val PRESS_MILLIS = 70L
