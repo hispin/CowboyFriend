@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of a group in the sheep app, in the look of the card of a ewe (fragment_ewe_card.xml); it replaces the layout of main and has the same ids, so
+     GroupCardDialogFragment fills it as it is. the header (the color, the name, the paddock, the pencil and the X), the kind and the history, one plate of
+     four numbers (a tap shows only their animals), the green buttons of the group, and the animals. all above the animals scrolls away with them -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ww_saddle_dark"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvGroupCardTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawablePadding="10dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:includeFontPadding="false"
+                android:textColor="@color/ww_parchment"
+                android:textSize="25sp" />
+
+            <TextView
+                android:id="@+id/tvGroupCardPasture"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_medium"
+                android:textColor="@color/ww_parchment_2"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- the pencil: the details of the group and which animals are in it -->
+        <ImageButton
+            android:id="@+id/btnGroupCardEdit"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="10dp"
+            android:background="@null"
+            android:contentDescription="@string/group_card_edit"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_edit_badge" />
+
+        <ImageButton
+            android:id="@+id/ibGroupCardClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shape_ww_photo_ring"
+            android:contentDescription="@string/close"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_large_close_badge" />
+    </LinearLayout>
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/ww_parchment"
+            app:elevation="0dp"
+            app:liftOnScroll="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                app:layout_scrollFlags="scroll">
+
+                <!-- the kind (only a group that got one in the past has it), and the history at the other end of the line -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvGroupCardKind"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/heebo_bold"
+                        android:textColor="@color/ww_saddle_dark"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/btnGroupCardHistory"
+                        style="@style/Ewe.Quiet"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/group_history" />
+                </LinearLayout>
+
+                <!-- the four numbers on one plate -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_ewe_summary"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <include
+                        android:id="@+id/statGroupAll"
+                        layout="@layout/item_group_number"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/statGroupSeen"
+                        layout="@layout/item_group_number"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/statGroupProblems"
+                        layout="@layout/item_group_number"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+
+                    <include
+                        android:id="@+id/statGroupPregnant"
+                        layout="@layout/item_group_number"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Ewe.Section"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/group_actions_title"
+                    android:textColor="@color/ewe_add"
+                    android:textSize="15sp" />
+
+                <!-- what is done to the whole group (the code hides what an empty group does not have) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnGroupCardPasture"
+                        style="@style/Ewe.Add"
+                        android:text="@string/group_tile_pasture" />
+
+                    <TextView
+                        android:id="@+id/btnGroupCardTreat"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/group_tile_treat" />
+
+                    <TextView
+                        android:id="@+id/btnGroupCardMerge"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/group_tile_merge" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Ewe.Section"
+                    android:layout_marginBottom="0dp"
+                    android:text="@string/group_animals_section" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvGroupCard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="24dp"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+        <TextView
+            android:id="@+id/tvGroupCardEmpty"
+            style="@style/Ewe.Empty"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:text="@string/group_card_empty"
+            android:visibility="gone"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <!-- the last change that can be taken back; hidden when there is none -->
+    <TextView
+        android:id="@+id/btnGroupCardUndo"
+        style="@style/Ewe.Quiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="10dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:minHeight="44dp"
+        android:visibility="gone" />
+</LinearLayout>

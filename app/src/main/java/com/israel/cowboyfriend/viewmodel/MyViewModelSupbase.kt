@@ -50,6 +50,7 @@ import com.israel.cowboyfriend.offline.CowJson
 import com.israel.cowboyfriend.offline.LocalDb
 import com.israel.cowboyfriend.offline.LocalSummary
 import com.israel.cowboyfriend.offline.LocalTour
+import com.israel.cowboyfriend.offline.LoginGuard
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.offline.SupabaseProvider
 import com.israel.cowboyfriend.offline.SyncEngine
@@ -105,6 +106,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
     //the weighings and the groups of the animals
     val weighings = WeighingsRepository({ currentEmail() }, { cowsDetails }) { publishCows() }
     val groups = GroupsRepository(viewModelScope, { cowsDetails }, { id -> treatments = treatments.filter { it.id != id }; com.israel.cowboyfriend.offline.TreatmentRemoval.queue(db, id, treatments); linkTreatments() }) { publishCows() }
+    //fixing and deleting an event or a treatment that is saved
+    val records = RecordsRepository({ currentEmail() }, tours, { treatments }) { list -> treatments = list; linkTreatments(); publishCows() }
     private val stages = CowStageMover { cow, type -> dbUpdateCowDetails(cow, type) }
 
     //the status of the work without a network (online, how many changes wait, ...) for the screens
@@ -125,22 +128,19 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         listenersStarted = true
 
         //the user that is logged in is kept on the phone: after a long time without a network the saved login can be expired for
-        //a while (it is refreshed when the network comes back) and the app must still work for the same user
+        //a while (it is refreshed when the network comes back) and the app must still work for the same user. the login screen is
+        //shown only with a network and after the server refused the saved login, and nothing is deleted then (LoginGuard)
+        val guard = LoginGuard(db::kvGet, db::kvSet) { needLogin.postValue(true) }
         viewModelScope.launch {
             supabase.auth.sessionStatus.collect { status ->
                 when (status) {
-                    is SessionStatus.Authenticated -> status.session.user?.email?.let { onUserKnown(it) }
-                    is SessionStatus.NotAuthenticated -> {
-                        //the login is not valid any more (the saved login was refused): the user has to log in again
-                        if (db.kvGet("user_email") != null) {
-                            db.kvSet("user_email", null)
-                            needLogin.postValue(true)
-                        }
-                    }
+                    is SessionStatus.Authenticated -> status.session.user?.email?.let { onUserKnown(it); guard.loggedIn() }
+                    is SessionStatus.NotAuthenticated -> guard.refused(status.isSignOut, OfflineHub.network.online.value)
                     else -> {}
                 }
             }
         }
+        viewModelScope.launch { OfflineHub.network.online.collect { if (it) guard.online() } }
         //the sync changed the data on the phone: the list is read from the phone again; when everything was sent the server is read
         viewModelScope.launch {
             OfflineHub.dataChanged.collect {
@@ -573,8 +573,8 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
                 fields.put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
                 fields.put("cow_type", cow.cowType ?: JSONObject.NULL)
                 fields.put("comment", cow.comment ?: JSONObject.NULL)
-                //the number of the animal is sent only when it was fixed in the window
-                if (cow.number != null && cow.number != db.getCow(id)?.number) fields.put("number", cow.number)
+                //the number and the breed are sent only when they were changed in the window
+                com.israel.cowboyfriend.offline.CowJson.putChanged(fields, cow, db.getCow(id))
                 //the number of calvings is sent only when it was changed in the window
                 if (cow is Mom && cow.calvingsChanged) fields.put("num_of_calvings", cow.num_of_calvings ?: JSONObject.NULL)
                 //the location is sent only when it was updated in the window
@@ -924,22 +924,21 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
 
     /**
      * records a calving that gave no calf for the herd: a calf that was born dead, or an abortion ([outcome]). the calving is in the list of the mother
-     * on the phone at once and waits in the outbox. a dead calf is counted in the number of calvings of the mother, an abortion is not. the pregnancy
+     * on the phone at once (on the day [at]) and waits in the outbox. a dead calf is counted in the number of calvings of the mother, an abortion is not. the pregnancy
      * that goes on ends with it (and a suspected abortion is decided, see [PregnancyEvents.endForCalving]). [callback] gets the number of calvings
      * of the cow after it, or null when the cow is not known
      */
-    fun dbRecordCalvingWithoutCalf(cowId: Int, outcome: CalvingOutcome, difficulty: Int, callback: (Int?) -> Unit) {
+    fun dbRecordCalvingWithoutCalf(cowId: Int, outcome: CalvingOutcome, difficulty: Int, at: Long = System.currentTimeMillis(), callback: (Int?) -> Unit) {
         //only a mother has calvings
         val cow = (cowsDetails?.firstOrNull { it.id == cowId } ?: db.getCow(cowId)) as? Mom
         if (cow == null) {
             callback(null)
             return
         }
-        val now = System.currentTimeMillis()
         val before = db.getCow(cowId)
-        val newCount = addCalvingWithoutCalf(cow, outcome, difficulty, now)
+        val newCount = addCalvingWithoutCalf(cow, outcome, difficulty, at)
         //the pregnancy ends with the calving (nothing is changed when she was not pregnant)
-        val ended = PregnancyEvents.endForCalving(cow, outcome, now)
+        val ended = PregnancyEvents.endForCalving(cow, outcome, at)
         if (ended.isNotEmpty()) {
             commitEventChange(cow, ended, before, false, null)
         } else {
@@ -960,7 +959,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
         //a calf born dead and an abortion have no row in the herd: the calving is in the list of the mother without a calf
         cow.calvings = cow.calvings + Calving(
             motherId = cow.id, calvedAt = now, difficulty = difficulty, outcome = outcome,
-            recordedBy = currentEmail(), recordedAt = now
+            recordedBy = currentEmail(), recordedAt = System.currentTimeMillis()
         )
         cow.pendingSync = true
         db.saveCow(cow)

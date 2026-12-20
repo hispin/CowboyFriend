@@ -19,7 +19,7 @@ class CowFilterTest {
         return cow
     }
 
-    private fun shownBy(cow: Cow): List<CowFilter> = CowFilter.entries.filter { it.group != null && it != CowFilter.ALL && it.matches(cow) }
+    private fun shownBy(cow: Cow): List<CowFilter> = CowFilter.entries.filter { it.group != null && it != CowFilter.ALL && it !in CowFilter.WHOLE_SEGMENTS && it.matches(cow) }
 
     @Test
     fun theMenuOfTheCalvesHasACalfAndABreedingCalf() {
@@ -52,6 +52,15 @@ class CowFilterTest {
         //a female that was not checked is also among the not checked
         assertEquals(listOf(CowFilter.HEIFER, CowFilter.NOT_CHECKED), shownBy(animal("עגלת גידול")))
         assertEquals(listOf(CowFilter.FIRST_COW, CowFilter.NOT_CHECKED), shownBy(animal("מבכירה")))
+    }
+
+    //every animal is in exactly one whole segment, whatever its kind in it
+    @Test
+    fun aWholeSegmentHasAllItsKinds() {
+        val whole = mapOf(
+            CowFilter.ALL_CALVES to listOf("עגל", "עגל רביה"), CowFilter.ALL_COWS to listOf("עגלת גידול", "מבכירה", "פרה"), CowFilter.ALL_BULLS to listOf("פר", "שור")
+        )
+        for ((filter, types) in whole) types.forEach { type -> assertEquals(listOf(filter), CowFilter.WHOLE_SEGMENTS.filter { it.matches(animal(type)) }) }
     }
 
     @Test

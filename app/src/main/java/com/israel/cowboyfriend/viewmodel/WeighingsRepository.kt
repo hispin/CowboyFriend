@@ -43,15 +43,32 @@ class WeighingsRepository(
         return true
     }
 
+    /** fixes [weighing] of the animal [cowId]: the weight, the day and why. it keeps its id, so the same row of the table is written again */
+    fun update(cowId: Int, weighing: Weighing, weightKg: Double, weighedAt: Long, kind: WeighingKind): Boolean {
+        val cow = cowOf(cowId) ?: return false
+        val id = weighing.id ?: return false
+        val fixed = weighing.copy(weightKg = weightKg, weighedAt = weighedAt, kind = kind)
+        cow.weighings = Weighings.newestFirst(cow.weighings.map { if (it.id == id) fixed else it })
+        dropWaiting(id)
+        cow.pendingSync = true
+        db.saveCow(cow)
+        db.enqueue(WeighingSync.OP_SAVE, JSONObject().put("cowId", cow.id).put("weighing", WeighingJson.toJson(fixed)))
+        changed()
+        OfflineHub.requestSync()
+        return true
+    }
+
+    //a save of the weighing [id] that still waits (or gave up) is not sent any more
+    private fun dropWaiting(id: String) = db.ops(withFailed = true)
+        .filter { it.type == WeighingSync.OP_SAVE && it.payload.optJSONObject("weighing")?.optString("id") == id }
+        .forEach { db.deleteOp(it.seq) }
+
     /** takes [weighing] off the animal [cowId] (a wrong number): from the phone at once, and from the table when it is sent */
     fun delete(cowId: Int, weighing: Weighing): Boolean {
         val cow = cowOf(cowId) ?: return false
         val id = weighing.id ?: return false
         cow.weighings = cow.weighings.filter { it.id != id }
-        //a save of it that still waits (or gave up) is not sent any more
-        db.ops(withFailed = true)
-            .filter { it.type == WeighingSync.OP_SAVE && it.payload.optJSONObject("weighing")?.optString("id") == id }
-            .forEach { db.deleteOp(it.seq) }
+        dropWaiting(id)
         cow.pendingSync = true
         db.saveCow(cow)
         db.enqueue(WeighingSync.OP_DELETE, JSONObject().put("cowId", cow.id).put("weighingId", id))

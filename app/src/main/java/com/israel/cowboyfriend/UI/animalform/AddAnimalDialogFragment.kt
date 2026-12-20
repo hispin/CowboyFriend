@@ -61,6 +61,9 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
 
     private var etElectronicTag: EditText? = null
 
+    //the breed: only when the app has a list of breeds (breed_names, the sheep app); the cattle app has an empty list and no field
+    private var breed: BreedField? = null
+
     //the group and the grazing area that are chosen
     private var place: PlacePicker? = null
 
@@ -80,6 +83,8 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
 
     override fun addSections(inflater: LayoutInflater, top: ViewGroup, afterPhoto: ViewGroup, afterGender: ViewGroup) {
         afterPhoto.addView(inflater.inflate(R.layout.section_add_type, afterPhoto, false))
+        //right after the gender
+        breed = BreedField.bind(afterGender)
         afterGender.addView(inflater.inflate(R.layout.section_pasture, afterGender, false))
         afterGender.addView(inflater.inflate(R.layout.section_add_origin, afterGender, false))
         afterGender.addView(inflater.inflate(R.layout.section_add_calvings, afterGender, false))
@@ -324,6 +329,7 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
             if (seller != null || purchaseDate != null || price != null) animal.purchase = PurchaseInfo(seller, purchaseDate, price)
         }
         animal.electronicTag = etElectronicTag?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+        breed?.applyTo(animal)
         animal.groupId = place?.groupId
         animal.pastureId = place?.pastureId
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A number of the card of a group, on one plate with the others like in the card of a ewe. the ids are the ones of item_weighing_stat.xml of main, which the
+     code of the card fills -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingTop="9dp"
+    android:paddingBottom="7dp">
+
+    <TextView
+        android:id="@+id/tvStatValue"
+        style="@style/Ewe.Number" />
+
+    <TextView
+        android:id="@+id/tvStatLabel"
+        style="@style/Ewe.NumberName" />
+
+    <!-- not used in this card -->
+    <TextView
+        android:id="@+id/tvStatNote"
+        style="@style/Ewe.NumberName"
+        android:visibility="gone" />
+</LinearLayout>

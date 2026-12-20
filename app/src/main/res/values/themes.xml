@@ -168,6 +168,27 @@
         <item name="android:drawablePadding">7dp</item>
     </style>
 
+    <!-- the checkbox of the rows of a group: smaller and lighter than the one of the edit window -->
+    <style name="Ww.GroupCheck" parent="Ww.EditCheck">
+        <item name="android:button">@drawable/checkbox_light_selector</item>
+    </style>
+
+    <!-- the two columns of the screen of a group: the color of adding, and a row (an app may have a look of its own) -->
+    <color name="group_add">@color/ww_saddle_dark</color>
+    <style name="Ww.GroupPickRow" parent="">
+        <item name="android:background">@drawable/shape_ww_dialog_row_bg</item>
+    </style>
+
+    <!-- the line of the chosen group above the list (an app may have a look of its own) -->
+    <!-- the height and the space under the strip of the group are here (and not in the layout), so the sheep app can make them smaller -->
+    <style name="Ww.GroupStrip" parent="">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:background">@drawable/shape_ww_dialog_row_bg</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:textColor">@color/ww_ink</item>
+    </style>
+
     <style name="Ww.FilterChip" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

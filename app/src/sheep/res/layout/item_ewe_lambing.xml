@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card of a ewe: one lambing of the table (the code fills the cells by their order: date, lambs, sex, how it went, notes). a tap opens the lambing -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        style="@style/Ewe.Cell"
+        android:layout_weight="18" />
+
+    <TextView
+        style="@style/Ewe.Cell"
+        android:layout_weight="17" />
+
+    <TextView
+        style="@style/Ewe.Cell"
+        android:layout_weight="14" />
+
+    <TextView
+        style="@style/Ewe.Cell"
+        android:layout_weight="21" />
+
+    <TextView
+        style="@style/Ewe.Cell"
+        android:layout_weight="30"
+        android:textSize="13sp" />
+</LinearLayout>

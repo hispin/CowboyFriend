@@ -118,6 +118,8 @@ sealed class Cow(
     var purchase: PurchaseInfo? = null
     //the electronic tag (the chip) of the animal, written as it is read; null when it has none
     var electronicTag: String? = null
+    //the breed of the animal, as it is saved (the Hebrew name, see the array breed_stored); null when it is not known. only the sheep app asks for it
+    var breed: String? = null
     //the group of the animal now: the id of the group as text (the Group class does not exist yet)
     var groupId: String? = null
     //the events of the animal (a medical problem, an injury, a pregnancy...), the ones that belong to it. there is no table for them yet, so
@@ -179,6 +181,7 @@ sealed class Cow(
         converted.birthDateEstimated = birthDateEstimated
         converted.purchase = purchase
         converted.electronicTag = electronicTag
+        converted.breed = breed
         converted.groupId = groupId
         converted.events = events
         converted.weighings = weighings

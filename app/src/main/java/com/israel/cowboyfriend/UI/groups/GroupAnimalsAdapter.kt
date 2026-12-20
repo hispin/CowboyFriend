@@ -20,8 +20,7 @@ class GroupAnimalsAdapter(private val selectable: Boolean, private val onTap: (I
 
     private var rows: List<Row> = emptyList()
 
-    //only the rows that differ are drawn again: on the screen of the choice the list sits under the details of the group, which must not be drawn again
-    //while a name or a number is typed
+    //only the rows that differ are drawn again
     fun show(next: List<Row>) {
         val before = rows
         val change = DiffUtil.calculateDiff(object : DiffUtil.Callback() {

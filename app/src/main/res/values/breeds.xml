@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the breeds that the screen of the added animal offers (AddAnimalDialogFragment). empty: no field of the breed (the cattle app). the sheep app has its
+         list in app/src/sheep/res/values/breeds.xml: breed_names is what is shown, breed_stored what is saved, in the same order -->
+    <string-array name="breed_names" translatable="false" />
+    <string-array name="breed_stored" translatable="false" />
+    <string name="add_breed_label">Breed</string>
+    <!-- true: the plus of the list opens the added animal at once, without the choice of a calving (the sheep app) -->
+    <bool name="add_only_animal">false</bool>
+</resources>

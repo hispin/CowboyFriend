@@ -105,6 +105,9 @@
     <string name="filter_calves_not_seen">Calves not seen today</string>
     <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
     <string name="filter_groups">Groups</string>
+    <string name="filter_all_calves">All the calves</string>
+    <string name="filter_all_cows">All the cows</string>
+    <string name="filter_all_bulls">All the bulls</string>
     <string name="filter_calves_menu">Calves ▾</string>
     <string name="filter_cows_menu">Cows ▾</string>
     <string name="filter_bulls_menu">Bulls ▾</string>
@@ -134,6 +137,7 @@
     <string name="status_not_seen_since">Not seen since %1$s</string>
     <string name="status_with_mom">With mom</string>
     <string name="status_no_mom">Without mom</string>
+    <string name="undo_seen_today">Take back \"seen today\"</string>
     <string name="with_mom_choice">With mom · %1$s</string>
     <!-- the letter in the corner of a tile of the grid: what the animal is (calf, first-time mother, cow, bull) -->
     <string name="tile_type_calf">C</string>
@@ -681,7 +685,9 @@
     <string name="map_pasture_name_hint">Name of the area</string>
     <string name="map_pasture_name_missing">Please give the area a name</string>
     <string name="map_pasture_save">Save</string>
-    <string name="map_pasture_edit">Edit</string>
+    <string name="map_pasture_edit">Edit borders</string>
+    <!-- the pencil next to the name of an area on the map (its description): it changes only its name and color -->
+    <string name="map_pasture_rename">Change the name and color</string>
     <string name="map_pasture_saved">The area was saved</string>
     <string name="map_pasture_deleted">The area was deleted</string>
     <string name="map_pasture_delete_title">Delete the area %1$s?</string>
@@ -768,21 +774,31 @@
     <string name="group_new_title">New group</string>
     <string name="group_edit_title">Edit group</string>
     <string name="group_name_label">Name of the group</string>
-    <string name="group_name_hint">For example: calving 2027</string>
     <string name="group_name_voice">Say the name of the group</string>
     <string name="group_name_required">Please give the group a name</string>
     <string name="group_name_taken">There is a group with this name already</string>
-    <string name="group_kind_label">Kind</string>
     <string name="group_kind_herd">Herd</string>
     <string name="group_kind_calving">Calving</string>
     <string name="group_kind_calves">Calves</string>
     <string name="group_kind_treatment">In treatment</string>
-    <string name="group_season_label">Calving season</string>
+    <!-- the button of a small menu of choices: what is chosen, with an arrow -->
+    <string name="choice_menu">%1$s ▾</string>
+    <string name="group_pasture_pick">Choose a pasture</string>
     <string name="group_color_label">Color</string>
-    <string name="group_animals_title">Animals chosen: %1$d</string>
-    <string name="group_pick_hint">Quick choice (they add up). A tap on an animal takes it in or out.</string>
-    <string name="group_pick_nursing_calves">Calves of the nursing</string>
     <string name="group_search_hint">Search by number</string>
+    <!-- adding animals by number, the line of the chosen ones, and leaving without a save -->
+    <string name="group_chosen">Chosen (%1$d)</string>
+    <string name="group_all_chosen">All of them are chosen already</string>
+    <string name="group_leave_title">Leave without saving?</string>
+    <string name="group_leave_message">The changes in the group are not saved yet.</string>
+    <string name="group_leave_yes">Leave</string>
+    <string name="group_leave_no">Keep editing</string>
+    <string name="group_free">To choose (%1$d)</string>
+    <string name="group_pick_add">Add %1$s</string>
+    <string name="group_pick_remove">Remove %1$s</string>
+    <string name="group_add_all">+ Add all (%1$d)</string>
+    <string name="group_found_chosen">Chosen already</string>
+    <string name="group_none_chosen">None chosen yet</string>
     <string name="group_animal_in">In: %1$s</string>
     <string name="group_save">Save (%1$d)</string>
     <string name="group_confirm_title">Save the changes?</string>

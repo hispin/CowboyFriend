@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The basic details of an animal, from the pencil of its card (EweDetailsDialogFragment): who it is, where it belongs, a new place for the map, and the delete -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_ewe_form_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="20dp">
+
+        <!-- it takes the focus at the start, so no field opens the keyboard by itself -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <!-- the number and the birth date -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Ewe.Label"
+                        android:text="@string/lambing_number" />
+
+                    <EditText
+                        android:id="@+id/etDetailsNumber"
+                        style="@style/Ewe.Input"
+                        android:gravity="center"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="9"
+                        android:hint="@string/lamb_no_number" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Ewe.Label"
+                        android:text="@string/details_born" />
+
+                    <TextView
+                        android:id="@+id/tvDetailsBorn"
+                        style="@style/Ewe.Input"
+                        android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- only after the birth date of a lamb with a recorded lambing was changed -->
+            <TextView
+                android:id="@+id/tvDetailsBornHint"
+                style="@style/Ewe.Empty"
+                android:layout_marginTop="4dp"
+                android:text="@string/details_born_hint"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Ewe.Label"
+                android:text="@string/details_sex" />
+
+            <LinearLayout
+                android:id="@+id/llDetailsSex"
+                style="@style/Ewe.Choice" />
+
+            <TextView
+                android:id="@+id/tvDetailsSexFixed"
+                style="@style/Ewe.Empty"
+                android:text="@string/details_sex_fixed"
+                android:visibility="gone" />
+
+            <!-- the lambings from before and the breed in one row, like the number and the birth date. a lamb has no lambings, and its breed takes
+                 the whole row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- only for a ewe: the lambings that are counted and have no line in the table of the card -->
+                <LinearLayout
+                    android:id="@+id/llDetailsLambings"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Ewe.Label"
+                        android:labelFor="@id/etDetailsLambings"
+                        android:text="@string/details_lambings" />
+
+                    <EditText
+                        android:id="@+id/etDetailsLambings"
+                        style="@style/Ewe.Input"
+                        android:gravity="center"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="2" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Ewe.Label"
+                        android:text="@string/add_breed_label" />
+
+                    <TextView
+                        android:id="@+id/tvDetailsBreed"
+                        style="@style/Ewe.Input"
+                        android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- what the lambings from before are, under the row (only for a ewe, with the lambings) -->
+            <TextView
+                android:id="@+id/tvDetailsLambingsHint"
+                style="@style/Ewe.Empty"
+                android:layout_marginTop="4dp"
+                android:text="@string/details_lambings_hint" />
+
+            <!-- only for a lamb -->
+            <LinearLayout
+                android:id="@+id/llDetailsTag"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:text="@string/details_tag" />
+
+                <LinearLayout
+                    android:id="@+id/llDetailsTagChoice"
+                    style="@style/Ewe.Choice" />
+            </LinearLayout>
+
+            <!-- the group and the area are shown only when there is something to choose (EwePlaceRows) -->
+            <LinearLayout
+                android:id="@+id/llDetailsGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:text="@string/details_group" />
+
+                <TextView
+                    android:id="@+id/tvDetailsGroup"
+                    style="@style/Ewe.Input"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llDetailsPasture"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:text="@string/cow_pasture_label" />
+
+                <TextView
+                    android:id="@+id/tvDetailsPasture"
+                    style="@style/Ewe.Input"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <include layout="@layout/view_ewe_place" />
+
+            <TextView
+                android:id="@+id/btnDetailsSave"
+                style="@style/Ewe.Add"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="18dp"
+                android:text="@string/lambing_save"
+                android:textSize="19sp" />
+
+            <!-- far from the save, so it is not tapped by mistake -->
+            <TextView
+                android:id="@+id/btnDetailsDelete"
+                style="@style/Ewe.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="32dp"
+                android:text="@string/delete_cow_button"
+                android:textColor="@color/ww_rust_dark"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -31,7 +31,7 @@ package com.israel.cowboyfriend.global
    const val ACTION_SHOW_LARGE_TYPE = 1
    //tap on the comment mark of a cow card: open the comment window and read it aloud
    const val ACTION_SHOW_COMMENT_TYPE = 2
-   //tap on a cow card (or its pencil badge): open the edit window of the cow
+   //tap on the pencil badge of a cow card: open the edit window of the cow
    const val ACTION_EDIT_COW_TYPE = 3
    //tap on the health problems chip of a cow card: open the window with the list of the problems
    const val ACTION_SHOW_HEALTH_TYPE = 4
@@ -49,6 +49,8 @@ package com.israel.cowboyfriend.global
    const val ACTION_SHOW_CALF_TYPE = 10
    //tap on a "calf 90 ’26" chip of a mother: the calf is opened (its id is given as the type of the call)
    const val ACTION_OPEN_CALF_TYPE = 11
+   //tap on a cow card: the card screen of the animal in an app that has one (see AnimalCardScreen), otherwise the edit window
+   const val ACTION_OPEN_CARD_TYPE = 12
    //the storage bucket that holds the pictures of the cows (the part after "object/public/" in baseUrl)
    const val COW_IMAGES_BUCKET = "CowsAndCalf"
    const val ACTION_TYPE_KEY = "actionType"

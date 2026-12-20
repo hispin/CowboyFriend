@@ -286,6 +286,12 @@
                         android:src="@drawable/ic_arrow_down" />
                 </FrameLayout>
 
+                <!-- the breed (BreedField adds it; empty in an app without a list of breeds) -->
+                <FrameLayout
+                    android:id="@+id/flEditBreed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <!-- the grazing area of the animal -->
                 <include
                     layout="@layout/section_pasture"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the class of the card of a mother that a tap in the list opens (see AnimalCardScreen). empty: the tap opens the edit window. the sheep app names its
+         own screen in app/src/sheep/res/values/screens.xml -->
+    <string name="mother_card_screen" translatable="false" />
+    <!-- the same for a calf and for a male of any age -->
+    <string name="calf_card_screen" translatable="false" />
+    <!-- the class that gives a card of the list its last touch (see CowCardLook). empty: the card stays as it is -->
+    <string name="cow_card_look" translatable="false" />
+    <!-- the class that adds marks of its own to the map (see MapMarks). empty: no more marks -->
+    <string name="map_marks" translatable="false" />
+    <!-- true: a second tap on a tile of the grid offers to take back "seen today" (see SeenUndo); the sheep app turns it on -->
+    <bool name="grid_undo_seen">false</bool>
+</resources>

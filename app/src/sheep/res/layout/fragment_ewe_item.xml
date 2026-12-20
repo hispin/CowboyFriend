@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One event, treatment or weighing, opened from a card (EweItemDialogFragment): how long it is open, its details, what can be done while it is open, edit and delete -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_ewe_form_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp">
+
+        <!-- it takes the focus at the start, so no field opens the keyboard by itself -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/tvEweItemState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/heebo_extrabold"
+                android:padding="11dp"
+                android:textSize="17sp" />
+
+            <LinearLayout
+                android:id="@+id/llEweItemLines"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/shape_ewe_row"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/btnEweItemTreat"
+                style="@style/Ewe.Add"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="18dp"
+                android:text="@string/ewe_item_treat"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/btnEweItemClose"
+                style="@style/Ewe.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:textSize="18sp" />
+
+            <!-- only for a weighing: the screen with all of them and the growth -->
+            <TextView
+                android:id="@+id/btnEweItemAll"
+                style="@style/Ewe.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp"
+                android:text="@string/ewe_item_all_weighings"
+                android:textSize="18sp" />
+
+            <!-- every item can be fixed and deleted -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnEweItemEdit"
+                    style="@style/Ewe.Quiet"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/ewe_item_edit"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/btnEweItemDelete"
+                    style="@style/Ewe.Quiet"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/ewe_item_delete"
+                    android:textColor="@color/ww_rust_dark"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

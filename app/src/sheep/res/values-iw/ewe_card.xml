@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hebrew texts of the card of a ewe (see values/ewe_card.xml) -->
+<resources>
+    <string name="ewe_card_title">רחלה %1$s</string>
+    <string name="ewe_born">נולדה %1$d</string>
+    <string name="ewe_birth_unknown">שנת לידה לא ידועה</string>
+    <string name="ewe_age_under_year">פחות משנה</string>
+    <plurals name="ewe_age">
+        <item quantity="one">שנה</item>
+        <item quantity="two">שנתיים</item>
+        <item quantity="other">%1$d שנים</item>
+    </plurals>
+    <string name="ewe_group">קבוצה: %1$s</string>
+    <string name="ewe_state_pregnant">הריונית</string>
+    <string name="ewe_state_expected">הריונית · צפויה %1$s</string>
+    <string name="ewe_state_empty">ריקה</string>
+    <string name="ewe_state_unclear">בדיקה לא ברורה</string>
+    <string name="ewe_state_not_checked">לא נבדקה להיריון</string>
+    <string name="ewe_state_nursing">מניקה</string>
+    <string name="ewe_state_dead">מתה</string>
+    <string name="ewe_lambings">המלטות</string>
+    <string name="ewe_lambs">טלאים</string>
+    <string name="ewe_survived">שרדו</string>
+    <string name="ewe_abortions">הפלות</string>
+    <plurals name="ewe_without_details">
+        <item quantity="one">מתוכן המלטה אחת בלי פירוט</item>
+        <item quantity="two">מתוכן 2 המלטות בלי פירוט</item>
+        <item quantity="other">מתוכן %1$d המלטות בלי פירוט</item>
+    </plurals>
+    <string name="ewe_add_lambing">+\nהמלטה</string>
+    <string name="ewe_add_check">+\nבדיקת הריון</string>
+    <string name="ewe_add_treatment">+\nטיפול</string>
+    <string name="ewe_col_date">תאריך</string>
+    <string name="ewe_col_lambs">טלאים</string>
+    <string name="ewe_col_sex">מין</string>
+    <string name="ewe_col_went">איך עברה</string>
+    <string name="ewe_col_notes">הערות</string>
+    <string name="ewe_no_lambings">עדיין אין המלטות</string>
+    <string name="ewe_no_lambing_details">עדיין אין המלטות עם פירוט</string>
+    <string name="ewe_none">—</string>
+    <string name="ewe_male">ז</string>
+    <string name="ewe_female">נ</string>
+    <string name="ewe_went_easy">קלה</string>
+    <string name="ewe_went_pull">משיכה</string>
+    <string name="ewe_went_hard">קשה</string>
+    <string name="ewe_went_caesarean">קיסרי</string>
+    <string name="ewe_went_position">תנוחה</string>
+    <string name="ewe_abortion">הפלה</string>
+    <string name="ewe_not_counted">לא נספרת</string>
+    <string name="ewe_first_lambing">מבכירה</string>
+    <string name="ewe_born_dead">נולד מת</string>
+    <plurals name="ewe_lambs_died">
+        <item quantity="one">טלה אחד מת</item>
+        <item quantity="two">2 טלאים מתו</item>
+        <item quantity="other">%1$d טלאים מתו</item>
+    </plurals>
+    <plurals name="ewe_lamb_numbers">
+        <item quantity="one">טלה %1$s</item>
+        <item quantity="two">טלאים %1$s</item>
+        <item quantity="other">טלאים %1$s</item>
+    </plurals>
+    <string name="ewe_others">אירועים אחרים</string>
+    <string name="ewe_no_others">אין אירועים אחרים</string>
+    <string name="ewe_weighing">שקילה: %1$s ק״ג</string>
+    <string name="ewe_treatment">טיפול: %1$s</string>
+    <string name="ewe_open_treated">פתוח, בטיפול</string>
+    <string name="ewe_notes">הערות</string>
+
+    <!-- the screen of a new lambing (LambingDialogFragment) -->
+    <string name="lambing_title">המלטה חדשה</string>
+    <string name="lambing_subtitle">מתוך הכרטיס של %1$s</string>
+    <string name="lambing_today">היום · %1$s</string>
+    <string name="lambing_count">מספר טלאים</string>
+    <string name="lambing_lamb">טלה %1$d</string>
+    <string name="lambing_number">מספר</string>
+    <string name="lambing_weight">משקל (ק״ג)</string>
+    <string name="lambing_kg">%1$s ק״ג</string>
+    <string name="lambing_note">הערה</string>
+    <string name="lambing_note_hint">לכל ההמלטה (לא חובה)</string>
+    <string name="lambing_save">שמירה וחזרה לכרטיס</string>
+    <string name="lambing_saved">ההמלטה נשמרה</string>
+    <string name="lambing_sex_missing">טלה %1$d: בחר מין</string>
+    <string name="lambing_weight_wrong">טלה %1$d: משקל לידה הוא 0.5 עד 15 ק״ג</string>
+    <string name="lambing_number_twice">טלה %1$d: המספר הוזן פעמיים</string>
+    <!-- the screen of a pregnancy check (EweCheckDialogFragment) -->
+    <string name="ewe_fetuses_label">מספר עוברים (לא חובה)</string>
+    <plurals name="ewe_fetuses">
+        <item quantity="one">עובר אחד</item>
+        <item quantity="two">2 עוברים</item>
+        <item quantity="other">%1$d עוברים</item>
+    </plurals>
+    <!-- the screen of a treatment (EweTreatmentDialogFragment) -->
+    <string name="ewe_treatment_product">תכשיר או מה בוצע</string>
+    <string name="ewe_treatment_dose">מינון</string>
+    <string name="ewe_treatment_dose_hint">5 מ״ל</string>
+    <string name="ewe_treatment_note_hint">לא חובה</string>
+    <string name="ewe_treatment_problem">%1$s · מ־%2$s</string>
+    <!-- the menu "more" (EweMoreMenu) and the note -->
+    <string name="ewe_more">עוד ⋯</string>
+    <string name="ewe_more_note">הערה</string>
+    <string name="ewe_more_stage">תיקון שלב</string>
+    <string name="ewe_more_stage_hint">טלייה, רחלה צעירה, מבכירה, רחלה</string>
+    <string name="ewe_add_title">הוספה לכרטיס</string>
+    <string name="ewe_note_add">+ הערה</string>
+    <string name="ewe_note_hint">מה כדאי לזכור</string>
+    <string name="ewe_note_saved">ההערה נשמרה</string>
+    <string name="ewe_stage_now">עכשיו: %1$s. מה השלב הנכון?</string>
+    <string name="ewe_stage_question">לשנות את השלב ל: %1$s?</string>
+    <string name="ewe_stage_message">השלב של %1$s ישתנה. הוא עדיין מתעדכן אחר כך לפי אירועים וגיל.</string>
+    <string name="ewe_stage_yes">שנה שלב</string>
+    <string name="ewe_stage_saved">השלב שונה</string>
+    <string name="ewe_leave_why">מה סיבת היציאה מהעדר?</string>
+    <!-- a new event (EweEventDialogFragment) -->
+    <string name="ewe_add_event">+\nאירוע</string>
+    <string name="ewe_event_title">אירוע חדש</string>
+    <!-- an event that is open (EweOpenText), and one event opened (EweItemDialogFragment) -->
+    <string name="ewe_open_since">מ־%1$s</string>
+    <string name="ewe_open_today">היום</string>
+    <plurals name="ewe_open_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">יומיים</item>
+        <item quantity="other">%1$d ימים</item>
+    </plurals>
+    <string name="ewe_open_untreated">טרם טופל</string>
+    <string name="ewe_open_treated_on">טופל %1$s</string>
+    <string name="ewe_item_closed">נסגר</string>
+    <string name="ewe_item_details">פרטים</string>
+    <string name="ewe_item_treatments">טיפולים</string>
+    <string name="ewe_item_place">מקום</string>
+    <string name="ewe_item_by">רשם</string>
+    <string name="ewe_item_treat">+ טיפול לבעיה</string>
+    <!-- the screen of the note: saying it and hearing it -->
+    <string name="ewe_note_dictate">הכתבה בקול</string>
+    <string name="ewe_note_speak">השמעה</string>
+    <string name="ewe_note_not_heard">לא נשמעה הערה</string>
+    <!-- editing and deleting an event, a treatment or a weighing (EweItemDialogFragment, EweItemDelete) -->
+    <string name="ewe_item_edit">עריכה</string>
+    <string name="ewe_item_delete">מחיקה</string>
+    <string name="ewe_item_edit_title">עריכה: %1$s</string>
+    <string name="ewe_item_weighing_kind">סוג</string>
+    <string name="ewe_item_all_weighings">כל השקילות</string>
+    <string name="ewe_item_given">ניתן ל</string>
+    <string name="ewe_item_given_many">%1$d כבשים קיבלו את הטיפול</string>
+    <string name="ewe_treatment_many">%1$d כבשים קיבלו את הטיפול. השינוי יחול על כולן</string>
+    <string name="ewe_delete_title">למחוק: %1$s?</string>
+    <string name="ewe_delete_message">הרישום יימחק מהכרטיס של %1$s, ואי אפשר לשחזר אותו</string>
+    <string name="ewe_delete_check_message">הבדיקה תימחק, ומה שהיא שינתה בהיריון יתבטל. אי אפשר לשחזר אותה</string>
+    <string name="ewe_delete_death_message">רישום המוות יימחק, והכבשה תחזור להיות חיה בעדר</string>
+    <string name="ewe_delete_one">רק אצל %1$s</string>
+    <string name="ewe_delete_all">אצל כל %1$d הכבשים</string>
+    <string name="ewe_deleted">נמחק</string>
+    <!-- the place of a lambing, and its mark on the map (LambingMarks) -->
+    <string name="lambing_place">מיקום</string>
+    <string name="place_clear">ביטול המיקום</string>
+    <string name="lambing_place_saved">שמור במפה</string>
+    <plurals name="map_lambing_born">
+        <item quantity="one">טלה אחד</item>
+        <item quantity="two">2 טלאים</item>
+        <item quantity="other">%1$d טלאים</item>
+    </plurals>
+    <!-- the basic details of an animal (EweDetailsDialogFragment) -->
+    <string name="details_title">עריכת פרטים</string>
+    <string name="details_born">תאריך לידה</string>
+    <string name="details_born_unknown">לא ידוע</string>
+    <string name="details_born_hint">תאריך ההמלטה בכרטיס של האמא לא ישתנה</string>
+    <string name="details_sex">מין</string>
+    <string name="details_male">זכר</string>
+    <string name="details_female">נקבה</string>
+    <string name="details_sex_fixed">נקבה. היא המליטה או בהיריון, ולכן אי אפשר לשנות</string>
+    <string name="details_tag">תג אוזן</string>
+    <string name="details_tag_yes">מסומן</string>
+    <string name="details_tag_no">לא מסומן</string>
+    <string name="details_group">קבוצה</string>
+    <string name="details_number_missing">הזן מספר</string>
+    <string name="details_twice_title">המספר תפוס</string>
+    <string name="details_twice_message">%1$s כבר נמצאת בעדר. לשמור בכל זאת?</string>
+    <string name="details_twice_yes">שמור</string>
+    <string name="details_saved">הפרטים נשמרו</string>
+    <string name="details_delete_message">%1$s: הכרטיס יימחק יחד עם התמונה, האירועים וההמלטות, ואי אפשר לשחזר. אם היא רק יצאה מהעדר (נמכרה או הועברה), עדיף לבחור ”יציאה מהעדר” בתפריט ”עוד”, כך ההיסטוריה נשמרת</string>
+    <!-- fixing and deleting a lambing that is saved (LambingEditDialogFragment, LambingDelete) -->
+    <string name="lambing_edit_title">עריכת המלטה</string>
+    <string name="lambing_edit_abortion">עריכת הפלה</string>
+    <string name="lambing_same_day">כבר רשומה לה המלטה ביום הזה</string>
+    <string name="lambing_delete_pregnancy">ההיריון שנסגר ברישום הזה ייפתח מחדש. אי אפשר לשחזר אחרי המחיקה</string>
+    <string name="lambing_delete_message">אי אפשר לשחזר אחרי המחיקה</string>
+    <string name="lambing_delete_only">רק את ההמלטה</string>
+    <string name="lambing_delete_only_hint">הטלאים נשארים בעדר, אצל האמא</string>
+    <plurals name="lambing_delete_lambs">
+        <item quantity="one">את ההמלטה ואת הטלה</item>
+        <item quantity="two">את ההמלטה ואת 2 הטלאים</item>
+        <item quantity="other">את ההמלטה ואת %1$d הטלאים</item>
+    </plurals>
+    <string name="lambing_delete_lambs_hint">גם הכרטיסים שלהם יימחקו</string>
+    <!-- קצר: חצי שורה, ליד הגזע -->
+    <string name="details_lambings">המלטות קודמות</string>
+    <string name="details_lambings_hint">המלטות שנספרות ואין להן שורה בטבלה של הכרטיס</string>
+    <string name="lambing_gap_title">המלטה קרובה</string>
+    <string name="lambing_gap_message">לרחלה יש המלטה ב-%1$s, במרחק %2$d ימים בלבד (פחות מ-%3$d). זו הרחלה והתאריך הנכונים?</string>
+    <string name="lambing_gap_same_day">לרחלה כבר יש המלטה באותו יום (%1$s). זו הרחלה והתאריך הנכונים?</string>
+    <string name="lambing_gap_yes">שמור בכל זאת</string>
+    <string name="lambing_gap_no">חזור</string>
+</resources>

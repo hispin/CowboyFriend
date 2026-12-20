@@ -112,7 +112,7 @@ class GroupTreatmentDialogFragment : DialogFragment() {
     private fun rowOf(cow: Cow, group: CowGroup): GroupAnimalsAdapter.Row? {
         val id = cow.id ?: return null
         val context = requireContext()
-        val title = getString(R.string.card_cow_number, CowLabels.cowIdLabel(cow)) + " · " + CowLabels.typeLabel(context, cow.cowType)
+        val title = CowLabels.cowRowLabel(context, cow) + " · " + CowLabels.typeLabel(context, cow.cowType)
         val note: CharSequence = if (GroupRules.isApart(cow, group)) GroupLine.textOf(context, cow, group, model, named = false) else ""
         return GroupAnimalsAdapter.Row(id, title, note, id !in choice.off)
     }

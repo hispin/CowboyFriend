@@ -82,21 +82,17 @@
         <!-- shown while the list is filtered by a group: the group, its grazing area and the number of animals; a tap opens the card of the group -->
         <TextView
             android:id="@+id/tvGroupStrip"
+            style="@style/Ww.GroupStrip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_marginEnd="14dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/shape_ww_dialog_row_bg"
             android:drawablePadding="8dp"
             android:ellipsize="end"
-            android:fontFamily="@font/heebo_bold"
             android:gravity="center_vertical"
             android:maxLines="1"
-            android:minHeight="40dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textColor="@color/ww_ink"
             android:textSize="15sp"
             android:visibility="gone" />
 

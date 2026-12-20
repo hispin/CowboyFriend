@@ -10,8 +10,8 @@
 
 do $$
 declare
-  v_email text := lower('WRITE-THE-EMAIL-HERE');
-  v_farm  text := 'WRITE-THE-NAME-OF-THE-FARM-HERE';
+  v_email text := lower('hag.hispin@gmail.com');
+  v_farm  text := 'The Sheepher';
   v_ranch uuid;
 begin
   if v_email like 'write-%' or v_farm like 'WRITE-%' then

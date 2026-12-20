@@ -1,28 +1,31 @@
 package com.israel.cowboyfriend.UI.groups
 
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.chip.ChipGroup
+import com.google.android.material.appbar.AppBarLayout
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.CowFilter
 import com.israel.cowboyfriend.UI.helper.ChoiceChips
-import com.israel.cowboyfriend.classes.GroupKind
+import com.israel.cowboyfriend.UI.helper.ChoiceMenu
+import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Pasture
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
-import java.util.Calendar
 
 /**
- * The upper part of the screen of a group (item_group_form.xml): the name, the kind, the season of a calving group, the color, the grazing area, the quick
- * choices of animals and the search by number. what the user chooses is kept in [draft]; [chosenChanged] runs when the animals that are shown or
- * chosen may be others
+ * The upper part of the screen of a group (fragment_group_edit.xml), kept short so the animals are seen at once: the name, the grazing area, the color (only
+ * when an existing group is edited; a new one gets a free color by itself), the search by number and which animals are shown. what the user chooses is
+ * kept in [draft]; [shownChanged] runs when other animals are shown or chosen
  */
 class GroupForm(
     private val view: View,
     private val draft: GroupDraft,
     private val model: MyViewModelSupbase,
-    private val chosenChanged: () -> Unit
+    private val isNew: Boolean,
+    //the id of the group that is edited (null for a new one): it is not one of the groups to take animals from
+    private val thisGroup: String?,
+    private val shownChanged: () -> Unit
 ) {
 
     private val context = view.context
@@ -31,47 +34,70 @@ class GroupForm(
         val etName = view.findViewById<EditText>(R.id.etGroupName)
         etName.setText(draft.name)
         etName.doAfterTextChanged { draft.name = it?.toString().orEmpty() }
-        bindKind()
         bindColor()
         bindPasture()
-        bindQuickChoices()
+        bindFilter()
+        bindSearch()
+    }
+
+    private fun bindSearch() {
         val etSearch = view.findViewById<EditText>(R.id.etGroupSearch)
         etSearch.setText(draft.search)
         etSearch.doAfterTextChanged {
             draft.search = it?.toString()?.trim().orEmpty()
-            chosenChanged()
+            shownChanged()
+        }
+        //the details go up while a number is searched, so there is room for the results above the keyboard
+        etSearch.setOnFocusChangeListener { _, focused -> if (focused) showDetails(false) }
+        //the key of the keyboard adds the animal when it is clear which one is meant; the keyboard stays open for the next number
+        etSearch.setOnEditorActionListener { _, _, _ ->
+            draft.selection?.run { meantBy(draft.search)?.takeIf { !isChosen(it) } }?.let { addFound(it) }
+            true
         }
     }
 
-    /** the number of the chosen animals, in the title of their list */
-    fun showCount(count: Int) {
-        view.findViewById<TextView>(R.id.tvGroupAnimalsTitle).text = context.getString(R.string.group_animals_title, count)
+    /** an animal that was found by its number goes in, and the search is empty for the next number */
+    fun addFound(cow: Cow) {
+        draft.selection?.add(cow)
+        //(the change of the text shows the list again)
+        view.findViewById<EditText>(R.id.etGroupSearch).setText("")
     }
 
-    private fun bindKind() {
-        val kinds = GroupKind.entries
-        val items = kinds.map { ChoiceChips.Item(context.getString(GroupCardDialogFragment.kindLabel(it))) }
-        ChoiceChips(view.findViewById(R.id.cgGroupKind), items, kinds.indexOfFirst { it.stored == draft.kind }) {
-            draft.kind = kinds[it].stored
-            showSeason()
+    /** the name and the grazing area above the search: shown or scrolled away */
+    fun showDetails(shown: Boolean) = view.findViewById<AppBarLayout>(R.id.ablGroupEdit).setExpanded(shown)
+
+    /** the button that adds all the animals that a filter shows ([free]: the ones that are not chosen yet); only with a filter, not in a search */
+    fun showAddAll(free: List<Cow>) {
+        val button = view.findViewById<TextView>(R.id.btnGroupAddAll)
+        if ((draft.filter == null && draft.fromGroup == null) || draft.search.isNotEmpty() || free.isEmpty()) {
+            button.visibility = View.GONE
+            return
         }
-        showSeason()
+        button.text = context.getString(R.string.group_add_all, free.size)
+        button.visibility = View.VISIBLE
+        button.setOnClickListener {
+            draft.selection?.setAll(free, true)
+            shownChanged()
+        }
     }
 
-    //the season belongs to a calving group only: last year, this year (the usual one) and the next
-    private fun showSeason() {
-        val block = view.findViewById<View>(R.id.llGroupSeason)
-        val calving = draft.kind == GroupKind.CALVING.stored
-        block.visibility = if (calving) View.VISIBLE else View.GONE
-        if (!calving) return
-        val year = Calendar.getInstance().get(Calendar.YEAR)
-        val chosen = draft.season ?: year
-        draft.season = chosen
-        val years = (listOf(year - 1, year, year + 1) + chosen).distinct().sorted()
-        ChoiceChips(view.findViewById(R.id.cgGroupSeason), years.map { ChoiceChips.Item(it.toString()) }, years.indexOf(chosen)) { draft.season = years[it] }
+    //all, the nursing, the pregnant, or the animals of another group (so they can be moved from it to this one)
+    private fun bindFilter() {
+        val items = FILTERS.map { ChoiceChips.Item(context.getString(it?.labelRes ?: R.string.filter_all)) }.toMutableList()
+        val groups = model.groups.known().filter { it.id != thisGroup }
+        groups.forEach { items.add(ChoiceChips.Item(it.name, it.color.ifEmpty { null })) }
+        val fromGroup = groups.indexOfFirst { it.id == draft.fromGroup }
+        val chosen = if (fromGroup >= 0) FILTERS.size + fromGroup else FILTERS.indexOf(draft.filter).coerceAtLeast(0)
+        ChoiceMenu(view.findViewById(R.id.btnGroupFilter), items, chosen) {
+            draft.filter = FILTERS.getOrNull(it)
+            draft.fromGroup = groups.getOrNull(it - FILTERS.size)?.id
+            shownChanged()
+        }
     }
 
     private fun bindColor() {
+        view.findViewById<View>(R.id.llGroupColor).visibility = if (isNew) View.GONE else View.VISIBLE
+        if (isNew) return
         val colors = (Pasture.COLORS + draft.color).distinct()
         ChoiceChips(view.findViewById(R.id.cgGroupColor), colors.map { ChoiceChips.Item("", it) }, colors.indexOf(draft.color)) { draft.color = colors[it] }
     }
@@ -91,24 +117,16 @@ class GroupForm(
             ids.add(draft.pastureId)
             items.add(ChoiceChips.Item(context.getString(R.string.cow_pasture_unknown)))
         }
-        ChoiceChips(view.findViewById(R.id.cgGroupPasture), items, ids.indexOf(draft.pastureId), clearable = true) { draft.pastureId = ids[it] }
+        val button = view.findViewById<TextView>(R.id.btnGroupPasture)
+        //a ranch without grazing areas has nothing to choose
+        button.visibility = if (ids.size == 1) View.GONE else View.VISIBLE
+        //without an area the button says what it is for
+        val label = { position: Int -> if (position == 0) context.getString(R.string.group_pasture_pick) else context.getString(R.string.cow_pasture_card, items[position].label) }
+        ChoiceMenu(button, items, ids.indexOf(draft.pastureId), label) { draft.pastureId = ids[it] }
     }
 
-    //several quick choices can be on together; each shows how many animals it takes
-    private fun bindQuickChoices() {
-        val group = view.findViewById<ChipGroup>(R.id.cgGroupPick)
-        val selection = draft.selection ?: return
-        group.removeAllViews()
-        for (pick in PickChip.entries) {
-            val chip = TextView(context, null, 0, R.style.Ww_PastureChip)
-            chip.setText(pick.labelRes)
-            chip.isSelected = selection.isOn(pick)
-            chip.setOnClickListener {
-                selection.toggle(pick)
-                chip.isSelected = selection.isOn(pick)
-                chosenChanged()
-            }
-            (group as ViewGroup).addView(chip)
-        }
+    private companion object {
+        //what the list can show; null: all the animals
+        val FILTERS = listOf(null, CowFilter.NURSING, CowFilter.PREGNANT)
     }
 }

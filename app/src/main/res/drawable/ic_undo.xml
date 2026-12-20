@@ -1,0 +1,14 @@
+<!-- An arrow that turns back: takes back "seen today" in the small window of a tile (popup_with_mom) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8.5,4.5 L4,9 L8.5,13.5 M4.5,9 L14.5,9 A5,5 0 0 1 14.5,19 L9,19"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"/>
+</vector>

@@ -64,6 +64,7 @@ object CowJson {
             }
         } ?: JSONObject.NULL)
         put("electronic_tag", cow.electronicTag ?: JSONObject.NULL)
+        put("breed", cow.breed ?: JSONObject.NULL)
         put("group_id", cow.groupId ?: JSONObject.NULL)
         //an animal that left the herd (it is not in the list, but a change that waits in the outbox may still hold it)
         put("left_at", cow.leftHerdAt ?: JSONObject.NULL)
@@ -76,6 +77,15 @@ object CowJson {
         put("created_locally_at", cow.createdLocallyAt ?: JSONObject.NULL)
         put("prev_seen_known", cow.prevSeenKnown)
         put("prev_seen_at", cow.prevSeenAt ?: JSONObject.NULL)
+    }
+
+    /**
+     * the fields of the edit window that are sent only when they are not what was [saved]: a number that was fixed, and the breed (so a server that does not have
+     * the column of the breed never gets it from an app that has no breeds)
+     */
+    fun putChanged(fields: JSONObject, cow: Cow, saved: Cow?) {
+        if (cow.number != null && cow.number != saved?.number) fields.put("number", cow.number)
+        if (cow.breed != saved?.breed) fields.put("breed", cow.breed ?: JSONObject.NULL)
     }
 
     fun fromJson(json: JSONObject): Cow {
@@ -127,6 +137,7 @@ object CowJson {
             )
         }
         cow.electronicTag = json.stringOrNull("electronic_tag")
+        cow.breed = json.stringOrNull("breed")
         cow.groupId = json.stringOrNull("group_id")
         cow.leftHerdAt = json.longOrNull("left_at")
         cow.leftHerdReason = json.stringOrNull("left_reason")

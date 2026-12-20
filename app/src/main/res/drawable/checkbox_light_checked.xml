@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small and light checkbox, checked -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/ww_parchment" />
+            <stroke
+                android:width="2dp"
+                android:color="@color/ww_saddle_dark" />
+            <size
+                android:width="26dp"
+                android:height="26dp" />
+        </shape>
+    </item>
+    <item
+        android:width="18dp"
+        android:height="18dp"
+        android:drawable="@drawable/ic_checkmark_vector"
+        android:gravity="center" />
+</layer-list>

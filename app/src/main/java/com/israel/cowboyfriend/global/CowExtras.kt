@@ -34,7 +34,9 @@ class CowExtras(
     val leftAt: String? = null,
     val leftReason: String? = null,
     //the grazing area of the animal (it and the group are written by changes of their own, see CowPasture and CowGroupLink, so they are not in columnsOf)
-    val pastureId: String? = null
+    val pastureId: String? = null,
+    //the breed (breed.sql); null when it is not known or the column is not there yet
+    val breed: String? = null
 ) {
 
     /** puts the columns into [cow] (what the row does not hold stays as it is on the cow) */
@@ -51,6 +53,7 @@ class CowExtras(
         cow.leftHerdAt = parseTimestampMillis(leftAt)
         cow.leftHerdReason = leftReason
         cow.pastureId = pastureId
+        cow.breed = breed
     }
 
     companion object {
@@ -66,7 +69,8 @@ class CowExtras(
             weanedAt = json.takeUnless { it.isNull("weaned_at") }?.optString("weaned_at")?.takeIf { it.isNotBlank() },
             leftAt = json.takeUnless { it.isNull("left_at") }?.optString("left_at")?.takeIf { it.isNotBlank() },
             leftReason = json.takeUnless { it.isNull("left_reason") }?.optString("left_reason")?.takeIf { it.isNotBlank() },
-            pastureId = json.takeUnless { it.isNull("pasture_id") }?.optString("pasture_id")?.takeIf { it.isNotBlank() }
+            pastureId = json.takeUnless { it.isNull("pasture_id") }?.optString("pasture_id")?.takeIf { it.isNotBlank() },
+            breed = json.takeUnless { it.isNull("breed") }?.optString("breed")?.takeIf { it.isNotBlank() }
         )
 
         //the columns of a row that came with a change from the server (realtime)
@@ -84,7 +88,8 @@ class CowExtras(
                 weanedAt = text("weaned_at"),
                 leftAt = text("left_at"),
                 leftReason = text("left_reason"),
-                pastureId = text("pasture_id")
+                pastureId = text("pasture_id"),
+                breed = text("breed")
             )
         }
 
@@ -97,6 +102,7 @@ class CowExtras(
             cow.purchase?.purchaseDate?.let { columns["purchase_date"] = com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) }
             cow.purchase?.price?.let { columns["purchase_price"] = it }
             cow.electronicTag?.takeIf { it.isNotBlank() }?.let { columns["electronic_tag"] = it }
+            cow.breed?.takeIf { it.isNotBlank() }?.let { columns["breed"] = it }
             (cow as? Mom)?.calvingsBeforeArrival?.let { columns["calvings_before_arrival"] = it }
             return columns
         }

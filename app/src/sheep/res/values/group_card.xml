@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of a group in the look of the card of a ewe (fragment_group_card.xml): texts that only the sheep app has -->
+<resources>
+    <string name="group_actions_title">For the whole group</string>
+    <string name="group_tile_pasture">Move\npaddock</string>
+    <string name="group_tile_treat">Treatment /\nvaccine</string>
+    <string name="group_tile_merge">Move to\nanother group</string>
+    <string name="group_animals_section">Sheep in the group</string>
+    <!-- the line of the chosen group above the list: a quiet title without a frame (it replaces the style of main) -->
+    <!-- low and without a space under it: the title of the group sits evenly between the filter and the first ewe -->
+    <style name="Ww.GroupStrip" parent="">
+        <item name="android:minHeight">30dp</item>
+        <item name="android:layout_marginBottom">0dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+    </style>
+    <!-- the two columns of the screen of a group: the green of adding and the light paper, like in the card of a ewe (they replace the ones of main) -->
+    <color name="group_add">@color/ewe_add</color>
+    <style name="Ww.GroupPickRow" parent="">
+        <item name="android:background">@drawable/shape_ewe_row</item>
+    </style>
+</resources>

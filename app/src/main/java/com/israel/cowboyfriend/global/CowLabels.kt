@@ -131,6 +131,18 @@ object CowLabels {
     fun cowIdLabel(cow: com.israel.cowboyfriend.classes.Cow): String = momLabelForScreen(momLabel(cow.number, cow.created_at) ?: "-")
 
     /**
+     * the name of an animal in a row of a list, in the order of the cards of the main list: the number with its sign is one piece, and the year follows it in
+     * the direction of the text (so in Hebrew the number is first from the right, and the year is to its left)
+     */
+    fun cowRowLabel(context: android.content.Context, cow: com.israel.cowboyfriend.classes.Cow, withSign: Boolean = true): String {
+        val label = momLabel(cow.number, cow.created_at) ?: "-"
+        val digits = label.substringBefore(' ')
+        val number = momLabelForScreen(if (withSign) context.getString(com.israel.cowboyfriend.R.string.card_cow_number, digits) else digits)
+        val year = label.substringAfter(' ', "")
+        return if (year.isEmpty()) number else number + "\u00A0" + momLabelForScreen(year)
+    }
+
+    /**
      * styles the year of birth of a mother inside [text] (a text that holds a label of [momLabel]): the year after the
      * apostrophe is smaller and has the color [yearColor], like the year next to the number in the head of the cow card.
      * the same text when there is no year in it

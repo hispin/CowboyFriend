@@ -146,7 +146,7 @@ class SyncEngine(private val db: LocalDb) {
             OP_TREATMENT_SAVE -> treatmentSave(client, op)
             OP_PASTURE_SAVE -> pastureSave(client, op)
             OP_PASTURE_DELETE -> pastureDelete(client, op)
-            else -> if (!WeighingSync.send(client, db, op) && !GroupSync.send(client, op) && !TreatmentRemoval.send(client, op)) Log.w(TAG, "unknown change ${op.type} is dropped") //sent there
+            else -> if (!WeighingSync.send(client, db, op) && !GroupSync.send(client, op) && !TreatmentRemoval.send(client, op) && !EventRemoval.send(client, op) && !CalvingDetailsSync.send(client, db, op)) Log.w(TAG, "unknown change ${op.type} is dropped") //sent there
         }
     }
 

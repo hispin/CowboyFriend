@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.UI.events.CowHistoryDialogFragment
 import com.israel.cowboyfriend.UI.helper.ChoiceChips
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.CowGroup
@@ -25,7 +24,7 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 
 /**
  * The card of a group, a screen of its own: its name, kind and grazing area, four numbers (the animals, the ones seen today, the ones with an open
- * problem and the pregnant ones; a tap on a number shows only those), the animals (a tap opens the history of one), and the buttons: the history of the
+ * problem and the pregnant ones; a tap on a number shows only those), the animals (a tap opens one, see [GroupActions.openAnimal]), and the buttons: the history of the
  * group (see [GroupHistoryDialogFragment]), a treatment of the
  * group (see [GroupTreatmentDialogFragment]), edit the group and its animals, move it to another grazing area or into another group, and take the last change back (see [GroupActions]). it follows the list of the
  * animals and the groups, and closes when the group was removed. it gets the id of the group, and whether the map opened it
@@ -42,7 +41,7 @@ class GroupCardDialogFragment : DialogFragment() {
 
     private lateinit var model: MyViewModelSupbase
     private var shown = Stat.ALL
-    private val adapter = GroupAnimalsAdapter(selectable = false) { id -> openHistory(id) }
+    private val adapter = GroupAnimalsAdapter(selectable = false) { id -> GroupActions.openAnimal(this, model, id) }
 
     private val groupId: String get() = arguments?.getString(ARG_GROUP_ID).orEmpty()
 
@@ -164,7 +163,8 @@ class GroupCardDialogFragment : DialogFragment() {
             text = group.name
             setCompoundDrawablesRelativeWithIntrinsicBounds(ChoiceChips.dot(context, group.color, DOT_DP), null, null, null)
         }
-        val kind = getString(kindLabel(GroupKind.fromStored(group.kind)))
+        //the kind is not asked any more: only a group that got one in the past shows it
+        val kind = GroupKind.fromStored(group.kind).takeIf { it != GroupKind.HERD }?.let { getString(kindLabel(it)) }.orEmpty()
         val season = group.season?.takeIf { group.kind == GroupKind.CALVING.stored }
         view.findViewById<TextView>(R.id.tvGroupCardKind).text =
             if (season == null) kind else getString(R.string.group_card_season, kind, season)
@@ -178,20 +178,14 @@ class GroupCardDialogFragment : DialogFragment() {
         val id = cow.id ?: return null
         val context = requireContext()
         val title = listOf(
-            getString(R.string.card_cow_number, CowLabels.cowIdLabel(cow)), CowLabels.typeLabel(context, cow.cowType)
+            CowLabels.cowRowLabel(context, cow), CowLabels.typeLabel(context, cow.cowType)
         ).joinToString(" · ")
         val note: CharSequence = if (GroupRules.isApart(cow, group)) GroupLine.textOf(context, cow, group, model, named = false) else ""
         return GroupAnimalsAdapter.Row(id, title, note)
     }
 
-    private fun openHistory(cowId: Int) {
-        if (parentFragmentManager.findFragmentByTag(HISTORY_TAG) != null) return
-        CowHistoryDialogFragment.newInstance(cowId).show(parentFragmentManager, HISTORY_TAG)
-    }
-
     companion object {
         const val TAG = "GroupCardDialogFragment"
-        private const val HISTORY_TAG = "CowHistoryDialogFragment"
         private const val ARG_GROUP_ID = "groupId"
         private const val ARG_FROM_MAP = "fromMap"
         private const val STATE_STAT = "stat"

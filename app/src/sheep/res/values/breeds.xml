@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the meat breeds of sheep, for the screen of the added animal and the line of the list. the first is "unknown" (nothing is saved) -->
+    <string-array name="breed_names">
+        <item>Unknown</item>
+        <item>Dorper</item>
+        <item>White Dorper</item>
+        <item>Suffolk</item>
+        <item>Texel</item>
+        <item>Charollais</item>
+        <item>Dorset</item>
+        <item>Romanov</item>
+        <item>Romney</item>
+    </string-array>
+    <!-- what is saved, in the same order: the Hebrew name, whatever the language of the app is -->
+    <string-array name="breed_stored" translatable="false">
+        <item />
+        <item>דורפר</item>
+        <item>דורפר לבן</item>
+        <item>סאפוק</item>
+        <item>טקסל</item>
+        <item>שרולה</item>
+        <item>דורסט</item>
+        <item>רומנוב</item>
+        <item>רומני</item>
+    </string-array>
+    <!-- the plus of the list opens only the added animal: a lambing is added from the card of the ewe -->
+    <bool name="add_only_animal">true</bool>
+</resources>

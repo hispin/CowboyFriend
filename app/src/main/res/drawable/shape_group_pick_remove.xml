@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quiet round "−" of a chosen animal (smaller than its touch area) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="8dp"
+    android:insetTop="9dp"
+    android:insetRight="8dp"
+    android:insetBottom="9dp">
+
+    <shape android:shape="oval">
+        <solid android:color="@android:color/transparent" />
+        <stroke
+            android:width="1dp"
+            android:color="@color/ww_rust_dark" />
+    </shape>
+</inset>

@@ -3,7 +3,6 @@ package com.israel.cowboyfriend
 import com.israel.cowboyfriend.UI.CowFilter
 import com.israel.cowboyfriend.UI.GroupChoice
 import com.israel.cowboyfriend.UI.groups.GroupSelection
-import com.israel.cowboyfriend.UI.groups.PickChip
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.CowGroup
 import com.israel.cowboyfriend.classes.GroupHistory
@@ -175,26 +174,51 @@ class GroupTest {
     private fun GroupSelection.ids(): List<Int?> = chosen().map { it.id }
 
     @Test
-    fun quickChoicesAddUpAndTheCalvesOfTheNursingCanBeChosenAlone() {
+    fun aFilterAndTheSearchOnlyShowAndDoNotChoose() {
         val selection = GroupSelection(herd(), setOf(3))
+        assertEquals(listOf(1, 2, 3, 4), selection.shown(null, "").map { it.id })
+        assertEquals(listOf(1), selection.shown(CowFilter.NURSING, "").map { it.id })
+        assertTrue(selection.shown(CowFilter.PREGNANT, "").isEmpty())
+        assertTrue(selection.shown(CowFilter.NURSING, "no such number").isEmpty())
         assertEquals(listOf(3), selection.ids())
-        selection.toggle(PickChip.NURSING_CALVES)
-        assertEquals(listOf(2, 3), selection.ids())
-        selection.toggle(PickChip.NURSING)
-        assertEquals(listOf(1, 2, 3), selection.ids())
-        selection.toggle(PickChip.NURSING_CALVES)
-        assertEquals(listOf(1, 3), selection.ids())
     }
 
     @Test
-    fun whatWasSetByHandWinsOverAQuickChoice() {
+    fun aNumberIsFoundWhateverTheFilterIsAndWhatWasAddedStaysFirst() {
         val animals = herd()
+        listOf(13, 130, 25, 25).forEachIndexed { i, number -> animals[i].number = number }
         val selection = GroupSelection(animals, setOf(3))
-        selection.toggle(PickChip.HEIFERS)
-        selection.toggle(animals[2])
-        selection.toggle(PickChip.HEIFERS)
-        selection.toggle(PickChip.HEIFERS)
-        assertEquals(emptyList<Int>(), selection.ids())
+        //the exact number is first, also when the filter does not show it
+        assertEquals(listOf(1, 2), selection.shown(CowFilter.PREGNANT, "13").map { it.id })
+        assertEquals(1, selection.meantBy("13")?.id)
+        assertEquals(2, selection.meantBy("130")?.id)
+        //two animals with the same number, or nothing typed: it is not clear which one
+        assertEquals(null, selection.meantBy("25"))
+        assertEquals(null, selection.meantBy(""))
+        assertTrue(!selection.isChanged())
+        selection.add(animals[0])
+        selection.add(animals[3])
+        //adding again does not take it out
+        selection.add(animals[0])
+        assertEquals(listOf(4, 1, 3), selection.ids())
+        assertTrue(selection.isChanged())
+        selection.toggle(animals[0])
+        selection.toggle(animals[3])
+        assertEquals(listOf(3), selection.ids())
+        assertTrue(!selection.isChanged())
+    }
+
+    @Test
+    fun markAllChoosesTheShownOnesOnlyAndCanBeTakenBack() {
+        val selection = GroupSelection(herd(), setOf(3))
+        val shown = selection.shown(CowFilter.NURSING, "")
+        selection.setAll(shown, true)
+        assertEquals(listOf(1, 3), selection.ids())
+        //the calf of the marked mother is offered to follow her
+        assertEquals(listOf(2), selection.plan("g-1").calvesToJoin.map { it.id })
+        selection.setAll(shown, false)
+        assertEquals(listOf(3), selection.ids())
+        assertTrue(selection.plan("g-1").join.isEmpty())
     }
 
     @Test

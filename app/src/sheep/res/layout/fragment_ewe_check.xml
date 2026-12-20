@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pregnancy check, from the card of a ewe (EweCheckDialogFragment): the date, the result, the number of the fetuses (only when she is pregnant), a line that
+     says what the result changes, and the button that saves and goes back to the card -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_ewe_form_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                style="@style/Ewe.Label"
+                android:text="@string/ewe_col_date" />
+
+            <TextView
+                android:id="@+id/tvEweFormDate"
+                style="@style/Ewe.Input"
+                android:gravity="center" />
+
+            <TextView
+                style="@style/Ewe.Label"
+                android:text="@string/check_result_label" />
+
+            <LinearLayout
+                android:id="@+id/llCheckResult"
+                style="@style/Ewe.Choice" />
+
+            <LinearLayout
+                android:id="@+id/llCheckFetusesBlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:text="@string/ewe_fetuses_label" />
+
+                <LinearLayout
+                    android:id="@+id/llCheckFetuses"
+                    style="@style/Ewe.Choice" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCheckEffect"
+                style="@style/Ewe.Empty"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/btnCheckSave"
+                style="@style/Ewe.Add"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="14dp"
+                android:text="@string/lambing_save"
+                android:textSize="19sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

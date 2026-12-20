@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An animal to choose on the screen of a group: the button that adds it, the number with the year, and its other group (GroupPickAdapter) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Ww.GroupPickRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="4dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="4dp"
+    android:gravity="center_vertical"
+    android:minHeight="50dp"
+    android:orientation="horizontal"
+    android:paddingEnd="6dp">
+
+    <TextView
+        android:id="@+id/btnGroupPick"
+        android:layout_width="46dp"
+        android:layout_height="48dp"
+        android:background="@drawable/shape_group_pick_add"
+        android:fontFamily="@font/heebo_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="+"
+        android:textColor="@color/white"
+        android:textSize="22sp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvGroupPick"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/heebo_bold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ww_ink"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/tvGroupPickNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/heebo_medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/ww_ink_soft"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

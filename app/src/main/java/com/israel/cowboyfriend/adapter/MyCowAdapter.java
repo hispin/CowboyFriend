@@ -7,6 +7,7 @@ import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_CALF_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_CALVINGS_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_MOM_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_OPEN_CALF_TYPE;
+import static com.israel.cowboyfriend.global.ConstsKt.ACTION_OPEN_CARD_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_COMMENT_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_HEALTH_TYPE;
 import static com.israel.cowboyfriend.global.ConstsKt.ACTION_SHOW_LARGE_TYPE;
@@ -359,17 +360,19 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                     () -> listener.onItemClick(item, NONE_TYPE, position, ACTION_ADD_EVENT_TYPE));
 
             //the photo opens the large picture (an animal without one: the window that takes a picture), the pencil badge and the rest of the card
-            //open the edit window
+            //open the edit window (the rest of the card: the card screen, in an app that has one)
             ivCowImg.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,
                     item.getImage_url() == null ? ACTION_TAKE_PHOTO_TYPE : ACTION_SHOW_LARGE_TYPE));
             showImage(item, ivCowImg);
 
-            View.OnClickListener editListener = view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_EDIT_COW_TYPE);
-            ivEditCow.setOnClickListener(editListener);
-            itemView.setOnClickListener(editListener);
+            ivEditCow.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_EDIT_COW_TYPE));
+            itemView.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_OPEN_CARD_TYPE));
 
             //the small camera opens the window that takes a new picture of the cow
             ivCowCamera.setOnClickListener(view -> listener.onItemClick(item,NONE_TYPE,position,ACTION_TAKE_PHOTO_TYPE));
+
+            //the own look of the card, in an app that has one
+            CowCardLook.applyTo(itemView, item);
         }
 
         /**

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bar of the filters of the list (see CowFilterBar). an app that wants another order names it in its own file -->
+<resources>
+    <!-- the order of the segments (the names of FilterGroup) -->
+    <string name="filter_order" translatable="false">ALL,GROUPS,CALVES,COWS,BULLS</string>
+    <!-- the filter that the list opens with (a name of CowFilter) -->
+    <string name="filter_first" translatable="false">ALL</string>
+    <!-- true: the menus of the calves, the cows and the bulls begin with a row of the whole segment ("all the cows") -->
+    <bool name="filter_whole_segments">false</bool>
+</resources>

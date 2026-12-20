@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map mark of a lambing (LambingMarks): a small standing lamb on a green coin with a dark border, so it differs from the golden pins of the sheep and from the
+     wooden coins of the gates. the coin stands beside the place of the lambing -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- the coin -->
+    <path
+        android:fillColor="@color/ewe_add"
+        android:pathData="M5,50 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0"
+        android:strokeColor="@color/ww_iron"
+        android:strokeWidth="5" />
+    <!-- the legs -->
+    <path
+        android:pathData="M36,60 V77 M44,62 V77 M57,62 V77 M65,60 V77"
+        android:strokeColor="@color/ww_iron"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <!-- the tail and the body of wool -->
+    <path
+        android:fillColor="#F6EEDC"
+        android:pathData="M27,50 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M30,48 C29,37 39,33 45,36 C50,31 60,33 63,38 C72,40 74,52 68,58 C65,66 55,67 50,64 C43,68 33,65 32,58 C28,55 28,51 30,48 Z"
+        android:strokeColor="@color/ww_iron"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+    <!-- the ear behind the head, the head and the eye -->
+    <path
+        android:fillColor="#C99E7A"
+        android:pathData="M63,32 C56,29 52,32 51,37 C56,39 61,38 65,36 Z M62,31 C64,24 74,23 78,30 C83,34 85,40 82,43 C78,46 70,46 66,43 C61,40 60,35 62,31 Z"
+        android:strokeColor="@color/ww_iron"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="@color/ww_iron"
+        android:pathData="M71,33 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+</vector>

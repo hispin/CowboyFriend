@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The place on the map in a form that fixes something (EwePlaceField): the same button, icon and line as in the screen of the added animal -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="18dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <Button
+        android:id="@+id/btnSaveLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="6dp"
+        android:fontFamily="@font/heebo_bold"
+        android:text="@string/save_location"
+        android:textColor="@color/white"
+        android:textSize="18sp"
+        app:backgroundTint="@color/ww_turquoise"
+        app:icon="@drawable/ic_pin_btn"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp"
+        app:iconTint="@null"
+        app:strokeColor="@color/ww_iron"
+        app:strokeWidth="2dp" />
+
+    <ImageView
+        android:id="@+id/ivLocationStatus"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_location_unsaved" />
+
+    <TextView
+        android:id="@+id/tvLocationStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/heebo_bold"
+        android:text="@string/location_not_saved"
+        android:textColor="@color/ww_rust_dark"
+        android:textSize="15sp" />
+
+    <!-- takes the place off; only when there is one, or while it is searched. a sign and not a word, so the line stays whole on a narrow phone -->
+    <TextView
+        android:id="@+id/btnClearLocation"
+        style="@style/Ewe.Quiet"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/place_clear"
+        android:padding="0dp"
+        android:text="✕"
+        android:textColor="@color/ww_rust_dark"
+        android:textSize="16sp"
+        android:visibility="gone" />
+</LinearLayout>

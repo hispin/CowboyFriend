@@ -59,12 +59,15 @@ class CowFilterBar(
 
     private val context: Context = root.context
 
+    //the filter that the list opens with, and goes back to when a group is left
+    private val first = firstFilter(context)
+
     //the own name of every segment and its padding above and below, as the layout gave them (a segment goes back to them, see showName)
     private val ownNames: Map<FilterGroup, CharSequence> = chips.mapValues { it.value.text }
     private val ownPadding = chips.getValue(FilterGroup.ALL).paddingTop
 
     //the filter that is shown now, for the check in the menu
-    private var current = CowFilter.ALL
+    private var current = first
     //true during a search: no segment is chosen then
     private var searching = false
     //the animals of the list that is shown: how many were seen today, out of how many (see showCount)
@@ -74,6 +77,7 @@ class CowFilterBar(
     private var closing = false
 
     init {
+        arrange()
         for ((group, chip) in chips) {
             //room for the name and the counter, so the bar keeps its height whichever segment is chosen
             chip.minHeight = context.dp(SEGMENT_HEIGHT_DP)
@@ -85,13 +89,24 @@ class CowFilterBar(
                 }
             }
         }
-        groups?.attach(onSelect = { onSelect(CowFilter.GROUP) }, onLeave = { onSelect(CowFilter.ALL) })
+        groups?.attach(onSelect = { onSelect(CowFilter.GROUP) }, onLeave = { onSelect(first) })
+    }
+
+    //the order of the segments, as the app names it (the layout has the order of the cattle app, and then nothing moves)
+    private fun arrange() {
+        val order = context.getString(R.string.filter_order).split(",").map { chips.getValue(FilterGroup.valueOf(it)) }
+        val bar = order.first().parent as ViewGroup
+        if (order == (0 until bar.childCount).map { bar.getChildAt(it) }) return
+        bar.removeAllViews()
+        order.forEach { bar.addView(it) }
     }
 
     //the rows of the menu of the calves, the cows or the bulls. the filters by the pregnancy check are not in the menu of the cows itself (it was
     //too long): its last row opens their menu
     private fun rowsOf(group: FilterGroup): List<MenuRow> {
-        val rows = CowFilter.optionsOf(group).filterNot { it in CowFilter.PREGNANCY_CHECKS }.map { rowOf(it, it.labelRes) }
+        //"all the ewes" is the first row, in an app that asks for it
+        val whole = CowFilter.WHOLE_SEGMENTS.filter { it.group == group && context.resources.getBoolean(R.bool.filter_whole_segments) }
+        val rows = (whole + CowFilter.optionsOf(group).filterNot { it in CowFilter.PREGNANCY_CHECKS }).map { rowOf(it, it.labelRes) }
         if (group != FilterGroup.COWS) return rows
         return rows + MenuRow(context.getString(R.string.filter_checks_menu), null, null, current in CowFilter.PREGNANCY_CHECKS) {
             showMenu(checkRows(), chips.getValue(FilterGroup.COWS))
@@ -376,7 +391,10 @@ class CowFilterBar(
 
     private fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
-    private companion object {
+    companion object {
+        /** the filter that the list opens with, as the app names it in values/filters.xml */
+        fun firstFilter(context: Context): CowFilter = CowFilter.valueOf(context.getString(R.string.filter_first))
+
         const val POINTER_WIDTH_DP = 22
         const val POINTER_HEIGHT_DP = 12
         const val START_SCALE_X = 0.85f

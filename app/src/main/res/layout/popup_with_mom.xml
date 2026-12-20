@@ -79,4 +79,40 @@
             app:maxImageSize="18dp"
             app:tint="@color/ww_parchment" />
     </LinearLayout>
+
+    <!-- takes back "seen today" (SeenUndo): the only row for an animal that is not a calf. gone in an app that does not have it -->
+    <LinearLayout
+        android:id="@+id/rowUndoSeen"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Ww.StatusChip"
+            android:background="@drawable/shape_ww_chip_bg"
+            android:text="@string/undo_seen_today"
+            android:textColor="@color/ww_saddle_dark"
+            android:textSize="15sp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:clickable="false"
+            android:contentDescription="@string/undo_seen_today"
+            android:src="@drawable/ic_undo"
+            app:backgroundTint="@color/ww_parchment_3"
+            app:borderWidth="0dp"
+            app:compatShadowEnabled="false"
+            app:elevation="0dp"
+            app:fabCustomSize="34dp"
+            app:hoveredFocusedTranslationZ="0dp"
+            app:maxImageSize="18dp"
+            app:pressedTranslationZ="0dp"
+            app:tint="@color/ww_saddle_dark" />
+    </LinearLayout>
 </LinearLayout>

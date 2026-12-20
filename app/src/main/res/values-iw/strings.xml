@@ -104,6 +104,9 @@
     <string name="filter_calves_not_seen">עגלים שלא נראו היום</string>
     <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
     <string name="filter_groups">קבוצות</string>
+    <string name="filter_all_calves">כל העגלים</string>
+    <string name="filter_all_cows">כל הפרות</string>
+    <string name="filter_all_bulls">כל הפרים</string>
     <string name="filter_calves_menu">עגלים ▾</string>
     <string name="filter_cows_menu">פרות ▾</string>
     <string name="filter_bulls_menu">פרים ▾</string>
@@ -133,6 +136,7 @@
     <string name="status_not_seen_since">לא נצפתה מאז %1$s</string>
     <string name="status_with_mom">עם אימו</string>
     <string name="status_no_mom">בלי אימו</string>
+    <string name="undo_seen_today">ביטול \"נצפתה היום\"</string>
     <string name="with_mom_choice">עם אימו · %1$s</string>
     <!-- the letter in the corner of a tile of the grid: what the animal is (calf, first-time mother, cow, bull) -->
     <string name="tile_type_calf">ע</string>
@@ -528,6 +532,7 @@
     <!-- the screen of the added animal: the fields of the list of fields for Ofer (where it came from, its age, the purchase, its state, group, tag, health) -->
     <string name="birth_date_unknown">לא ידוע</string>
     <string name="add_origin_label">מקור</string>
+    <string name="add_breed_label">גזע</string>
     <string name="add_origin_born">נולדה בעדר</string>
     <string name="add_origin_bought">נקנתה</string>
     <string name="add_age_label">גיל משוער</string>
@@ -679,7 +684,9 @@
     <string name="map_pasture_name_hint">שם האזור</string>
     <string name="map_pasture_name_missing">נא לתת שם לאזור</string>
     <string name="map_pasture_save">שמור</string>
-    <string name="map_pasture_edit">ערוך</string>
+    <string name="map_pasture_edit">ערוך גבולות</string>
+    <!-- the pencil next to the name of an area on the map (its description): it changes only its name and color -->
+    <string name="map_pasture_rename">שינוי שם וצבע</string>
     <string name="map_pasture_saved">האזור נשמר</string>
     <string name="map_pasture_deleted">האזור נמחק</string>
     <string name="map_pasture_delete_title">למחוק את האזור %1$s?</string>
@@ -767,21 +774,31 @@
     <string name="group_new_title">קבוצה חדשה</string>
     <string name="group_edit_title">עריכת קבוצה</string>
     <string name="group_name_label">שם הקבוצה</string>
-    <string name="group_name_hint">לדוגמה: ממליטות 2027</string>
     <string name="group_name_voice">מה שם הקבוצה</string>
     <string name="group_name_required">צריך לתת שם לקבוצה</string>
     <string name="group_name_taken">כבר יש קבוצה בשם הזה</string>
-    <string name="group_kind_label">סוג</string>
     <string name="group_kind_herd">עדר</string>
     <string name="group_kind_calving">ממליטות</string>
     <string name="group_kind_calves">עגלים</string>
     <string name="group_kind_treatment">בטיפול</string>
-    <string name="group_season_label">עונת המלטה</string>
+    <!-- the button of a small menu of choices: what is chosen, with an arrow -->
+    <string name="choice_menu">%1$s ▾</string>
+    <string name="group_pasture_pick">בחר שטח מרעה</string>
     <string name="group_color_label">צבע</string>
-    <string name="group_animals_title">חיות שנבחרו: %1$d</string>
-    <string name="group_pick_hint">בחירה מהירה (אפשר לשלב). לחיצה על חיה מוסיפה או מוציאה אותה.</string>
-    <string name="group_pick_nursing_calves">העגלים של המניקות</string>
     <string name="group_search_hint">חיפוש לפי מספר</string>
+    <!-- adding animals by number, the line of the chosen ones, and leaving without a save -->
+    <string name="group_chosen">נבחרו (%1$d)</string>
+    <string name="group_all_chosen">כולן כבר נבחרו</string>
+    <string name="group_leave_title">לצאת בלי לשמור?</string>
+    <string name="group_leave_message">השינויים בקבוצה עוד לא נשמרו.</string>
+    <string name="group_leave_yes">צא</string>
+    <string name="group_leave_no">המשך עריכה</string>
+    <string name="group_free">לבחירה (%1$d)</string>
+    <string name="group_pick_add">הוסף %1$s</string>
+    <string name="group_pick_remove">הסר %1$s</string>
+    <string name="group_add_all">+ הוסף הכל (%1$d)</string>
+    <string name="group_found_chosen">כבר נבחרה</string>
+    <string name="group_none_chosen">עוד לא נבחרו</string>
     <string name="group_animal_in">בקבוצה: %1$s</string>
     <string name="group_save">שמירה (%1$d)</string>
     <string name="group_confirm_title">לשמור את השינויים?</string>

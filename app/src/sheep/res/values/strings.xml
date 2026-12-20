@@ -48,6 +48,9 @@
     <!-- the bar of the filters -->
     <string name="filter_calves">Lambs</string>
     <string name="filter_calves_not_seen">Lambs not seen today</string>
+    <string name="filter_all_calves">All the lambs</string>
+    <string name="filter_all_cows">All the ewes</string>
+    <string name="filter_all_bulls">All the rams</string>
     <string name="filter_calves_menu">Lambs ▾</string>
     <string name="filter_cows_menu">Ewes ▾</string>
     <string name="filter_bulls_menu">Rams ▾</string>
@@ -121,6 +124,7 @@
     <string name="map_pasture_name_title">Paddock</string>
     <string name="cow_pasture_label">Paddock</string>
     <string name="cow_pasture_none">No paddock</string>
+    <string name="group_pasture_pick">Choose a paddock</string>
     <string name="cow_pasture_unknown">Unknown paddock</string>
     <string name="cow_pasture_empty_hint">There are no paddocks yet. Draw them on the map screen.</string>
     <string name="cow_pasture_card">Paddock: %1$s</string>
@@ -221,12 +225,9 @@
     <string name="weighing_invalid">Enter a weight between 1 and 250 kg</string>
 
     <!-- the groups -->
-    <string name="group_name_hint">For example: lambing 2027</string>
     <string name="group_kind_herd">Flock</string>
     <string name="group_kind_calving">Lambing</string>
     <string name="group_kind_calves">Lambs</string>
-    <string name="group_season_label">Lambing season</string>
-    <string name="group_pick_nursing_calves">Lambs of the nursing</string>
     <string name="group_confirm_calves">The lambs move with their mothers (%1$d)</string>
     <string name="group_calves_title">Move the lambs too?</string>
     <string name="group_calves_message">Lambs that are not weaned: %1$s</string>

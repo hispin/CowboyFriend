@@ -38,6 +38,9 @@ class Mom(
     //an abortion is in the list (the history of the female) but it is not a calving, so it is not counted here
     fun totalCalvings(): Int = (calvingsBeforeArrival ?: 0) + calvings.count { it.outcome != CalvingOutcome.ABORTED }
 
+    //the calvings that are counted and have no record (they were before the app): what is corrected in the details of the animal
+    fun calvingsWithoutRecord(): Int = maxOf(num_of_calvings ?: 0, totalCalvings()) - calvings.count { it.outcome != CalvingOutcome.ABORTED }
+
     //how many abortions the list holds: the card shows it next to the number of calvings, and it is never part of that number
     fun abortionsCount(): Int = calvings.count { it.outcome == CalvingOutcome.ABORTED }
 

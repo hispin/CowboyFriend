@@ -32,18 +32,21 @@
     <string name="stage_bull">איל</string>
     <string name="stage_steer">איל מסורס</string>
 
-    <!-- the letter in the corner of a tile of the grid -->
+    <!-- the letter in the corner of a tile of the grid; the young have two letters, so it is clear if it is a ewe or a ram -->
     <string name="tile_type_calf">ט</string>
     <string name="tile_type_first_cow">מ</string>
     <string name="tile_type_cow">ר</string>
     <string name="tile_type_bull">א</string>
     <string name="tile_type_steer">ס</string>
-    <string name="tile_type_breeding_calf">צ</string>
-    <string name="tile_type_heifer">ע</string>
+    <string name="tile_type_breeding_calf">אצ</string>
+    <string name="tile_type_heifer">רצ</string>
 
     <!-- the bar of the filters -->
     <string name="filter_calves">טלאים</string>
     <string name="filter_calves_not_seen">טלאים שלא נראו היום</string>
+    <string name="filter_all_calves">כל הטלאים</string>
+    <string name="filter_all_cows">כל הרחלות</string>
+    <string name="filter_all_bulls">כל האילים</string>
     <string name="filter_calves_menu">טלאים ▾</string>
     <string name="filter_cows_menu">רחלות ▾</string>
     <string name="filter_bulls_menu">אילים ▾</string>
@@ -163,7 +166,6 @@
 
     <!-- the groups -->
     <string name="group_kind_calves">טלאים</string>
-    <string name="group_pick_nursing_calves">הטלאים של המניקות</string>
     <string name="group_confirm_calves">הטלאים עוברים עם אימם (%1$d)</string>
     <string name="group_calves_title">להעביר גם את הטלאים?</string>
     <string name="group_calves_message">טלאים שלא נגמלו: %1$s</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Popup of a grazing area on the map (shown when the area is tapped): its name, its size, who is in it, and the buttons edit and delete -->
+<!-- Popup of a grazing area on the map (shown when the area is tapped): its name, its size, who is in it, and the buttons edit borders and delete -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -12,14 +12,37 @@
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <TextView
-        android:id="@+id/tvPastureName"
-        android:layout_width="wrap_content"
+    <!-- the name in the middle and the pencil at the right side (right and not start: the popup on the map is laid out left to right): a tap on them changes only the name and the color of the area.
+         the name keeps room for the pencil on both sides, so it stays in the middle and a long name does not go under the pencil -->
+    <FrameLayout
+        android:id="@+id/btnPastureName"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:fontFamily="@font/heebo_extrabold"
-        android:textColor="@color/ww_ink"
-        android:textSize="22sp" />
+        android:background="?attr/selectableItemBackground"
+        android:contentDescription="@string/map_pasture_rename">
+
+        <TextView
+            android:id="@+id/tvPastureName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:fontFamily="@font/heebo_extrabold"
+            android:gravity="center"
+            android:paddingStart="44dp"
+            android:paddingEnd="44dp"
+            android:textColor="@color/ww_ink"
+            android:textSize="22sp" />
+
+        <!-- a clear pencil in a light circle, so it is seen that the name can be changed -->
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="right|center_vertical"
+            android:background="@drawable/shape_pencil_circle"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_pencil_soft" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvPastureArea"

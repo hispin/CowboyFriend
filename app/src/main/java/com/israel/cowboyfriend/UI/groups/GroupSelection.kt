@@ -1,67 +1,82 @@
 package com.israel.cowboyfriend.UI.groups
 
-import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.CowFilter
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.GroupRules
-
-/** a quick choice of many animals at once in the screen of a group: the animals of a kind of the filter bar, or the calves of the nursing mothers */
-enum class PickChip(private val filter: CowFilter?) {
-    CALVES(CowFilter.CALF),
-    BREEDING_CALVES(CowFilter.BREEDING_CALF),
-    HEIFERS(CowFilter.HEIFER),
-    FIRST_COWS(CowFilter.FIRST_COW),
-    EMPTY_COWS(CowFilter.EMPTY_COW),
-    PREGNANT(CowFilter.PREGNANT),
-    NURSING(CowFilter.NURSING),
-    //the calves that the nursing mothers raise (chosen with the mothers, or without them)
-    NURSING_CALVES(null),
-    BULLS(CowFilter.BULL),
-    STEERS(CowFilter.STEER);
-
-    val labelRes: Int get() = filter?.labelRes ?: R.string.group_pick_nursing_calves
-
-    /** the animals of [herd] that this choice takes */
-    fun of(herd: List<Cow>): List<Cow> =
-        if (filter != null) herd.filter { filter.matches(it) }
-        else GroupRules.calvesOf(herd, herd.filter { it.isNursing }.mapNotNull { it.id }.toSet())
-}
 
 /** what a save of the screen of a group changes: who joins, who leaves, and the calves that would be separated from their mothers */
 class GroupPlan(val join: List<Cow>, val leave: List<Cow>, val fromOtherGroup: Int, val calvesToJoin: List<Cow>, val calvesToLeave: List<Cow>)
 
 /**
- * The choice of the animals of a group on its screen. an animal is chosen when it is a member already, or a quick choice that is on takes it; what the user
- * set by hand on an animal wins over both (so an animal that was taken out does not come back when another quick choice is added).
+ * The choice of the animals of a group on its screen. an animal is chosen when it is a member already; what the user set on an animal wins over that.
  * [animals] are the living animals, [members] the ids of the animals that are in the group now
  */
 class GroupSelection(val animals: List<Cow>, private val members: Set<Int>) {
 
-    private val chips = LinkedHashSet<PickChip>()
     private val byHand = HashMap<Int, Boolean>()
 
-    //the animals that the quick choices take now
-    private var picked: Set<Int> = emptySet()
+    //the animals that were added on this screen, the last one first
+    private val added = ArrayList<Int>()
 
-    fun isOn(chip: PickChip): Boolean = chip in chips
+    /**
+     * the animals that the list shows; it only shows, it does not choose. a typed number looks in all the animals (whatever the filter is) for those whose
+     * number starts with it, the exact number first; without a number these are the animals of [filter] (null: all), or of the group [fromGroup]
+     */
+    fun shown(filter: CowFilter?, search: String, fromGroup: String? = null): List<Cow> {
+        if (search.isEmpty() && fromGroup != null) return animals.filter { it.groupId == fromGroup }
+        if (search.isEmpty()) return animals.filter { filter == null || filter.matches(it) }
+        return animals.filter { it.number?.toString()?.startsWith(search) == true }.sortedByDescending { it.number.toString() == search }
+    }
 
-    fun toggle(chip: PickChip) {
-        if (!chips.remove(chip)) chips.add(chip)
-        picked = chips.flatMap { it.of(animals) }.mapNotNull { it.id }.toSet()
+    /** the one animal that a typed number means: the only one with exactly this number, or the only one that starts with it; null when it is not clear */
+    fun meantBy(search: String): Cow? {
+        if (search.isEmpty()) return null
+        val shown = shown(null, search)
+        val exact = shown.filter { it.number.toString() == search }
+        return if (exact.isEmpty()) shown.singleOrNull() else exact.singleOrNull()
     }
 
     fun isChosen(cow: Cow): Boolean {
         val id = cow.id ?: return false
-        return byHand[id] ?: (id in members || id in picked)
+        return byHand[id] ?: (id in members)
     }
 
     /** a tap on an animal */
     fun toggle(cow: Cow) {
         val id = cow.id ?: return
         byHand[id] = !isChosen(cow)
+        follow(id, cow)
     }
 
-    fun chosen(): List<Cow> = animals.filter { isChosen(it) }
+    /** the animal goes in; one that is in already stays in */
+    fun add(cow: Cow) {
+        if (!isChosen(cow)) toggle(cow)
+    }
+
+    //keeps the order of the added ones
+    private fun follow(id: Int, cow: Cow) {
+        added.remove(id)
+        if (isChosen(cow)) added.add(0, id)
+    }
+
+    /** all of [cows] at once go in or out; an animal that is back to what it was is not "set by hand" any more */
+    fun setAll(cows: List<Cow>, chosen: Boolean) {
+        for (cow in cows) {
+            val id = cow.id ?: continue
+            val before = isChosen(cow)
+            if (chosen == (id in members)) byHand.remove(id) else byHand[id] = chosen
+            if (before != chosen) follow(id, cow)
+        }
+    }
+
+    /** the chosen animals: the ones that were added on this screen first (the last one at the head), then the others in the order of the list */
+    fun chosen(): List<Cow> {
+        val places = added.withIndex().associate { (place, id) -> id to place }
+        return animals.filter { isChosen(it) }.sortedBy { places[it.id] ?: Int.MAX_VALUE }
+    }
+
+    /** whether the choice is not the one that is saved */
+    fun isChanged(): Boolean = animals.any { isChosen(it) != (it.id in members) }
 
     /** what a save changes in the group [groupId] */
     fun plan(groupId: String): GroupPlan {

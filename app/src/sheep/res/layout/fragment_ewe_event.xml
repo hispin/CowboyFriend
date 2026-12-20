@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new event, from the card of a ewe (EweEventDialogFragment): the kind in two lines of answers, the fields of the kind (the code shows them), the day, a note,
+     and the button that saves and goes back to the card -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_ewe_form_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp">
+
+        <!-- it takes the focus at the start, so no field opens the keyboard by itself -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp">
+
+            <LinearLayout
+                android:id="@+id/llEweEventKinds1"
+                style="@style/Ewe.Choice"
+                android:layout_marginTop="12dp" />
+
+            <LinearLayout
+                android:id="@+id/llEweEventKinds2"
+                style="@style/Ewe.Choice"
+                android:layout_marginTop="6dp" />
+
+            <TextView
+                android:id="@+id/tvEweEventPick"
+                style="@style/Ewe.Label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgEweEventPick"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="6dp"
+                app:chipSpacingVertical="6dp" />
+
+            <EditText
+                android:id="@+id/etEweEventFirst"
+                style="@style/Ewe.Input"
+                android:layout_marginTop="10dp"
+                android:imeOptions="actionDone|flagNoExtractUi"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textSize="16sp"
+                android:importantForAutofill="no" />
+
+            <EditText
+                android:id="@+id/etEweEventSecond"
+                style="@style/Ewe.Input"
+                android:layout_marginTop="10dp"
+                android:imeOptions="actionDone|flagNoExtractUi"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textSize="16sp"
+                android:importantForAutofill="no" />
+
+            <TextView
+                style="@style/Ewe.Label"
+                android:text="@string/ewe_col_date" />
+
+            <TextView
+                android:id="@+id/tvEweFormDate"
+                style="@style/Ewe.Input"
+                android:gravity="center" />
+
+            <!-- only for a pregnancy -->
+            <LinearLayout
+                android:id="@+id/llEweEventExpected"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:text="@string/event_expected_label" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/tvEweEventExpected"
+                        style="@style/Ewe.Input"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:id="@+id/btnEweEventExpectedClear"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="end"
+                        android:contentDescription="@string/treatment_next_dose_clear"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/ww_rust_dark"
+                        android:textSize="18sp" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Ewe.Label"
+                android:text="@string/lambing_note" />
+
+            <EditText
+                android:id="@+id/etEweEventNote"
+                style="@style/Ewe.Input"
+                android:layout_height="wrap_content"
+                android:gravity="top|start"
+                android:inputType="textMultiLine|textCapSentences"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:hint="@string/ewe_treatment_note_hint"
+                android:maxLines="4"
+                android:importantForAutofill="no" />
+
+            <TextView
+                android:id="@+id/btnEweEventSave"
+                style="@style/Ewe.Add"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="18dp"
+                android:text="@string/lambing_save"
+                android:textSize="19sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

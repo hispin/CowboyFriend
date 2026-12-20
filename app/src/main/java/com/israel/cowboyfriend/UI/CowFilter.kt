@@ -23,6 +23,11 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
     CALVES_NOT_SEEN_TODAY(null, R.string.filter_calves_not_seen),
     HEALTH(null, R.string.filter_all),
 
+    //a whole segment, the first row of its menu (only in an app that asks for it, see values/filters.xml)
+    ALL_CALVES(FilterGroup.CALVES, R.string.filter_all_calves),
+    ALL_COWS(FilterGroup.COWS, R.string.filter_all_cows),
+    ALL_BULLS(FilterGroup.BULLS, R.string.filter_all_bulls),
+
     //calves: a calf that is not weaned, and a male that was weaned and stayed in the herd
     CALF(FilterGroup.CALVES, R.string.filter_calves),
     BREEDING_CALF(FilterGroup.CALVES, R.string.filter_breeding_calves),
@@ -60,6 +65,9 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
                 (stage == CowLabels.TYPE_CALF || stage == CowLabels.TYPE_BREEDING_CALF || stage == CowLabels.TYPE_HEIFER) && !CowIssues.isSeenToday(cow)
             //the cows with a health problem (a corpse is not shown)
             HEALTH -> cow.hasHealthProblem() && !cow.isCorpse
+            ALL_CALVES -> stage == CowLabels.TYPE_CALF || stage == CowLabels.TYPE_BREEDING_CALF
+            ALL_COWS -> stage == CowLabels.TYPE_HEIFER || stage == CowLabels.TYPE_FIRST_COW || stage == CowLabels.TYPE_COW
+            ALL_BULLS -> stage == CowLabels.TYPE_BULL || stage == CowLabels.TYPE_STEER
             CALF -> stage == CowLabels.TYPE_CALF
             BREEDING_CALF -> stage == CowLabels.TYPE_BREEDING_CALF
             //the mark is worked out for the whole list when it is loaded
@@ -83,7 +91,10 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
         /** the filters by the pregnancy check: they have a menu of their own inside the menu of the cows, in this order (who still needs a check first) */
         val PREGNANCY_CHECKS: List<CowFilter> = listOf(NOT_CHECKED, CHECK_PREGNANT, CHECK_EMPTY, CHECK_UNCLEAR)
 
-        /** the filters of the menu that a segment opens (empty for a segment without a menu) */
-        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP }
+        /** the filters that show a whole segment ("all the cows") */
+        val WHOLE_SEGMENTS: List<CowFilter> = listOf(ALL_CALVES, ALL_COWS, ALL_BULLS)
+
+        /** the kinds in the menu that a segment opens (empty for a segment without a menu), without the filter of the whole segment */
+        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP && it !in WHOLE_SEGMENTS }
     }
 }

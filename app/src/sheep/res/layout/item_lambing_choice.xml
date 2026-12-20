@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New lambing: one answer of a line of answers (the number of lambs, how it went, the sex); the chosen one is dark -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:background="@drawable/selector_ewe_choice"
+    android:fontFamily="@font/heebo_bold"
+    android:gravity="center"
+    android:textColor="@color/ewe_choice_text"
+    android:textSize="17sp" />

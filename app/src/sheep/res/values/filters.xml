@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bar of the filters in the sheep app: the ewes first, and the list opens with all the ewes -->
+<resources>
+    <!-- the order of the segments (the names of FilterGroup) -->
+    <string name="filter_order" translatable="false">COWS,CALVES,GROUPS,BULLS,ALL</string>
+    <!-- the filter that the list opens with (a name of CowFilter) -->
+    <string name="filter_first" translatable="false">ALL_COWS</string>
+    <!-- true: the menus of the calves, the cows and the bulls begin with a row of the whole segment ("all the cows") -->
+    <bool name="filter_whole_segments">true</bool>
+</resources>

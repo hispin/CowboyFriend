@@ -18,10 +18,10 @@
     <!-- only shows the choice: the whole row is tapped -->
     <CheckBox
         android:id="@+id/cbGroupAnimal"
-        style="@style/Ww.EditCheck"
+        style="@style/Ww.GroupCheck"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
+        android:layout_marginEnd="10dp"
         android:clickable="false"
         android:focusable="false"
         android:minWidth="0dp"

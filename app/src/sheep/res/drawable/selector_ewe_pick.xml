@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new event: an answer of a long list, dark when it is chosen -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ww_saddle_dark" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/shape_ewe_input" />
+</selector>

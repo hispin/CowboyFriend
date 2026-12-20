@@ -8,11 +8,14 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentDialog
+import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.israel.cowboyfriend.R
@@ -27,8 +30,9 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import java.util.UUID
 
 /**
- * The screen of a group, for a new one and for editing one: at the top its details (see [GroupForm]), under them every living animal with a mark whether
- * it is in the group (the members are marked, a quick choice marks many, a tap changes one), and the save button with the number of the chosen animals.
+ * The screen of a group, for a new one and for editing one: at the top its few details (see [GroupForm]), under them two columns: the living
+ * animals to choose from (those of the filter or of the number that is searched), each with a "+", and the chosen ones, which are always seen, each with a
+ * "−". a tap on the animal itself opens its card. the save button has the number of the chosen animals; leaving without a save asks first.
  * a save that moves animals asks first. an existing group can also be removed here. its only argument is the id of the group (none for a new one)
  */
 class GroupEditDialogFragment : DialogFragment() {
@@ -41,7 +45,9 @@ class GroupEditDialogFragment : DialogFragment() {
     //the voice of the name field (it must be made together with the screen)
     private val voice = VoiceController(this) { null }
 
-    private val adapter = GroupAnimalsAdapter(selectable = true) { id -> tap(id) }
+    //the two columns: to choose from, and the chosen
+    private val freeAdapter = GroupPickAdapter(adds = true, onMove = { add(it) }, onOpen = { openCard(it) })
+    private val chosenAdapter = GroupPickAdapter(adds = false, onMove = { remove(it) }, onOpen = { openCard(it) })
 
     private val groupId: String? get() = arguments?.getString(ARG_GROUP_ID)
 
@@ -62,27 +68,36 @@ class GroupEditDialogFragment : DialogFragment() {
         if (!draft.started) startDraft()
         voice.start()
         view.findViewById<TextView>(R.id.tvGroupEditTitle).setText(if (groupId == null) R.string.group_new_title else R.string.group_edit_title)
-        view.findViewById<View>(R.id.ibGroupEditClose).setOnClickListener { dismiss() }
+        view.findViewById<View>(R.id.ibGroupEditClose).setOnClickListener { close() }
+        (requireDialog() as ComponentDialog).onBackPressedDispatcher.addCallback(viewLifecycleOwner) { close() }
 
-        //the details are the first part of the list, so the whole screen scrolls
-        val list = view.findViewById<RecyclerView>(R.id.rvGroupEdit)
-        //the list gets its layout first: a view that is made for it needs it already
-        list.layoutManager = LinearLayoutManager(requireContext())
-        val header = inflater.inflate(R.layout.item_group_form, list, false)
-        header.findViewById<View>(R.id.ivGroupNameMic).setOnClickListener {
-            voice.askText(getString(R.string.group_name_voice), header.findViewById<EditText>(R.id.etGroupName))
+        for ((id, adapter) in listOf(R.id.rvGroupFree to freeAdapter, R.id.rvGroupChosen to chosenAdapter)) {
+            val list = view.findViewById<RecyclerView>(id)
+            list.layoutManager = LinearLayoutManager(requireContext())
+            list.adapter = adapter
+            list.itemAnimator = null
         }
-        list.adapter = ConcatAdapter(OneViewAdapter(header), adapter)
-        list.itemAnimator = null
-        form = GroupForm(header, draft, model) { showAnimals() }.also { it.bind() }
+        view.findViewById<View>(R.id.ivGroupNameMic).setOnClickListener {
+            voice.askText(getString(R.string.group_name_voice), view.findViewById<EditText>(R.id.etGroupName))
+        }
+        form = GroupForm(view, draft, model, isNew = groupId == null, thisGroup = groupId) { showAnimals() }.also { it.bind() }
 
         saveButton = view.findViewById<TextView>(R.id.btnGroupSave).also { it.setOnClickListener { save() } }
-        view.findViewById<View>(R.id.btnGroupRemove).apply {
-            visibility = if (groupId == null) View.GONE else View.VISIBLE
-            setOnClickListener { askRemove() }
+        val removeButton = view.findViewById<View>(R.id.btnGroupRemove)
+        removeButton.setOnClickListener { askRemove() }
+        showButtons(removeButton, keyboard = false)
+        //while the keyboard is open its place is for the columns: the buttons are back when it goes down
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+            showButtons(removeButton, keyboard = insets.isVisible(WindowInsetsCompat.Type.ime()))
+            insets
         }
-        showAnimals()
+        showAnimals(view)
         return view
+    }
+
+    private fun showButtons(removeButton: View, keyboard: Boolean) {
+        saveButton?.visibility = if (keyboard) View.GONE else View.VISIBLE
+        removeButton.visibility = if (keyboard || groupId == null) View.GONE else View.VISIBLE
     }
 
     //the draft starts from the group, or empty with the first color that no group has
@@ -117,31 +132,74 @@ class GroupEditDialogFragment : DialogFragment() {
         super.onDestroyView()
     }
 
-    //the animals (the search keeps those whose number starts with what was typed), and the numbers of the chosen ones
-    private fun showAnimals() {
+    //the two columns, and the number of the chosen on the save button. a chosen animal is only in its own column
+    private fun showAnimals(root: View? = view) {
         val selection = draft.selection ?: return
-        //the animals of the choice are the ones the screen was opened with
-        val shown = herdOfChoice().filter { draft.search.isEmpty() || it.number?.toString()?.startsWith(draft.search) == true }
-        adapter.show(shown.mapNotNull { rowOf(it, selection) })
-        val count = selection.chosen().size
-        form?.showCount(count)
-        saveButton?.text = getString(R.string.group_save, count)
+        val found = selection.shown(draft.filter, draft.search, draft.fromGroup)
+        val free = found.filter { !selection.isChosen(it) }
+        val chosen = selection.chosen()
+        freeAdapter.show(free.mapNotNull { rowOf(it) })
+        chosenAdapter.show(chosen.mapNotNull { rowOf(it) })
+        form?.showAddAll(free)
+        saveButton?.text = getString(R.string.group_save, chosen.size)
+        if (root == null) return
+        root.findViewById<TextView>(R.id.tvGroupFreeTitle).text = getString(R.string.group_free, free.size)
+        root.findViewById<TextView>(R.id.tvGroupChosenTitle).text = getString(R.string.group_chosen, chosen.size)
+        root.findViewById<View>(R.id.tvGroupChosenEmpty).visibility = if (chosen.isEmpty()) View.VISIBLE else View.GONE
+        root.findViewById<TextView>(R.id.tvGroupFreeEmpty).apply {
+            visibility = if (free.isEmpty()) View.VISIBLE else View.GONE
+            setText(when {
+                found.isEmpty() -> R.string.group_card_empty
+                draft.search.isNotEmpty() -> R.string.group_found_chosen
+                else -> R.string.group_all_chosen
+            })
+        }
     }
 
-    private fun herdOfChoice(): List<Cow> = draft.selection?.animals.orEmpty()
+    private fun cowOf(id: Int): Cow? = draft.selection?.animals?.firstOrNull { it.id == id }
 
-    private fun rowOf(cow: Cow, selection: GroupSelection): GroupAnimalsAdapter.Row? {
+    //the number and the year, and the other group that the animal would leave
+    private fun rowOf(cow: Cow): GroupPickAdapter.Row? {
         val id = cow.id ?: return null
-        val title = getString(R.string.card_cow_number, CowLabels.cowIdLabel(cow)) + " · " + CowLabels.typeLabel(requireContext(), cow.cowType)
         val other = model.groups.find(cow.groupId)?.takeIf { it.id != groupId }
         val note = if (other == null) "" else getString(R.string.group_animal_in, other.name)
-        return GroupAnimalsAdapter.Row(id, title, note, selection.isChosen(cow))
+        return GroupPickAdapter.Row(id, CowLabels.cowRowLabel(requireContext(), cow, withSign = false), note)
     }
 
-    private fun tap(id: Int) {
-        val cow = herdOfChoice().firstOrNull { it.id == id } ?: return
-        draft.selection?.toggle(cow)
+    //"+": the animal goes to the head of the other column; after a search there is place for the next number
+    private fun add(id: Int) {
+        val cow = cowOf(id) ?: return
+        if (draft.search.isNotEmpty()) {
+            form?.addFound(cow)
+        } else {
+            draft.selection?.add(cow)
+            showAnimals()
+        }
+        view?.findViewById<RecyclerView>(R.id.rvGroupChosen)?.scrollToPosition(0)
+    }
+
+    //"−": the animal is back among the ones to choose from
+    private fun remove(id: Int) {
+        val cow = cowOf(id) ?: return
+        draft.selection?.setAll(listOf(cow), false)
         showAnimals()
+    }
+
+    private fun openCard(id: Int) = GroupActions.openAnimal(this, model, id)
+
+    //the X and the back key: what was chosen and not saved is not lost by a wrong tap
+    private fun close() {
+        if (!isChanged()) return dismiss()
+        GroupDialogs.confirm(
+            requireContext(), getString(R.string.group_leave_title), getString(R.string.group_leave_message), getString(R.string.group_leave_yes),
+            getString(R.string.group_leave_no)
+        ) { if (isAdded) dismissAllowingStateLoss() }
+    }
+
+    private fun isChanged(): Boolean {
+        val saved = group()
+        return draft.name.trim() != saved?.name.orEmpty() || draft.pastureId != saved?.pastureId || (saved != null && draft.color != saved.color) ||
+            draft.selection?.isChanged() == true
     }
 
     // ----- the save -----
@@ -155,6 +213,8 @@ class GroupEditDialogFragment : DialogFragment() {
         }
         if (error != null) {
             Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+            //the name may be scrolled away
+            form?.showDetails(true)
             return
         }
         val group = CowGroup(
@@ -225,16 +285,6 @@ class GroupEditDialogFragment : DialogFragment() {
             Toast.makeText(requireContext(), R.string.group_removed, Toast.LENGTH_SHORT).show()
             dismissAllowingStateLoss()
         }
-    }
-
-    //one fixed view as a part of a list (the details above the animals)
-    private class OneViewAdapter(private val view: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount(): Int = 1
-
-        //the list makes the holder once and keeps it (there is one item of its kind), so the same view is never put in two holders
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = object : RecyclerView.ViewHolder(view) {}
-
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
     }
 
     companion object {

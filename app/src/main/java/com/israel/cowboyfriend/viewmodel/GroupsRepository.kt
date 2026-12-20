@@ -121,6 +121,12 @@ class GroupsRepository(
         finish()
     }
 
+    /** puts one animal in a group and in an area of its own (null: none); like [move] it is not kept for the undo */
+    fun place(cow: Cow, groupId: String?, pastureId: String?) {
+        put(cow, Place(groupId, pastureId), System.currentTimeMillis())
+        finish()
+    }
+
     /** takes the last change back (what was changed since stays); false when there is nothing to take back */
     fun undoLast(): Boolean {
         val action = undo.value ?: return false

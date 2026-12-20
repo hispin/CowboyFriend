@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new event: one answer of a list of many (the problems, who attacked), with straight corners; the chosen one is dark -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="42dp"
+    android:background="@drawable/selector_ewe_pick"
+    android:fontFamily="@font/heebo_bold"
+    android:gravity="center"
+    android:paddingStart="13dp"
+    android:paddingEnd="13dp"
+    android:textColor="@color/ewe_choice_text"
+    android:textSize="16sp" />

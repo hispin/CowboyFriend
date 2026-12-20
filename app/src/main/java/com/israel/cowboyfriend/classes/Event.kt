@@ -58,6 +58,13 @@ sealed class Event(
         closedAt = at
     }
 
+    //the day of the event is fixed: an event of one day (a death, a check) is also closed on it, and no event is closed before it began
+    fun moveTo(at: Long) {
+        val end = closedAt
+        if (end != null && (end == openedAt || end < at)) closedAt = at
+        openedAt = at
+    }
+
     //true when a treatment of [treatments] (the treatments of the animal) points to this event; false for an event that was not saved yet
     fun isTreated(treatments: List<Treatment>): Boolean {
         val eventId = id ?: return false

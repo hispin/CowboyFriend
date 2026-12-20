@@ -2,7 +2,10 @@ package com.israel.cowboyfriend.UI.groups
 
 import android.content.Context
 import android.widget.Toast
+import androidx.fragment.app.DialogFragment
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.AnimalCardScreen
+import com.israel.cowboyfriend.UI.events.CowHistoryDialogFragment
 import com.israel.cowboyfriend.UI.helper.ChoiceChips
 import com.israel.cowboyfriend.classes.CowGroup
 import com.israel.cowboyfriend.classes.GroupRules
@@ -10,6 +13,17 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 
 /** what is done to a whole group from its card: moving it to another grazing area, moving it into another group, and taking the last change back */
 object GroupActions {
+
+    private const val HISTORY_TAG = "CowHistoryDialogFragment"
+
+    /** a tap on an animal in a screen of the groups: its own card in an app that has one (see [AnimalCardScreen]), otherwise its history */
+    fun openAnimal(screen: DialogFragment, model: MyViewModelSupbase, id: Int) {
+        val animal = model.weighings.cowOf(id) ?: return
+        if (AnimalCardScreen.open(screen.activity, animal)) return
+        val manager = screen.parentFragmentManager
+        if (manager.isStateSaved || manager.findFragmentByTag(HISTORY_TAG) != null) return
+        CowHistoryDialogFragment.newInstance(id).show(manager, HISTORY_TAG)
+    }
 
     //the animals of the group that graze apart from it
     private fun apartCount(model: MyViewModelSupbase, group: CowGroup): Int =

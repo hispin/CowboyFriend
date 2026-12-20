@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of a ewe (EweCardDialogFragment): the header with her number and the X, and one page that scrolls: her state now, the summary, the four buttons
+     that add, the table of the lambings, the other events and the notes. the drawing that was shown to Binyamin, version 2 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ww_parchment"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ww_saddle_dark"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvEweTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_extrabold"
+                android:includeFontPadding="false"
+                android:textColor="@color/ww_parchment"
+                android:textSize="25sp" />
+
+            <TextView
+                android:id="@+id/tvEweSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/heebo_medium"
+                android:textColor="@color/ww_parchment_2"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- the pencil: the basic details (EweDetailsDialogFragment) -->
+        <ImageButton
+            android:id="@+id/btnEweEdit"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="10dp"
+            android:background="@null"
+            android:contentDescription="@string/details_title"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_edit_badge" />
+
+        <ImageButton
+            android:id="@+id/btnEweClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/shape_ww_photo_ring"
+            android:contentDescription="@string/close"
+            android:padding="0dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_large_close_badge" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/svEwe"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="12dp">
+
+            <!-- her state now (the tags are added by the code), and the note at the other end of the line -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/cgEweState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="6dp" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/btnEweNote"
+                    style="@style/Ewe.Quiet"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/ewe_note_add" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/shape_ewe_summary"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingTop="9dp"
+                android:paddingBottom="7dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvEweLambings"
+                        style="@style/Ewe.Number" />
+
+                    <TextView
+                        style="@style/Ewe.NumberName"
+                        android:text="@string/ewe_lambings" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvEweLambs"
+                        style="@style/Ewe.Number" />
+
+                    <TextView
+                        style="@style/Ewe.NumberName"
+                        android:text="@string/ewe_lambs" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvEweSurvived"
+                        style="@style/Ewe.Number" />
+
+                    <TextView
+                        style="@style/Ewe.NumberName"
+                        android:text="@string/ewe_survived" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvEweAbortions"
+                        style="@style/Ewe.Number" />
+
+                    <TextView
+                        style="@style/Ewe.NumberName"
+                        android:text="@string/ewe_abortions" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEweWithoutDetails"
+                style="@style/Ewe.Empty"
+                android:layout_marginTop="4dp"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <!-- the four buttons that add to the card, and "more" (what is rare) at the end of the line of the title -->
+            <LinearLayout
+                android:id="@+id/llEweAdd"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Ewe.Section"
+                        android:layout_width="0dp"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ewe_add_title"
+                        android:textColor="@color/ewe_add"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/btnEweMore"
+                        style="@style/Ewe.Quiet"
+                        android:text="@string/ewe_more" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnEweAddLambing"
+                        style="@style/Ewe.Add"
+                        android:text="@string/ewe_add_lambing" />
+
+                    <TextView
+                        android:id="@+id/btnEweAddCheck"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/ewe_add_check" />
+
+                    <TextView
+                        android:id="@+id/btnEweAddTreatment"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/ewe_add_treatment" />
+
+                    <TextView
+                        android:id="@+id/btnEweAddEvent"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/ewe_add_event" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Ewe.Section"
+                android:text="@string/ewe_lambings" />
+
+            <TextView
+                android:id="@+id/tvEweNoLambings"
+                style="@style/Ewe.Empty"
+                android:text="@string/ewe_no_lambings" />
+
+            <!-- the table: the names of the columns, and a row for every lambing (item_ewe_lambing has the same widths) -->
+            <LinearLayout
+                android:id="@+id/llEweTable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/shape_ewe_row"
+                android:clipToOutline="true"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/ww_parchment_3"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/Ewe.Cell.Head"
+                        android:layout_weight="18"
+                        android:text="@string/ewe_col_date" />
+
+                    <TextView
+                        style="@style/Ewe.Cell.Head"
+                        android:layout_weight="17"
+                        android:text="@string/ewe_col_lambs" />
+
+                    <TextView
+                        style="@style/Ewe.Cell.Head"
+                        android:layout_weight="14"
+                        android:text="@string/ewe_col_sex" />
+
+                    <TextView
+                        style="@style/Ewe.Cell.Head"
+                        android:layout_weight="21"
+                        android:text="@string/ewe_col_went" />
+
+                    <TextView
+                        style="@style/Ewe.Cell.Head"
+                        android:layout_weight="30"
+                        android:text="@string/ewe_col_notes" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="@color/ww_iron" />
+
+                <LinearLayout
+                    android:id="@+id/llEweLambings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Ewe.Section"
+                android:text="@string/ewe_others" />
+
+            <TextView
+                android:id="@+id/tvEweNoOthers"
+                style="@style/Ewe.Empty"
+                android:text="@string/ewe_no_others" />
+
+            <LinearLayout
+                android:id="@+id/llEweOthers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- the comment of the ewe -->
+            <LinearLayout
+                android:id="@+id/llEweNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Ewe.Section"
+                    android:text="@string/ewe_notes" />
+
+                <TextView
+                    android:id="@+id/tvEweNotes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_ewe_row"
+                    android:fontFamily="@font/heebo_medium"
+                    android:padding="10dp"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

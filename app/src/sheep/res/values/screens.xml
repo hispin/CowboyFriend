@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a tap on a ewe in the list opens her card (see AnimalCardScreen in main) -->
+    <string name="mother_card_screen" translatable="false">com.israel.cowboyfriend.UI.ewe.EweCardDialogFragment</string>
+    <!-- a tap on a lamb or on a ram opens its card -->
+    <string name="calf_card_screen" translatable="false">com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment</string>
+    <!-- the light row of the list (see CowCardLook in main) -->
+    <string name="cow_card_look" translatable="false">com.israel.cowboyfriend.UI.ewe.LightRow</string>
+    <!-- the places of the lambings on the map (see MapMarks in main) -->
+    <string name="map_marks" translatable="false">com.israel.cowboyfriend.UI.ewe.LambingMarks</string>
+    <!-- a second tap on a tile of the grid offers to take back "seen today" (see SeenUndo in main) -->
+    <bool name="grid_undo_seen">true</bool>
+</resources>

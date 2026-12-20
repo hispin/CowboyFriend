@@ -160,6 +160,7 @@ class MapmobFragment : Fragment() {
     private var lastCows: List<Cow> = emptyList()
     //the camera has to be fitted to the heat points as soon as there are some
     private var heatFitPending = false
+    private var marks: MapMarks? = null //marks that this app adds to the map (the places of the lambings), null when it has none
 
     //the pin images are made once from the drawables
     private val cowPinBitmap by lazy { AppCompatResources.getDrawable(requireContext(), R.drawable.ic_map_cow_pin)!!.toBitmap() }
@@ -257,11 +258,9 @@ class MapmobFragment : Fragment() {
         fbMapType?.backgroundTintList = android.content.res.ColorStateList.valueOf(color)
     }
 
-    private fun setFilter() {
-        val filter = IntentFilter(GET_CURRENT_SINGLE_LOCATION_KEY)
-        //ContextCompat registers the receiver as not exported on every version of Android
-        ContextCompat.registerReceiver(requireActivity(), brdReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-    }
+    //ContextCompat registers the receiver as not exported on every version of Android
+    private fun setFilter() =
+        ContextCompat.registerReceiver(requireActivity(), brdReceiver, IntentFilter(GET_CURRENT_SINGLE_LOCATION_KEY), ContextCompat.RECEIVER_NOT_EXPORTED)
 
     override fun onDestroy() {
         super.onDestroy()
@@ -303,6 +302,7 @@ class MapmobFragment : Fragment() {
             askRemoveCowFromMap(annotation)
             true
         })
+        marks = MapMarks.of(requireContext())?.also { own -> mapView?.let { own.attach(it) { view, at, height, size -> closePopup(); attachPopup(view, at, height, size) } } }
         //the elements (gates, bones, ...) have their own manager, created after the cows so they are drawn above them
         elementsManager = mapView?.annotations?.createPointAnnotationManager()
         elementsManager?.addClickListener(OnPointAnnotationClickListener { annotation ->
@@ -612,7 +612,7 @@ class MapmobFragment : Fragment() {
         tvMapCount?.text = getString(R.string.map_cows_count, count)
         tvMapCount?.visibility = if (count > 0) View.VISIBLE else View.GONE
         //the heat map follows the cows
-        lastCows = details
+        lastCows = details.also { marks?.show(it) }
         updateHeatLayer()
         //the map around the cows is saved on the phone (once in a while), so it is there without a network
         context?.let { ctx ->
@@ -1084,7 +1084,7 @@ class MapmobFragment : Fragment() {
         pointAnnotationManager?.iconSize = COW_BASE_SCALE * scale
         //the plates under the pins grow and shrink together with the pins
         labelsManager?.iconSize = LABEL_BASE_SCALE * scale
-        elementsManager?.iconSize = ELEMENT_BASE_SCALE * scale
+        elementsManager?.iconSize = ELEMENT_BASE_SCALE * scale; marks?.scale(scale)
         //the names of the grazing areas grow and shrink with the map too
         pastureLabelManager?.iconSize = LABEL_BASE_SCALE * scale
     }
@@ -1164,7 +1164,7 @@ class MapmobFragment : Fragment() {
         return getString(R.string.map_pasture_area, value)
     }
 
-    //the popup of a tapped area: its name, its size, and the buttons edit and delete
+    //the popup of a tapped area: its name, its size, the name (with a pencil: name and color only), and the buttons edit borders and delete
     private fun showPasturePopup(annotation: PolygonAnnotation) {
         val pasture = pasturesByAnnotation[annotation.id] ?: return
         val mapView = mapView ?: return
@@ -1177,6 +1177,8 @@ class MapmobFragment : Fragment() {
             closePopup()
             startDrawing(pasture)
         }
+        //the name and the color change by themselves, without drawing the area again: its window opens with the corners as they are
+        popup.findViewById<View>(R.id.btnPastureName).setOnClickListener { closePopup(); draftPasture = pasture; draft.clear(); draft.addAll(pasture.corners()); showPastureNameDialog() }
         popup.findViewById<View>(R.id.btnPastureDelete).setOnClickListener {
             closePopup()
             askDeletePasture(pasture)
@@ -1332,7 +1334,6 @@ class MapmobFragment : Fragment() {
         etName.setText(existing?.name.orEmpty())
         etName.setSelection(etName.text.length)
         var chosen = existing?.color ?: Pasture.COLORS.first()
-
         //the swatches: a round dot of each color, the chosen one with a dark ring
         val swatches = content.findViewById<LinearLayout>(R.id.llPastureColors)
         val dots = ArrayList<Pair<String, View>>()
@@ -1361,7 +1362,6 @@ class MapmobFragment : Fragment() {
             swatches.addView(dot)
         }
         showChosen()
-
         val dialog = android.app.Dialog(ctx).apply {
             requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
             setContentView(content)
@@ -1370,7 +1370,7 @@ class MapmobFragment : Fragment() {
             window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             window?.setDimAmount(0.55f)
         }
-        content.findViewById<View>(R.id.btnPastureNameCancel).setOnClickListener { dialog.dismiss() }
+        content.findViewById<View>(R.id.btnPastureNameCancel).setOnClickListener { dialog.dismiss(); if (!drawing) stopDrawing() } //a cancel of a name change only (not drawing) leaves nothing behind
         content.findViewById<View>(R.id.btnPastureSave).setOnClickListener {
             val name = etName.text.toString().trim()
             if (name.isEmpty()) {
