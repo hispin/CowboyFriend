@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of an animal (EweCardDialogFragment): its colors, styles and texts.
+     the words here are of the cattle app and the sheep app has its words over them (app/src/sheep/res). the names say "ewe" because the screens began there.
+     the cattle app does not open the cards yet (mother_card_screen in screens.xml is empty) -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- green is only for adding to the card -->
+    <color name="ewe_add">#2A7444</color>
+    <!-- the paper of the table and of the rows -->
+    <color name="ewe_paper">#FFF9EA</color>
+
+    <style name="Ewe.Section" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:fontFamily">@font/heebo_extrabold</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+
+    <!-- the four buttons that add to the card -->
+    <style name="Ewe.Add" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:background">@drawable/shape_ewe_add</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- the numbers of the summary, and the name under each -->
+    <style name="Ewe.Number" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/heebo_extrabold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/ww_ink</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+    <style name="Ewe.NumberName" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/ww_ink_soft</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- the cells of the table of the lambings -->
+    <style name="Ewe.Cell" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:textColor">@color/ww_ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Ewe.Cell.Head">
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Ewe.Empty" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:textColor">@color/ww_ink_soft</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+
+    <!-- the screen of a new lambing: the name of a field, a field, and a line of answers (padding keeps the frame visible around the chosen answer) -->
+    <style name="Ewe.Label" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Ewe.Label.Small">
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:layout_marginBottom">2dp</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Ewe.Input" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/shape_ewe_input</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">@color/ww_ink</item>
+        <item name="android:textColorHint">@color/ww_ink_soft</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="Ewe.Choice" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/shape_ewe_input</item>
+        <item name="android:clipToOutline" tools:targetApi="31">true</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">1.5dp</item>
+    </style>
+    <string name="ewe_card_title">Cow %1$s</string>
+    <string name="ewe_born">Born %1$d</string>
+    <string name="ewe_birth_unknown">Birth year unknown</string>
+    <string name="ewe_age_under_year">Under a year</string>
+    <plurals name="ewe_age">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <string name="ewe_group">Group: %1$s</string>
+    <string name="ewe_state_pregnant">Pregnant</string>
+    <string name="ewe_state_expected">Pregnant · due %1$s</string>
+    <string name="ewe_state_empty">Empty</string>
+    <string name="ewe_state_unclear">Pregnancy check not clear</string>
+    <string name="ewe_state_not_checked">Not checked for pregnancy</string>
+    <string name="ewe_state_nursing">Nursing</string>
+    <string name="ewe_state_dead">Dead</string>
+    <string name="ewe_lambings">Calvings</string>
+    <string name="ewe_lambs">Calves</string>
+    <string name="ewe_survived">Survived</string>
+    <string name="ewe_abortions">Abortions</string>
+    <plurals name="ewe_without_details">
+        <item quantity="one">%1$d of the calvings has no details</item>
+        <item quantity="other">%1$d of the calvings have no details</item>
+    </plurals>
+    <string name="ewe_add_lambing">+\nCalving</string>
+    <string name="ewe_add_check">+\nPregnancy check</string>
+    <string name="ewe_add_treatment">+\nTreatment</string>
+    <string name="ewe_col_date">Date</string>
+    <string name="ewe_col_lambs">Calves</string>
+    <string name="ewe_col_sex">Sex</string>
+    <string name="ewe_col_went">How</string>
+    <string name="ewe_col_notes">Notes</string>
+    <string name="ewe_no_lambings">No calvings yet</string>
+    <string name="ewe_no_lambing_details">No calvings with details yet</string>
+    <string name="ewe_none">—</string>
+    <string name="ewe_male">M</string>
+    <string name="ewe_female">F</string>
+    <string name="ewe_went_easy">Easy</string>
+    <string name="ewe_went_pull">Pull</string>
+    <string name="ewe_went_hard">Hard</string>
+    <string name="ewe_went_caesarean">Caesarean</string>
+    <string name="ewe_went_position">Position</string>
+    <string name="ewe_abortion">Abortion</string>
+    <string name="ewe_not_counted">Not counted</string>
+    <string name="ewe_first_lambing">First calving</string>
+    <string name="ewe_born_dead">Born dead</string>
+    <plurals name="ewe_lambs_died">
+        <item quantity="one">%1$d calf died</item>
+        <item quantity="other">%1$d calves died</item>
+    </plurals>
+    <plurals name="ewe_lamb_numbers">
+        <item quantity="one">Calf %1$s</item>
+        <item quantity="other">Calves %1$s</item>
+    </plurals>
+    <string name="ewe_others">Other events</string>
+    <string name="ewe_no_others">No other events</string>
+    <string name="ewe_weighing">Weighing: %1$s kg</string>
+    <string name="ewe_treatment">Treatment: %1$s</string>
+    <string name="ewe_open_treated">Open, treated</string>
+    <string name="ewe_notes">Notes</string>
+
+    <!-- the screen of a new lambing (LambingDialogFragment) -->
+    <string name="lambing_title">New calving</string>
+    <string name="lambing_subtitle">From the card of %1$s</string>
+    <string name="lambing_today">Today · %1$s</string>
+    <string name="lambing_count">Number of calves</string>
+    <string name="lambing_lamb">Calf %1$d</string>
+    <string name="lambing_number">Number</string>
+    <string name="lambing_weight">Weight (kg)</string>
+    <string name="lambing_kg">%1$s kg</string>
+    <string name="lambing_milk">Milk (1 little, 5 a lot)</string>
+    <string name="lambing_milk_short">Milk</string>
+    <string name="lambing_milk_of">%1$d of %2$d</string>
+    <string name="ewe_government">Government number: %1$s</string>
+    <string name="lambing_note">Note</string>
+    <string name="lambing_note_hint">About the whole calving (optional)</string>
+    <string name="lambing_save">Save and back to the card</string>
+    <string name="lambing_saved">The calving was saved</string>
+    <string name="lambing_sex_missing">Calf %1$d: choose the sex</string>
+    <string name="lambing_weight_wrong">Calf %1$d: a birth weight is 0.5 to 15 kg</string>
+    <string name="lambing_number_twice">Calf %1$d: this number was entered twice</string>
+    <!-- the screen of a pregnancy check (EweCheckDialogFragment) -->
+    <string name="ewe_fetuses_label">Number of fetuses (optional)</string>
+    <plurals name="ewe_fetuses">
+        <item quantity="one">%1$d fetus</item>
+        <item quantity="other">%1$d fetuses</item>
+    </plurals>
+    <!-- the screen of a treatment (EweTreatmentDialogFragment) -->
+    <string name="ewe_treatment_product">Product or what was done</string>
+    <string name="ewe_treatment_dose">Dose</string>
+    <string name="ewe_treatment_dose_hint">5 ml</string>
+    <string name="ewe_treatment_note_hint">Optional</string>
+    <string name="ewe_treatment_problem">%1$s · since %2$s</string>
+
+    <!-- an event that is open and was treated already -->
+    <color name="ewe_treated">#8A5A00</color>
+    <!-- a button of the card that does not add to it -->
+    <style name="Ewe.Quiet" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">@drawable/shape_ewe_quiet</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <!-- the arrow of a row that opens (the sign is turned by itself in a language that is read from the right) -->
+    <style name="Ewe.Arrow" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:text">›</item>
+        <item name="android:textColor">@color/ww_ink_soft</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+    <!-- the menu "more" (EweMoreMenu) and the note -->
+    <string name="ewe_more">More ⋯</string>
+    <string name="ewe_more_note">Note</string>
+    <string name="ewe_more_stage">Fix the stage</string>
+    <string name="ewe_more_stage_hint">Calf, heifer, first-cow, cow</string>
+    <string name="ewe_add_title">Add to the card</string>
+    <string name="ewe_note_add">+ Note</string>
+    <!-- the gap of the speaker of the note button, when there is a note -->
+    <dimen name="ewe_note_icon_gap">6dp</dimen>
+    <string name="ewe_note_hint">What is good to remember</string>
+    <string name="ewe_note_saved">The note was saved</string>
+    <string name="ewe_stage_now">Now: %1$s. What should it be?</string>
+    <string name="ewe_stage_question">Change the stage to: %1$s?</string>
+    <string name="ewe_stage_message">The stage of %1$s changes. It still follows the events and the age afterwards.</string>
+    <string name="ewe_stage_yes">Change the stage</string>
+    <string name="ewe_stage_saved">The stage was changed</string>
+    <string name="ewe_leave_why">Why does it leave the herd?</string>
+    <!-- a new event (EweEventDialogFragment) -->
+    <string name="ewe_add_event">+\nEvent</string>
+    <string name="ewe_event_title">New event</string>
+    <!-- an event that is open (EweOpenText), and one event opened (EweItemDialogFragment) -->
+    <string name="ewe_open_since">Since %1$s</string>
+    <string name="ewe_open_today">Today</string>
+    <plurals name="ewe_open_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="ewe_open_untreated">Not treated yet</string>
+    <string name="ewe_open_treated_on">Treated %1$s</string>
+    <string name="ewe_item_closed">Closed</string>
+    <string name="ewe_item_details">Details</string>
+    <string name="ewe_item_treatments">Treatments</string>
+    <string name="ewe_item_place">Place</string>
+    <string name="ewe_item_by">Recorded by</string>
+    <string name="ewe_item_treat">+ Treatment for the problem</string>
+    <!-- the screen of the note: saying it and hearing it -->
+    <string name="ewe_note_dictate">Say the note</string>
+    <string name="ewe_note_speak">Play</string>
+    <string name="ewe_note_not_heard">No note was heard</string>
+    <!-- editing and deleting an event, a treatment or a weighing (EweItemDialogFragment, EweItemDelete) -->
+    <string name="ewe_item_edit">Edit</string>
+    <string name="ewe_item_delete">Delete</string>
+    <string name="ewe_item_edit_title">Edit: %1$s</string>
+    <string name="ewe_item_weighing_kind">Kind</string>
+    <string name="ewe_item_all_weighings">All the weighings</string>
+    <string name="ewe_item_given">Given to</string>
+    <string name="ewe_item_given_many">%1$d animals got this treatment</string>
+    <string name="ewe_treatment_many">%1$d animals got this treatment. The change is for all of them</string>
+    <string name="ewe_delete_title">Delete %1$s?</string>
+    <string name="ewe_delete_message">It is deleted from the card of %1$s and cannot be brought back</string>
+    <string name="ewe_delete_check_message">The check is deleted, and what it changed about the pregnancy is taken back. It cannot be brought back</string>
+    <string name="ewe_delete_death_message">The death is deleted, and the animal is alive in the herd again</string>
+    <string name="ewe_delete_one">Only from %1$s</string>
+    <string name="ewe_delete_all">From all the %1$d animals</string>
+    <string name="ewe_deleted">Deleted</string>
+    <!-- the place of a lambing, and its mark on the map (LambingMarks) -->
+    <string name="lambing_place">Place</string>
+    <string name="place_clear">Take the place off</string>
+    <string name="lambing_place_saved">Saved on the map</string>
+    <plurals name="map_lambing_born">
+        <item quantity="one">%1$d calf</item>
+        <item quantity="other">%1$d calves</item>
+    </plurals>
+    <!-- the basic details of an animal (EweDetailsDialogFragment) -->
+    <string name="details_title">Edit the details</string>
+    <string name="details_born">Birth date</string>
+    <string name="details_born_unknown">Not known</string>
+    <string name="details_born_hint">The day of the calving in the card of the mother does not change</string>
+    <string name="details_sex">Sex</string>
+    <string name="details_male">Male</string>
+    <string name="details_female">Female</string>
+    <string name="details_sex_fixed">Female. She calved or is pregnant, so it cannot be changed</string>
+    <string name="details_tag">Ear tag</string>
+    <string name="details_tag_yes">Tagged</string>
+    <string name="details_tag_no">Not tagged</string>
+    <string name="details_group">Group</string>
+    <string name="details_number_missing">Type a number</string>
+    <string name="details_twice_title">The number is taken</string>
+    <string name="details_twice_message">%1$s is already in the herd. Save anyway?</string>
+    <string name="details_twice_yes">Save</string>
+    <string name="details_saved">The details were saved</string>
+    <string name="details_delete_message">%1$s is deleted with the photo, the events and the calvings, and cannot be brought back. If it only left the herd (sold, given away), choose \"Leave the herd\" in the menu \"More\", so the history stays</string>
+    <!-- fixing and deleting a lambing that is saved (LambingEditDialogFragment, LambingDelete) -->
+    <string name="lambing_edit_title">Edit the calving</string>
+    <string name="lambing_edit_abortion">Edit the abortion</string>
+    <string name="lambing_same_day">She already has a calving on this day</string>
+    <string name="lambing_delete_pregnancy">The pregnancy that this record ended is open again. It cannot be brought back</string>
+    <string name="lambing_delete_message">It cannot be brought back</string>
+    <string name="lambing_delete_only">Only the calving</string>
+    <string name="lambing_delete_only_hint">The calves stay in the herd, with their mother</string>
+    <plurals name="lambing_delete_lambs">
+        <item quantity="one">The calving and the calf</item>
+        <item quantity="other">The calving and the %1$d calves</item>
+    </plurals>
+    <string name="lambing_delete_lambs_hint">Their cards are deleted too</string>
+    <!-- short: it is half a row, next to the breed -->
+    <string name="details_lambings">Earlier calvings</string>
+    <string name="details_lambings_hint">Calvings that are counted and have no line in the table of the card</string>
+    <!-- the warning on a new lambing that is close to another lambing of the ewe (LambingGap): the date of that lambing, the days between, the days of the settings -->
+    <string name="lambing_gap_title">A close calving</string>
+    <string name="lambing_gap_message">The cow has a calving on %1$s, only %2$d days away (less than %3$d). Is this the right cow and date?</string>
+    <!-- the same, when the other lambing is on the same day -->
+    <string name="lambing_gap_same_day">The cow already has a calving on the same day (%1$s). Is this the right cow and date?</string>
+    <string name="lambing_gap_yes">Save anyway</string>
+    <string name="lambing_gap_no">Back</string>
+</resources>

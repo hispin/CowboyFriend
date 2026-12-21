@@ -1,58 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The card of a lamb (LambCardDialogFragment), a screen that only the sheep app has. the colors and the styles are the ones of the card of a ewe (ewe_card.xml) -->
+<!-- The words of the sheep app over those of main/res/values/lamb_card.xml (see SheepResourcesTest) -->
 <resources>
-    <!-- a row of an event that is open, in both cards -->
-    <string name="ewe_open_sign">⚠ %1$s</string>
-    <!-- the tag of a nursing ewe, in her card -->
-    <string name="ewe_nursing_numbers">Nursing %1$s</string>
     <plurals name="ewe_nursing_lambs">
         <item quantity="one">Nursing %1$d lamb</item>
         <item quantity="other">Nursing %1$d lambs</item>
     </plurals>
     <string name="ewe_nursing_title">The lambs that she nurses</string>
     <string name="lamb_card_title">Lamb %1$s</string>
-    <string name="lamb_sex_unknown">Sex unknown</string>
-    <string name="lamb_age">Age: %1$s</string>
-    <string name="lamb_age_unknown">Age unknown</string>
-    <string name="lamb_born_today">Born today</string>
-    <plurals name="lamb_months">
-        <item quantity="one">%1$d month</item>
-        <item quantity="other">%1$d months</item>
-    </plurals>
-    <string name="lamb_nursing">Nursing</string>
-    <string name="lamb_nursing_female">Nursing</string>
-    <string name="lamb_not_weaned">Not weaned yet</string>
-    <string name="lamb_not_weaned_female">Not weaned yet</string>
-    <string name="lamb_weaned">Weaned %1$s</string>
-    <string name="lamb_weaned_female">Weaned %1$s</string>
-    <string name="lamb_dead">Dead</string>
-    <string name="lamb_mother">Mother</string>
-    <string name="lamb_mother_unknown">Unknown</string>
     <string name="lamb_siblings">Of the same lambing: %1$s</string>
-    <string name="lamb_no_number">no number</string>
-    <string name="lamb_weight_birth">Birth, kg</string>
-    <string name="lamb_weight_last">Last, kg</string>
-    <string name="lamb_weight_gain">Grams a day</string>
-    <string name="lamb_add_weighing">+\nWeighing</string>
-    <string name="lamb_add_weaning">+\nWeaning</string>
-    <string name="lamb_events">Events</string>
-    <string name="lamb_no_events">No events</string>
-    <string name="lamb_birth">Birth</string>
     <string name="lamb_birth_went">lambing: %1$s</string>
-    <string name="lamb_weighing_title">New weighing</string>
-    <string name="lamb_birth_weight_wrong">A birth weight is 0.5 to 15 kg</string>
-    <!-- the red triangle in the list -->
-    <string name="ewe_open_event">An open event</string>
-    <string name="ewe_more_weighing_hint">The weight and the day</string>
-    <!-- the card of one lambing (LambingCardDialogFragment) -->
     <string name="lambing_card_title">Lambing %1$s</string>
-    <string name="lambing_card_abortion">Abortion %1$s</string>
-    <string name="lambing_card_born">Born</string>
     <string name="lambing_card_lambs">The lambs</string>
     <plurals name="lambing_card_not_listed">
         <item quantity="one">One more lamb is not in the list</item>
         <item quantity="other">%1$d more lambs are not in the list</item>
     </plurals>
-    <!-- the line under the number in the list, with the breed: "ewe · female · Dorper" -->
-    <string name="ewe_type_and_breed">%1$s · %2$s</string>
 </resources>

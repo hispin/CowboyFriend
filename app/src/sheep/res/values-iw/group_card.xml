@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The card of a group in the look of the card of a ewe (fragment_group_card.xml): texts that only the sheep app has -->
+<!-- The Hebrew words of the sheep app over those of main/res/values-iw/group_card.xml -->
 <resources>
-    <string name="group_actions_title">פעולות לכל הקבוצה</string>
-    <string name="group_tile_pasture">העבר\nשטח</string>
-    <string name="group_tile_treat">טיפול /\nחיסון</string>
-    <string name="group_tile_merge">העבר לקבוצה\nאחרת</string>
     <string name="group_animals_section">הכבשים בקבוצה</string>
 </resources>

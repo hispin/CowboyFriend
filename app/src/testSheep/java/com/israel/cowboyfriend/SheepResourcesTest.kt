@@ -36,7 +36,7 @@ class SheepResourcesTest {
     }
 
     private fun merged(folder: String): Map<String, String> =
-        texts("src/main/res/$folder/strings.xml") + texts("src/sheep/res/$folder/strings.xml")
+        FILES.fold(emptyMap()) { all, file -> all + texts("src/main/res/$folder/$file") + texts("src/sheep/res/$folder/$file") }
 
     @Test
     fun noHebrewTextSpeaksAboutCattle() {
@@ -54,10 +54,27 @@ class SheepResourcesTest {
     //a text of the sheep app has to have the same name as one of main: a wrong name would change nothing
     @Test
     fun everySheepTextReplacesATextOfTheApp() {
-        for (folder in listOf("values", "values-iw")) {
-            val unknown = texts("src/sheep/res/$folder/strings.xml").keys - texts("src/main/res/$folder/strings.xml").keys
-            assertTrue("no such text in main ($folder): $unknown", unknown.isEmpty())
+        for (folder in listOf("values", "values-iw")) for (file in FILES) {
+            val ofMain = FILES.flatMapTo(HashSet()) { texts("src/main/res/$folder/$it").keys }
+            val unknown = (texts("src/sheep/res/$folder/$file").keys - ofMain).filter { it.substringBefore(' ') in TEXT_TAGS }
+            assertTrue("no such text in main ($folder/$file): $unknown", unknown.isEmpty())
         }
+    }
+
+    //the other side: the cards of main are shared with the cattle app, so their words may not be of sheep
+    @Test
+    fun noTextOfTheCardsOfMainSpeaksAboutSheep() {
+        val sheep = Regex("רחל|טלה|טלאים|כבש|\\b(ewes?|lambs?|lambings?|lambed|sheep|flock)\\b", RegexOption.IGNORE_CASE)
+        for (folder in listOf("values", "values-iw")) {
+            val found = FILES.filter { it != "strings.xml" }.flatMap { texts("src/main/res/$folder/$it").filterValues(sheep::containsMatchIn).keys }
+            assertTrue("sheep words in main ($folder): $found", found.isEmpty())
+        }
+    }
+
+    private companion object {
+        val TEXT_TAGS = setOf("string", "plurals", "string-array")
+        //the files of texts that the sheep app writes over
+        val FILES = listOf("strings.xml", "ewe_card.xml", "lamb_card.xml", "group_card.xml", "settings.xml")
     }
 
     //the places that a text puts a number or a name in (%1$s, %d) are the same in both apps, otherwise the sheep app crashes when it shows the text

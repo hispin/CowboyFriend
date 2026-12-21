@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of a group in the look of the card of an animal (fragment_group_card.xml).
+     the words here are of the cattle app and the sheep app has its words over them (app/src/sheep/res). the names say "ewe" because the screens began there.
+     the cattle app does not open the cards yet (mother_card_screen in screens.xml is empty) -->
+<resources>
+    <string name="group_actions_title">For the whole group</string>
+    <string name="group_tile_pasture">Move\npaddock</string>
+    <string name="group_tile_treat">Treatment /\nvaccine</string>
+    <string name="group_tile_merge">Move to\nanother group</string>
+    <string name="group_animals_section">Animals in the group</string>
+</resources>

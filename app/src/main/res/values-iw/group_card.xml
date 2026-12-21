@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hebrew texts of values/group_card.xml -->
+<resources>
+    <string name="group_actions_title">פעולות לכל הקבוצה</string>
+    <string name="group_tile_pasture">העבר\nשטח</string>
+    <string name="group_tile_treat">טיפול /\nחיסון</string>
+    <string name="group_tile_merge">העבר לקבוצה\nאחרת</string>
+    <string name="group_animals_section">בעלי החיים בקבוצה</string>
+</resources>

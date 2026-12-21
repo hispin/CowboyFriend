@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Hebrew texts of the settings screen of the sheep app (see values/settings.xml) -->
+<!-- The Hebrew words of the sheep app over those of main/res/values-iw/settings.xml -->
 <resources>
-    <string name="settings_group_account">חשבון</string>
-    <string name="settings_group_view">תצוגה</string>
-    <string name="settings_group_lambings">המלטות</string>
-    <string name="settings_group_help">עזרה ועדכונים</string>
-    <string name="settings_lambing_gap_title">ימים בין המלטות</string>
     <string name="settings_lambing_gap_hint">המלטה חדשה שקרובה יותר מזה להמלטה אחרת של הרחלה תקבל התראה (בלי לחסום)</string>
-    <string name="settings_lambing_gap_days">%d ימים</string>
 </resources>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Hebrew texts of the card of a lamb (see values/lamb_card.xml) -->
+<!-- The Hebrew words of the sheep app over those of main/res/values-iw/lamb_card.xml -->
 <resources>
-    <string name="ewe_open_sign">⚠ %1$s</string>
-    <string name="ewe_nursing_numbers">מניקה את %1$s</string>
     <plurals name="ewe_nursing_lambs">
         <item quantity="one">מניקה טלה אחד</item>
         <item quantity="two">מניקה 2 טלאים</item>
@@ -10,50 +8,10 @@
     </plurals>
     <string name="ewe_nursing_title">הטלאים שהיא מניקה</string>
     <string name="lamb_card_title">טלה %1$s</string>
-    <string name="lamb_sex_unknown">מין לא ידוע</string>
-    <string name="lamb_age">גיל: %1$s</string>
-    <string name="lamb_age_unknown">גיל לא ידוע</string>
-    <string name="lamb_born_today">לידה היום</string>
-    <plurals name="lamb_months">
-        <item quantity="one">חודש</item>
-        <item quantity="two">חודשיים</item>
-        <item quantity="other">%1$d חודשים</item>
-    </plurals>
-    <string name="lamb_nursing">יונק</string>
-    <string name="lamb_nursing_female">יונקת</string>
-    <string name="lamb_not_weaned">עוד לא נגמל</string>
-    <string name="lamb_not_weaned_female">עוד לא נגמלה</string>
-    <string name="lamb_weaned">נגמל ב־%1$s</string>
-    <string name="lamb_weaned_female">נגמלה ב־%1$s</string>
-    <string name="lamb_dead">מת</string>
-    <string name="lamb_mother">אמא</string>
-    <string name="lamb_mother_unknown">לא ידועה</string>
-    <string name="lamb_siblings">מאותה המלטה: %1$s</string>
-    <string name="lamb_no_number">בלי מספר</string>
-    <string name="lamb_weight_birth">לידה, ק״ג</string>
-    <string name="lamb_weight_last">אחרון, ק״ג</string>
-    <string name="lamb_weight_gain">גרם ליום</string>
-    <string name="lamb_add_weighing">+\nשקילה</string>
-    <string name="lamb_add_weaning">+\nגמילה</string>
-    <string name="lamb_events">אירועים</string>
-    <string name="lamb_no_events">אין אירועים</string>
-    <string name="lamb_birth">לידה</string>
-    <string name="lamb_birth_went">המלטה %1$s</string>
-    <string name="lamb_weighing_title">שקילה חדשה</string>
-    <string name="lamb_birth_weight_wrong">משקל לידה הוא 0.5 עד 15 ק״ג</string>
-    <!-- the red triangle in the list -->
-    <string name="ewe_open_event">אירוע פתוח</string>
-    <string name="ewe_more_weighing_hint">משקל ותאריך</string>
-    <!-- the card of one lambing (LambingCardDialogFragment) -->
-    <string name="lambing_card_title">המלטה %1$s</string>
-    <string name="lambing_card_abortion">הפלה %1$s</string>
-    <string name="lambing_card_born">נולדו</string>
     <string name="lambing_card_lambs">הטלאים</string>
     <plurals name="lambing_card_not_listed">
         <item quantity="one">עוד טלה אחד לא ברשימה</item>
         <item quantity="two">עוד %1$d טלאים לא ברשימה</item>
         <item quantity="other">עוד %1$d טלאים לא ברשימה</item>
     </plurals>
-    <!-- the line under the number in the list, with the breed -->
-    <string name="ewe_type_and_breed">%1$s · %2$s</string>
 </resources>
