@@ -94,7 +94,8 @@ class LambCardDialogFragment : DialogFragment() {
         val name = if (lamb is Mom) CowLabels.typeLabel(requireContext(), lamb.cowType) + " " + EweName.of(lamb) else EweName.title(requireContext(), lamb)
         view.findViewById<TextView>(R.id.tvEweFormTitle).text = CowLabels.styleMomYear(name, color(R.color.ww_parchment_2))
         val group = model.groups.groups.value?.firstOrNull { it.id == lamb.groupId }?.let { getString(R.string.ewe_group, it.name) }
-        view.findViewById<TextView>(R.id.tvEweFormSubtitle).text = listOfNotNull(LambText.sexAndAge(requireContext(), lamb), group).joinToString("\n") //the group on a line of its own, like in the card of a ewe
+        val government = lamb.electronicTag?.trim()?.takeIf { it.isNotEmpty() }?.let { getString(R.string.ewe_government, it) }
+        view.findViewById<TextView>(R.id.tvEweFormSubtitle).text = listOfNotNull(LambText.sexAndAge(requireContext(), lamb), government, group).joinToString("\n") //the group on a line of its own, like in the card of a ewe
         drawState(view.findViewById(R.id.tvLambState), lamb, mother)
         drawMother(view, lamb, mother, flock)
         drawGrowth(view, lamb)

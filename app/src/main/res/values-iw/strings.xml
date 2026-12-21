@@ -533,6 +533,7 @@
     <string name="birth_date_unknown">לא ידוע</string>
     <string name="add_origin_label">מקור</string>
     <string name="add_breed_label">גזע</string>
+    <string name="add_breed_other">שם הגזע</string>
     <string name="add_origin_born">נולדה בעדר</string>
     <string name="add_origin_bought">נקנתה</string>
     <string name="add_age_label">גיל משוער</string>
@@ -547,7 +548,7 @@
     <string name="add_state_label">מצב נוכחי</string>
     <string name="add_state_pregnant">בהריון</string>
     <string name="add_state_empty">ריקה</string>
-    <string name="add_tag_label">תג אלקטרוני</string>
+    <string name="add_tag_label">מספר ממשלתי</string>
     <string name="add_tag_hint">מספר התג (לא חובה)</string>
     <string name="add_health_label">בעיות בריאות ידועות</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->

@@ -92,6 +92,7 @@ object LambingChange {
         if (fixed.difficulty != saved.difficulty) put("difficulty", fixed.difficulty)
         if (fixed.litterSize != saved.litterSize) put("litter_size", fixed.litterSize)
         if (fixed.notes.orEmpty() != saved.notes.orEmpty()) put("notes", fixed.notes ?: JSONObject.NULL)
+        if (fixed.milkScore != saved.milkScore) put("milk_score", fixed.milkScore ?: JSONObject.NULL)
         if (fixed.latitude != saved.latitude || fixed.longitude != saved.longitude) {
             put("latitude", fixed.latitude ?: JSONObject.NULL)
             put("longitude", fixed.longitude ?: JSONObject.NULL)

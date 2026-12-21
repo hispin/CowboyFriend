@@ -83,6 +83,15 @@
                 android:orientation="vertical" />
 
             <TextView
+                android:id="@+id/tvLambingMilkLabel"
+                style="@style/Ewe.Label"
+                android:text="@string/lambing_milk" />
+
+            <LinearLayout
+                android:id="@+id/llLambingMilk"
+                style="@style/Ewe.Choice" />
+
+            <TextView
                 style="@style/Ewe.Label"
                 android:text="@string/lambing_note" />
 

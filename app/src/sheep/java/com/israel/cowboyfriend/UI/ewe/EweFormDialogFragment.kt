@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.events.CowEventDialogs
+import com.israel.cowboyfriend.classes.Calving
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
@@ -122,6 +123,10 @@ abstract class EweFormDialogFragment : DialogFragment() {
             parent.addView(option)
         }
     }
+
+    /** the milk of a lambing, 1 to 5; a second tap takes the answer off */
+    protected fun bindMilk(parent: ViewGroup, chosen: Int?, onPick: (Int?) -> Unit) =
+        choice(parent, (1..Calving.MAX_MILK).map { it.toString() }, (chosen ?: 0) - 1, canClear = true) { onPick((it + 1).takeIf { milk -> milk > 0 }) }
 
     protected fun hideKeyboard() {
         val view = view ?: return

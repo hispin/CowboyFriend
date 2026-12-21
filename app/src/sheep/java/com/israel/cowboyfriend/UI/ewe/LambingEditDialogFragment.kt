@@ -17,6 +17,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
 
     private var count = 1
     private var difficulty = CalvingDifficulty.NONE
+    private var milk: Int? = null
     //false while a lambing without a known day has none
     private var dayKnown = true
     private val place = EwePlaceField(this)
@@ -32,6 +33,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
 
         count = savedInstanceState?.getInt(STATE_COUNT) ?: maxOf(calving.litterSize, calving.calfIds.size, 1)
         difficulty = savedInstanceState?.getInt(STATE_DIFFICULTY) ?: calving.difficulty
+        milk = if (savedInstanceState != null) savedInstanceState.getInt(STATE_MILK).takeIf { it > 0 } else calving.milkScore
         dayKnown = savedInstanceState?.getBoolean(STATE_DAY_KNOWN) ?: (calving.calvedAt > 0)
         if (savedInstanceState == null) {
             if (dayKnown) changeDay(calving.calvedAt)
@@ -48,19 +50,21 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
     private fun bindAnswers(view: View, calving: Calving) {
         //an abortion has no lambs and no "how it went"
         val shown = if (calving.outcome == CalvingOutcome.ABORTED) View.GONE else View.VISIBLE
-        for (id in listOf(R.id.llLambCountBox, R.id.tvLambingWentLabel, R.id.llLambingWent)) view.findViewById<View>(id).visibility = shown
+        for (id in listOf(R.id.llLambCountBox, R.id.tvLambingWentLabel, R.id.llLambingWent, R.id.tvLambingMilkLabel, R.id.llLambingMilk)) view.findViewById<View>(id).visibility = shown
         //not less than the lambs that are in the flock
         val counts = (calving.calfIds.size.coerceAtLeast(1)..maxOf(NewLambing.MAX_LAMBS, count)).toList()
         choice(view.findViewById(R.id.llLambCount), counts.map { it.toString() }, counts.indexOf(count)) { count = counts[it] }
         //the three usual answers, and the one that it has
         val levels = (listOf(CalvingDifficulty.NONE, CalvingDifficulty.EASY_PULL, CalvingDifficulty.HARD_PULL) + calving.difficulty).distinct()
         choice(view.findViewById(R.id.llLambingWent), levels.map { LambText.howItWent(requireContext(), it) }, levels.indexOf(difficulty)) { difficulty = levels[it] }
+        bindMilk(view.findViewById(R.id.llLambingMilk), milk) { milk = it }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_COUNT, count)
         outState.putInt(STATE_DIFFICULTY, difficulty)
+        outState.putInt(STATE_MILK, milk ?: 0)
         outState.putBoolean(STATE_DAY_KNOWN, dayKnown)
         place.save(outState)
     }
@@ -82,7 +86,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
         if (at != old.calvedAt && LambingChange.isTaken(ewe, old, at)) return say(R.string.lambing_same_day)
         val found = place.value
         val fixed = old.copy(
-            calvedAt = at, litterSize = if (old.outcome == CalvingOutcome.ABORTED) old.litterSize else count, difficulty = difficulty,
+            calvedAt = at, litterSize = if (old.outcome == CalvingOutcome.ABORTED) old.litterSize else count, difficulty = difficulty, milkScore = milk,
             notes = view.findViewById<EditText>(R.id.etLambingNote).text.toString().trim().ifEmpty { null }, latitude = found?.first, longitude = found?.second
         )
         button.isEnabled = false
@@ -99,6 +103,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
     companion object {
         private const val STATE_COUNT = "count"
         private const val STATE_DIFFICULTY = "difficulty"
+        private const val STATE_MILK = "milk"
         private const val STATE_DAY_KNOWN = "dayKnown"
 
         fun of(calving: Calving) = LambingEditDialogFragment().apply { arguments = Bundle().also { LambingKey.put(it, calving) } }

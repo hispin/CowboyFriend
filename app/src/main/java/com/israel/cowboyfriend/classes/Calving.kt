@@ -51,6 +51,8 @@ data class Calving(
     var longitude: Double? = null,
     //a free note, written or dictated (the comment of the screen)
     var notes: String? = null,
+    //how much milk the mother had, 1 (very little) to MAX_MILK (a lot), null when it was not recorded (column milk_score, calving_milk.sql)
+    var milkScore: Int? = null,
     //who recorded it and when (the columns recorded_by and created_at)
     var recordedBy: String? = null,
     var recordedAt: Long? = null
@@ -62,6 +64,8 @@ data class Calving(
     fun isMultiple(): Boolean = litterSize > 1
 
     companion object {
+        const val MAX_MILK = 5
+
         //two calves of the same mother that were born less than this far from each other (half a day, before or after) are of one calving: the
         //twins that are entered one after the other. a cow does not calve twice in a day, so the second calf joins the calving of the first
         const val SAME_CALVING_MILLIS = 12 * 60 * 60 * 1000L

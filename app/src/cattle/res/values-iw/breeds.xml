@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the beef breeds (see values/breeds.xml) -->
+    <string-array name="breed_names">
+        <item>לא ידוע</item>
+        <item>אנגוס</item>
+        <item>הרפורד</item>
+        <item>שרולה</item>
+        <item>לימוזין</item>
+        <item>סימנטל</item>
+        <item>ברהמן</item>
+        <item>ברנגוס</item>
+        <item>בלדי</item>
+        <item>מעורב</item>
+        <item>אחר</item>
+    </string-array>
+</resources>

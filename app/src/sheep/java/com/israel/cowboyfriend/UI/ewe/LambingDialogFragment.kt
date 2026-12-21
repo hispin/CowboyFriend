@@ -25,6 +25,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
 
     private var count = 1
     private var difficulty = CalvingDifficulty.NONE
+    private var milk: Int? = null
     private val rows = ArrayList<LambRow>()
     private val place = EwePlaceField(this)
 
@@ -45,6 +46,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
         val view = inflater.inflate(R.layout.fragment_lambing, container, false)
         count = savedInstanceState?.getInt(STATE_COUNT) ?: 1
         difficulty = savedInstanceState?.getInt(STATE_DIFFICULTY) ?: CalvingDifficulty.NONE
+        milk = savedInstanceState?.getInt(STATE_MILK)?.takeIf { it > 0 }
         bindForm(view, R.string.lambing_title, savedInstanceState)
 
         place.bind(view, savedInstanceState)
@@ -59,6 +61,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
         val levels = listOf(CalvingDifficulty.NONE, CalvingDifficulty.EASY_PULL, CalvingDifficulty.HARD_PULL)
         val names = listOf(R.string.ewe_went_easy, R.string.ewe_went_pull, R.string.ewe_went_hard).map { getString(it) }
         choice(view.findViewById(R.id.llLambingWent), names, levels.indexOf(difficulty)) { difficulty = levels[it] }
+        bindMilk(view.findViewById(R.id.llLambingMilk), milk) { milk = it }
         return view
     }
 
@@ -67,6 +70,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_COUNT, count)
         outState.putInt(STATE_DIFFICULTY, difficulty)
+        outState.putInt(STATE_MILK, milk ?: 0)
         place.save(outState)
         rows.forEachIndexed { index, row ->
             val entry = row.entry()
@@ -128,7 +132,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
 
     private fun save() {
         val view = view ?: return
-        val lambing = NewLambing(day, difficulty, rows.take(count).map { it.entry() }, view.findViewById<EditText>(R.id.etLambingNote).text.toString(), place.value)
+        val lambing = NewLambing(day, difficulty, rows.take(count).map { it.entry() }, view.findViewById<EditText>(R.id.etLambingNote).text.toString(), place.value, milk)
         lambing.problem()?.let { (index, problem) ->
             showProblem(rows[index], index, problem)
             return
@@ -197,6 +201,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
         private const val MALE = 0
         private const val STATE_COUNT = "count"
         private const val STATE_DIFFICULTY = "difficulty"
+        private const val STATE_MILK = "milk"
         private const val STATE_LAMB = "lamb"
     }
 }

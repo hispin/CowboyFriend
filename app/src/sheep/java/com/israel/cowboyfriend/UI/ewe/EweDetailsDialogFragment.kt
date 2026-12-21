@@ -14,6 +14,7 @@ import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.PregnancyEvents
 import com.israel.cowboyfriend.classes.WeighingKind
+import com.israel.cowboyfriend.global.BreedList
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.TYPE_COW
 import com.israel.cowboyfriend.interfaces.CowRepositoryCB
@@ -31,7 +32,9 @@ import java.util.Locale
 class EweDetailsDialogFragment : EweFormDialogFragment() {
 
     private var born: Long? = null
-    private var breed: String? = null
+    //the place in the list of the breeds; the name of "other" is in its field
+    private var breed = 0
+    private val breeds by lazy { BreedList(resources.getStringArray(R.array.breed_names).toList(), resources.getStringArray(R.array.breed_stored).toList()) }
     //0 a male, 1 a female, -1 when it is not known
     private var sex = -1
     private var marked = false
@@ -43,16 +46,20 @@ class EweDetailsDialogFragment : EweFormDialogFragment() {
         bindHeader(view, getString(R.string.details_title))
         val animal = animal() ?: return view
         born = animal.created_at
-        breed = animal.breed
+        breed = breeds.placeOf(animal.breed)
         sex = CowLabels.genderIndex(animal.gender)
         marked = animal.isMarkedTag == true
         savedInstanceState?.let {
             born = it.getLong(STATE_BORN).takeIf { day -> day != 0L }
-            breed = it.getString(STATE_BREED)
+            breed = it.getInt(STATE_BREED)
             sex = it.getInt(STATE_SEX)
             marked = it.getBoolean(STATE_MARKED)
         }
-        if (savedInstanceState == null) view.findViewById<EditText>(R.id.etDetailsNumber).setText(animal.number?.toString())
+        if (savedInstanceState == null) {
+            view.findViewById<EditText>(R.id.etDetailsNumber).setText(animal.number?.toString())
+            view.findViewById<EditText>(R.id.etDetailsGovernment).setText(animal.electronicTag)
+            view.findViewById<EditText>(R.id.etDetailsBreedOther).setText(breeds.typedOf(animal.breed))
+        }
         bindLambings(view, animal, savedInstanceState == null)
         bindSex(view, animal)
         bindBorn(view, animal)
@@ -74,7 +81,7 @@ class EweDetailsDialogFragment : EweFormDialogFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putLong(STATE_BORN, born ?: 0L)
-        outState.putString(STATE_BREED, breed)
+        outState.putInt(STATE_BREED, breed)
         outState.putInt(STATE_SEX, sex)
         outState.putBoolean(STATE_MARKED, marked)
         rows?.save(outState)
@@ -129,15 +136,16 @@ class EweDetailsDialogFragment : EweFormDialogFragment() {
 
     private fun bindBreed(view: View) {
         val line = view.findViewById<TextView>(R.id.tvDetailsBreed)
-        val names = resources.getStringArray(R.array.breed_names)
-        val stored = resources.getStringArray(R.array.breed_stored)
-        val draw = { line.text = Breeds.name(requireContext(), breed) ?: names[0] }
+        val draw = {
+            line.text = breeds.names[breed]
+            view.findViewById<View>(R.id.llDetailsBreedOther).visibility = if (breed == breeds.other) View.VISIBLE else View.GONE
+        }
         draw()
         line.setOnClickListener {
             hideKeyboard()
-            EwePicker.show(requireActivity(), model(), getString(R.string.add_breed_label), names.indices.map { index ->
-                EwePicker.Row(names[index]) {
-                    breed = stored[index].takeIf { it.isNotBlank() && index > 0 }
+            EwePicker.show(requireActivity(), model(), getString(R.string.add_breed_label), breeds.names.mapIndexed { index, name ->
+                EwePicker.Row(name) {
+                    breed = index
                     draw()
                 }
             })
@@ -174,10 +182,11 @@ class EweDetailsDialogFragment : EweFormDialogFragment() {
         val was = animal.created_at
         val newSex = sex != CowLabels.genderIndex(animal.gender)
         val details = AnimalDetails.of(animal).copy(
-            number = number, breed = breed, bornAt = born,
+            number = number, breed = breeds.toSave(breed, view?.findViewById<EditText>(R.id.etDetailsBreedOther)?.text?.toString()), bornAt = born,
             gender = if (newSex) CowLabels.storedGenderFromSpinner(sex + 1) else animal.gender,
             markedTag = if (animal is Calf && marked != (animal.isMarkedTag == true)) marked else animal.isMarkedTag,
-            place = place.value, calvingsBefore = if (newSex) null else lambingsBefore(animal)
+            place = place.value, calvingsBefore = if (newSex) null else lambingsBefore(animal),
+            governmentNumber = view?.findViewById<EditText>(R.id.etDetailsGovernment)?.text?.toString()
         )
         if (newSex) moveStage(animal)
         //another stage is a new object in the list

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the meat breeds of sheep (see values/breeds.xml) -->
+    <!-- the breeds of sheep (see values/breeds.xml) -->
     <string-array name="breed_names">
         <item>לא ידוע</item>
-        <item>דורפר</item>
-        <item>דורפר לבן</item>
-        <item>סאפוק</item>
-        <item>טקסל</item>
-        <item>שרולה</item>
-        <item>דורסט</item>
-        <item>רומנוב</item>
-        <item>רומני</item>
+        <item>דרופר</item>
+        <item>מרינה דרופר</item>
+        <item>מרינו</item>
+        <item>מרינה סאפולד</item>
+        <item>סאפולד</item>
+        <item>דרופר לבן</item>
+        <item>מקורי</item>
+        <item>אחר</item>
     </string-array>
 </resources>

@@ -10,7 +10,9 @@ import org.json.JSONObject
 data class AnimalDetails(
     val number: Int?, val gender: String?, val breed: String?, val bornAt: Long?, val markedTag: Boolean?, val place: Pair<Double, Double>? = null,
     //the calvings of a mother that have no record (Mom.calvingsWithoutRecord), null: not changed
-    val calvingsBefore: Int? = null
+    val calvingsBefore: Int? = null,
+    //the government number (Cow.electronicTag), empty: taken off, null: not changed
+    val governmentNumber: String? = null
 ) {
 
     /** puts on [cow] what is different, and gives back the columns that changed (and only them, so what another phone changed meanwhile is not written over) */
@@ -27,6 +29,11 @@ data class AnimalDetails(
         if (breed != cow.breed) {
             cow.breed = breed
             put("breed", breed ?: JSONObject.NULL)
+        }
+        val government = governmentNumber?.trim()
+        if (government != null && government != cow.electronicTag.orEmpty().trim()) {
+            cow.electronicTag = government.ifEmpty { null }
+            put("electronic_tag", cow.electronicTag ?: JSONObject.NULL)
         }
         if (bornAt != null && bornAt != cow.created_at) {
             cow.created_at = bornAt

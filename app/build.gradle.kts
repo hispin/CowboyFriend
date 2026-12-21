@@ -53,8 +53,8 @@ android {
         create("sheep") {
             dimension="species"
             applicationId="com.israel.cowboyfriend.sheep"
-            versionCode=4
-            versionName="4.0"
+            versionCode=5
+            versionName="5.0"
         }
     }
 

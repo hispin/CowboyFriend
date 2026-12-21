@@ -168,6 +168,7 @@ private fun calvingToJson(calving: Calving): JSONObject = JSONObject().apply {
     put("latitude", calving.latitude ?: JSONObject.NULL)
     put("longitude", calving.longitude ?: JSONObject.NULL)
     put("notes", calving.notes ?: JSONObject.NULL)
+    put("milk_score", calving.milkScore ?: JSONObject.NULL)
     put("recorded_by", calving.recordedBy ?: JSONObject.NULL)
     put("recorded_at", calving.recordedAt ?: JSONObject.NULL)
 }
@@ -186,6 +187,7 @@ private fun calvingFromJson(json: JSONObject): Calving {
         latitude = json.doubleOrNull("latitude"),
         longitude = json.doubleOrNull("longitude"),
         notes = json.stringOrNull("notes"),
+        milkScore = json.intOrNull("milk_score"),
         recordedBy = json.stringOrNull("recorded_by"),
         recordedAt = json.longOrNull("recorded_at")
     )

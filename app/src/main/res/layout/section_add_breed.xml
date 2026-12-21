@@ -20,4 +20,16 @@
         android:popupBackground="@drawable/shape_ww_spinner_bg"
         android:spinnerMode="dropdown"
         android:theme="@style/ww_spinnerTheme" />
+
+    <!-- only for "other": the name of the breed -->
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etAddBreedOther"
+        style="@style/Ww.EditField"
+        android:layout_marginTop="10dp"
+        android:hint="@string/add_breed_other"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:maxLength="30"
+        android:visibility="gone" />
 </LinearLayout>

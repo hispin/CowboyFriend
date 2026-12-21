@@ -127,7 +127,8 @@ class EweCardDialogFragment : DialogFragment() {
         }
         //the group is on a line of its own under the birth and the age (the user: not joined to them in one line)
         val group = model.groups.groups.value?.firstOrNull { it.id == ewe.groupId }?.let { getString(R.string.ewe_group, it.name) }
-        view.findViewById<TextView>(R.id.tvEweSubtitle).text = listOfNotNull(parts.joinToString(" · "), group).joinToString("\n")
+        val government = ewe.electronicTag?.trim()?.takeIf { it.isNotEmpty() }?.let { getString(R.string.ewe_government, it) }
+        view.findViewById<TextView>(R.id.tvEweSubtitle).text = listOfNotNull(parts.joinToString(" · "), government, group).joinToString("\n")
     }
 
     private fun drawState(tags: ChipGroup, ewe: Mom) {

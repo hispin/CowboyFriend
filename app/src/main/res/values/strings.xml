@@ -548,7 +548,7 @@
     <string name="add_state_label">Current state</string>
     <string name="add_state_pregnant">Pregnant</string>
     <string name="add_state_empty">Empty</string>
-    <string name="add_tag_label">Electronic tag</string>
+    <string name="add_tag_label">Government number</string>
     <string name="add_tag_hint">Tag number (optional)</string>
     <string name="add_health_label">Known health problems</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->

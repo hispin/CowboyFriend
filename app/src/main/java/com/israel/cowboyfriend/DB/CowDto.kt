@@ -54,6 +54,8 @@ class CalvingRowDto(
     @SerialName("latitude") val latitude: Double? = null,
     @SerialName("longitude") val longitude: Double? = null,
     @SerialName("notes") val notes: String? = null,
+    //the milk of the mother, 1 to 5 (calving_milk.sql)
+    @SerialName("milk_score") val milk_score: Int? = null,
     //the calves of the calving (the table calving_calves of herd_model_v2.sql, read together with the calving): a calving with twins has two
     @SerialName("calving_calves") val calving_calves: List<CalfLinkDto> = emptyList()
 )

@@ -57,6 +57,15 @@ class LambingChangeTest {
     }
 
     @Test
+    fun theMilkIsSentOnlyWhenItWasChanged() {
+        assertEquals(0, LambingChange.fields(calving, calving.copy()).length())
+        val fields = LambingChange.fields(calving, calving.copy(milkScore = 4))
+        assertEquals(listOf("milk_score"), fields.keys().asSequence().toList())
+        assertEquals(4, fields.getInt("milk_score"))
+        assertTrue(LambingChange.fields(calving.copy(milkScore = 4), calving).isNull("milk_score"))
+    }
+
+    @Test
     fun onlyALambThatWasBornThenMovesWithTheDay() {
         fun lamb(id: Int, born: Long?) = Cow.create(id, null, null, null, null, null, null, null, null, null, "עגל", null, false).also {
             it.id = id

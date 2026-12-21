@@ -16,7 +16,7 @@
     <!-- the order of the cattle app: lamb, first-lamber, ewe, wether, young ram, young ewe, ram (the saved texts do not change, see CowLabels) -->
     <string-array name="cow_type">
         <item>טלה</item>
-        <item>מבכירה</item>
+        <item>שיה</item>
         <item>רחלה</item>
         <item>איל מסורס</item>
         <item>איל צעיר</item>
@@ -27,6 +27,8 @@
     <!-- the names of the stages in the list of "fix the status" -->
     <string name="stage_calf">טלה / טלייה</string>
     <string name="stage_breeding_calf">איל צעיר</string>
+    <string name="stage_first_cow">שיה</string>
+    <string name="filter_first_cows">שיות</string>
     <string name="stage_heifer">רחלה צעירה</string>
     <string name="stage_cow">רחלה</string>
     <string name="stage_bull">איל</string>
@@ -34,7 +36,7 @@
 
     <!-- the letter in the corner of a tile of the grid; the young have two letters, so it is clear if it is a ewe or a ram -->
     <string name="tile_type_calf">ט</string>
-    <string name="tile_type_first_cow">מ</string>
+    <string name="tile_type_first_cow">ש</string>
     <string name="tile_type_cow">ר</string>
     <string name="tile_type_bull">א</string>
     <string name="tile_type_steer">ס</string>

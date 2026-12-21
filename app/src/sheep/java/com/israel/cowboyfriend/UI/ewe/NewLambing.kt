@@ -11,9 +11,11 @@ import com.israel.cowboyfriend.classes.Weighings
 import com.israel.cowboyfriend.global.CowLabels
 import com.israel.cowboyfriend.global.LAST_SEEN_AT_TYPE
 import com.israel.cowboyfriend.interfaces.CowRepositoryCB
+import com.israel.cowboyfriend.offline.CalvingChangeSync
 import com.israel.cowboyfriend.offline.CalvingDetailsSync
 import com.israel.cowboyfriend.offline.CowGroupLink
 import com.israel.cowboyfriend.offline.CowPasture
+import com.israel.cowboyfriend.offline.LocalDb
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import java.util.Calendar
@@ -29,7 +31,9 @@ data class LambEntry(val number: String = "", val sex: Int? = null, val weight: 
 data class NewLambing(
     val at: Long, val difficulty: Int, val lambs: List<LambEntry>, val note: String,
     //where it was (latitude, longitude), null when it is not known
-    val place: Pair<Double, Double>? = null
+    val place: Pair<Double, Double>? = null,
+    //the milk of the ewe, 1 to 5, null when it was not entered
+    val milk: Int? = null
 ) {
 
     enum class Problem { SEX_MISSING, WEIGHT_WRONG, NUMBER_TWICE }
@@ -127,9 +131,23 @@ object LambingSaver {
         if (note != calving.notes.orEmpty() || litter != calving.litterSize || lambing.place != null) {
             CalvingDetailsSync.save(db, mother, calving, litter, note.ifEmpty { null }, lambing.place)
         }
+        saveMilk(db, mother, calving, lambing.milk)
         model._cowsDetails.value = model.cowsDetails?.toList()
         OfflineHub.requestSync()
         return true
+    }
+
+    //the milk is a change of its own, after the lambing: a server without its column (calving_milk.sql) refuses only it. the calving is looked for again,
+    //because the note put a new object in the list
+    private fun saveMilk(db: LocalDb, ewe: Mom, calving: Calving, milk: Int?) {
+        val id = ewe.id
+        if (milk == null || id == null) return
+        val saved = ewe.calvings.firstOrNull { it.calvedAt == calving.calvedAt && it.outcome == calving.outcome } ?: return
+        val fixed = saved.copy(milkScore = milk)
+        ewe.calvings = ewe.calvings.map { if (it === saved) fixed else it }
+        ewe.pendingSync = true
+        db.saveCow(ewe)
+        CalvingChangeSync.queueEdit(db, id, saved, saved.calvedAt, LambingChange.fields(saved, fixed))
     }
 
     //the lambs are saved as seen with their mother, so she was seen too: without it the list said "the lamb was seen, the mother was not". a later sighting stays

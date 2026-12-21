@@ -69,6 +69,7 @@ class LambingCardDialogFragment : EweFormDialogFragment() {
         if (!lambing.aborted) {
             line(list, R.string.lambing_card_born, lambing.lambs.toString())
             line(list, R.string.ewe_col_went, LambText.howItWent(requireContext(), calving.difficulty))
+            line(list, R.string.lambing_milk_short, calving.milkScore?.let { getString(R.string.lambing_milk_of, it, Calving.MAX_MILK) })
         }
         //what the table writes in its column of the notes, without the numbers of the lambs: they are in the list below
         line(list, R.string.ewe_col_notes, listOfNotNull(

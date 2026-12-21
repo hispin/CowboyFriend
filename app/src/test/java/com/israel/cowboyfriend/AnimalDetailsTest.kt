@@ -41,6 +41,15 @@ class AnimalDetailsTest {
     }
 
     @Test
+    fun theGovernmentNumberIsFixedAndTakenOff() {
+        val cow = cow().also { it.electronicTag = "4588214" }
+        assertEquals(0, AnimalDetails.of(cow).copy(governmentNumber = " 4588214 ").applyTo(cow, 9L).length())
+        assertEquals("4961228", AnimalDetails.of(cow).copy(governmentNumber = "4961228").applyTo(cow, 9L).getString("electronic_tag"))
+        assertEquals(true, AnimalDetails.of(cow).copy(governmentNumber = "").applyTo(cow, 9L).isNull("electronic_tag"))
+        assertNull(cow.electronicTag)
+    }
+
+    @Test
     fun theCalvingsWithoutARecordAreCorrected() {
         val mom = Cow.create(12, null, "נקבה", null, null, null, null, null, null, null, "פרה", null, false) as Mom
         mom.num_of_calvings = 4

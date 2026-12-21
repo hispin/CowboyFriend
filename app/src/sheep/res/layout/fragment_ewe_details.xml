@@ -69,6 +69,19 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                style="@style/Ewe.Label"
+                android:labelFor="@id/etDetailsGovernment"
+                android:text="@string/add_tag_label" />
+
+            <EditText
+                android:id="@+id/etDetailsGovernment"
+                style="@style/Ewe.Input"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="20" />
+
             <!-- only after the birth date of a lamb with a recorded lambing was changed -->
             <TextView
                 android:id="@+id/tvDetailsBornHint"
@@ -145,6 +158,28 @@
                 style="@style/Ewe.Empty"
                 android:layout_marginTop="4dp"
                 android:text="@string/details_lambings_hint" />
+
+            <!-- only for the breed "other": its name -->
+            <LinearLayout
+                android:id="@+id/llDetailsBreedOther"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Ewe.Label"
+                    android:labelFor="@id/etDetailsBreedOther"
+                    android:text="@string/add_breed_other" />
+
+                <EditText
+                    android:id="@+id/etDetailsBreedOther"
+                    style="@style/Ewe.Input"
+                    android:gravity="center"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLength="30" />
+            </LinearLayout>
 
             <!-- only for a lamb -->
             <LinearLayout

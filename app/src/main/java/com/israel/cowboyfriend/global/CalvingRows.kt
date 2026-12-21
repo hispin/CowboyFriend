@@ -24,6 +24,7 @@ fun CalvingRowDto.toCalving(): Calving {
         latitude = latitude,
         longitude = longitude,
         notes = notes,
+        milkScore = milk_score,
         recordedBy = recorded_by,
         recordedAt = parseTimestampMillis(created_at)
     )

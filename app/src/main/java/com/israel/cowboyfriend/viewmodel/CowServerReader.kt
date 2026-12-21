@@ -155,6 +155,10 @@ class CowServerReader {
         //model. when the database does not have them yet (herd_model.sql / herd_model_v2.sql were not run) the columns of before are read, and
         //when even one of those is missing the three columns of the last calving, as before, so the last calving is still shown
         val rows = runCatching {
+            supabase.allRows<CalvingRowDto>("calvings", Columns.raw(CALVINGS_WITH_MILK))
+        }.recoverCatching {
+            //a database without the milk (calving_milk.sql was not run)
+            Log.w("Calvings", "the calvings were not read with the milk, they are read without it", it)
             supabase.allRows<CalvingRowDto>("calvings", Columns.raw(CALVINGS_WITH_CALVES))
         }.getOrElse { first ->
             Log.w("Calvings", "the calvings with their calves were not read, the columns of before are read", first)
@@ -253,6 +257,7 @@ class CowServerReader {
         private const val CALVINGS_WITH_CALVES =
             "id,mother_id,calf_id,calved_at,difficulty,calf_outcome,recorded_by,created_at,sire_id,litter_size,latitude,longitude,notes," +
                 "calving_calves(calf_id)"
+        private const val CALVINGS_WITH_MILK = "milk_score,$CALVINGS_WITH_CALVES"
         private const val TREATMENTS_WITH_LINKS = "*,treatment_animals(animal_id),treatment_events(event_id)"
 
         //a read of the calvings or the events that failed (for example without a network) does not wipe them: the ones of the list that was

@@ -14,7 +14,7 @@
     <string name="ewe_state_pregnant">הריונית</string>
     <string name="ewe_state_expected">הריונית · צפויה %1$s</string>
     <string name="ewe_state_empty">ריקה</string>
-    <string name="ewe_state_unclear">בדיקה לא ברורה</string>
+    <string name="ewe_state_unclear">בדיקת הריון לא ברורה</string>
     <string name="ewe_state_not_checked">לא נבדקה להיריון</string>
     <string name="ewe_state_nursing">מניקה</string>
     <string name="ewe_state_dead">מתה</string>
@@ -47,7 +47,7 @@
     <string name="ewe_went_position">תנוחה</string>
     <string name="ewe_abortion">הפלה</string>
     <string name="ewe_not_counted">לא נספרת</string>
-    <string name="ewe_first_lambing">מבכירה</string>
+    <string name="ewe_first_lambing">שיה</string>
     <string name="ewe_born_dead">נולד מת</string>
     <plurals name="ewe_lambs_died">
         <item quantity="one">טלה אחד מת</item>
@@ -75,6 +75,10 @@
     <string name="lambing_number">מספר</string>
     <string name="lambing_weight">משקל (ק״ג)</string>
     <string name="lambing_kg">%1$s ק״ג</string>
+    <string name="lambing_milk">כמות חלב (1 מעט, 5 הרבה)</string>
+    <string name="lambing_milk_short">כמות חלב</string>
+    <string name="lambing_milk_of">%1$d מתוך %2$d</string>
+    <string name="ewe_government">מספר ממשלתי: %1$s</string>
     <string name="lambing_note">הערה</string>
     <string name="lambing_note_hint">לכל ההמלטה (לא חובה)</string>
     <string name="lambing_save">שמירה וחזרה לכרטיס</string>
@@ -99,7 +103,7 @@
     <string name="ewe_more">עוד ⋯</string>
     <string name="ewe_more_note">הערה</string>
     <string name="ewe_more_stage">תיקון שלב</string>
-    <string name="ewe_more_stage_hint">טלייה, רחלה צעירה, מבכירה, רחלה</string>
+    <string name="ewe_more_stage_hint">טלייה, רחלה צעירה, שיה, רחלה</string>
     <string name="ewe_add_title">הוספה לכרטיס</string>
     <string name="ewe_note_add">+ הערה</string>
     <string name="ewe_note_hint">מה כדאי לזכור</string>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the beef breeds, for the screen of the added animal and the edit window. they replace the empty lists of main, so the cattle app has the field.
+         the first is "unknown" (nothing is saved), the last is "other": its name is typed (BreedField) -->
+    <string-array name="breed_names">
+        <item>Unknown</item>
+        <item>Angus</item>
+        <item>Hereford</item>
+        <item>Charolais</item>
+        <item>Limousin</item>
+        <item>Simmental</item>
+        <item>Brahman</item>
+        <item>Brangus</item>
+        <item>Baladi</item>
+        <item>Crossbreed</item>
+        <item>Other</item>
+    </string-array>
+    <!-- what is saved, in the same order: the Hebrew name, whatever the language of the app is. a name that is shown may change, a saved one may not -->
+    <string-array name="breed_stored" translatable="false">
+        <item />
+        <item>אנגוס</item>
+        <item>הרפורד</item>
+        <item>שרולה</item>
+        <item>לימוזין</item>
+        <item>סימנטל</item>
+        <item>ברהמן</item>
+        <item>ברנגוס</item>
+        <item>בלדי</item>
+        <item>מעורב</item>
+        <item>אחר</item>
+    </string-array>
+</resources>
