@@ -51,6 +51,8 @@ class LightRow : CowCardLook {
             stamp.setTextColor(ink)
             TextViewCompat.setCompoundDrawableTintList(stamp, ColorStateList.valueOf(ink))
         }
+        //every row has the same height, whatever it tells
+        RowHeight.fix(card, NUMBER_SP)
     }
 
     //the state and "nursing" have a line of their own above the rest ("not seen since", "the lamb was seen"...), so they are never mixed with it. the list puts
