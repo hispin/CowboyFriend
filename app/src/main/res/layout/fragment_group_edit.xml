@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The screen of a group (new or edited), short so the animals are seen at once: a brown header, the name, the grazing area (and the color, when an
-     existing group is edited), the search with the filter beside it, two columns (to choose from, and the chosen), and the save button; an existing group has also a quiet link that
+<!-- The screen of a group (new or edited), short so the animals are seen at once: a brown header (on a new group its title chooses the type), the name and the grazing area
+     (and the color, when an existing group is edited), a heading for the choice of the animals, the search, two columns under dark titles (the first title chooses what its column shows), two columns (to choose from, and the chosen), and the save button; an existing group has also a quiet link that
      removes it. the details scroll away with the columns, the search and the filter stay -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -21,15 +21,21 @@
         android:paddingEnd="16dp"
         android:paddingBottom="10dp">
 
+        <!-- on a new group it is also the choice of its type (GroupTypeLine) -->
         <TextView
             android:id="@+id/tvGroupEditTitle"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:minHeight="44dp"
             android:fontFamily="@font/heebo_extrabold"
             android:textColor="@color/ww_parchment"
             android:textSize="21sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/ibGroupEditClose"
@@ -65,37 +71,51 @@
                 android:paddingEnd="14dp"
                 app:layout_scrollFlags="scroll">
 
+                <!-- the name in a frame with the microphone, and beside it the grazing area -->
                 <LinearLayout
+                    android:id="@+id/llGroupNameRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <androidx.appcompat.widget.AppCompatEditText
-                        android:id="@+id/etGroupName"
-                        style="@style/Ww.EditField"
+                    <LinearLayout
                         android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="@string/group_name_label"
-                        android:inputType="textCapSentences"
-                        android:maxLines="1" />
+                        android:background="@drawable/shape_ww_group_field"
+                        android:gravity="center_vertical"
+                        android:minHeight="52dp"
+                        android:orientation="horizontal">
 
-                    <ImageView
-                        android:id="@+id/ivGroupNameMic"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="10dp"
-                        android:contentDescription="@string/group_name_voice"
-                        android:src="@drawable/ic_mic_badge" />
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/etGroupName"
+                            style="@style/Ww.GroupField"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/group_name_label"
+                            android:inputType="textCapSentences"
+                            android:maxLines="1" />
+
+                        <ImageView
+                            android:id="@+id/ivGroupNameMic"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:contentDescription="@string/group_name_voice"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_ewe_mic"
+                            app:tint="@color/ww_iron" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnGroupPasture"
+                        style="@style/Ww.GroupBox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:maxWidth="170dp" />
                 </LinearLayout>
-
-                <!-- the grazing area: one button that opens the areas -->
-                <TextView
-                    android:id="@+id/btnGroupPasture"
-                    style="@style/Ww.PastureChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" />
 
                 <!-- the color: only when an existing group is edited -->
                 <LinearLayout
@@ -123,6 +143,17 @@
                         app:chipSpacingHorizontal="6dp"
                         app:chipSpacingVertical="6dp" />
                 </LinearLayout>
+
+                <!-- from here on the screen is about which animals are in the group -->
+                <TextView
+                    android:id="@+id/tvGroupAddTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/heebo_bold"
+                    android:text="@string/group_add_title"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="17sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -134,31 +165,15 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="2dp">
 
-                <LinearLayout
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etGroupSearch"
+                    style="@style/Ww.GroupField"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatEditText
-                        android:id="@+id/etGroupSearch"
-                        style="@style/Ww.EditField"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:hint="@string/group_search_hint"
-                        android:imeOptions="actionDone|flagNoExtractUi"
-                        android:inputType="number"
-                        android:maxLines="1" />
-
-                    <!-- which animals are shown: all, the nursing or the pregnant -->
-                    <TextView
-                        android:id="@+id/btnGroupFilter"
-                        style="@style/Ww.PastureChip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="10dp"
-                        android:gravity="center"
-                        android:minWidth="104dp" />
-                </LinearLayout>
+                    android:background="@drawable/shape_ww_group_field"
+                    android:hint="@string/group_search_hint"
+                    android:imeOptions="actionDone|flagNoExtractUi"
+                    android:inputType="number"
+                    android:maxLines="1" />
 
             </LinearLayout>
         </com.google.android.material.appbar.AppBarLayout>
@@ -182,13 +197,11 @@
 
                 <TextView
                     android:id="@+id/tvGroupFreeTitle"
+                    style="@style/Ww.GroupColumnFree"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:fontFamily="@font/heebo_bold"
-                    android:textColor="@color/ww_saddle_dark"
-                    android:textSize="16sp" />
+                    android:layout_marginEnd="4dp" />
 
                 <!-- only with a filter: all that it shows move at once -->
                 <TextView
@@ -230,13 +243,6 @@
                 </FrameLayout>
             </LinearLayout>
 
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:background="@color/ww_brass" />
-
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -245,13 +251,11 @@
 
                 <TextView
                     android:id="@+id/tvGroupChosenTitle"
+                    style="@style/Ww.GroupColumnChosen"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:fontFamily="@font/heebo_bold"
-                    android:textColor="@color/ww_saddle_dark"
-                    android:textSize="16sp" />
+                    android:layout_marginEnd="4dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"

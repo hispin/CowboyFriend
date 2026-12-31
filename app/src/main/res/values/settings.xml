@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The settings screen in quiet groups of rows (the fragment_settings.xml of the sheep app).
-     the words here are of the cattle app and the sheep app has its words over them (app/src/sheep/res). the names say "ewe" because the screens began there.
-     the cattle app does not open the cards yet (mother_card_screen in screens.xml is empty) -->
+<!-- The settings screen in quiet groups of rows (fragment_settings.xml).
+     the words here are of the cattle app and the sheep app has its words over them (app/src/sheep/res). the names say "ewe" because the screens began there -->
 <resources>
     <string name="settings_group_account">Account</string>
     <string name="settings_group_view">Display</string>

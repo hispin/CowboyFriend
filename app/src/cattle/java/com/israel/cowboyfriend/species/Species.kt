@@ -14,6 +14,12 @@ object Species {
     //the days of a pregnancy: the expected day of the calving is worked out from the mating day
     const val GESTATION_DAYS = Pregnancy.CATTLE_GESTATION_DAYS
 
+    //a new calving that is closer than this (in days) to another calving of the same mother gets a warning; the settings can change it
+    const val CALVING_GAP_DAYS = 300
+
+    //the highest birth weight (in kg) of the windows of the cards
+    const val MAX_BIRTH_KG = 100.0
+
     //the highest age (in years) that can be chosen for an animal whose birth day is not known
     const val MAX_AGE_YEARS = 25
 

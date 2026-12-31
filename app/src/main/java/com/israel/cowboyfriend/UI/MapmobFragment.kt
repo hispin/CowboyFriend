@@ -725,7 +725,7 @@ class MapmobFragment : Fragment() {
 
         val popup = LayoutInflater.from(requireContext()).inflate(R.layout.popup_marker, mapView, false)
         popup.findViewById<TextView>(R.id.tvPopupNumber).text =
-            getString(R.string.card_cow_number, cow.number?.toString() ?: "-")
+            Unmarked.numberWithSign(requireContext(), cow)
 
         //the birth year as two digits next to the number
         val yearView = popup.findViewById<TextView>(R.id.tvPopupYear)
@@ -918,7 +918,7 @@ class MapmobFragment : Fragment() {
         closePopup()
         val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
         content.findViewById<TextView>(R.id.tvConfirmTitle).setText(R.string.map_cow_remove_title)
-        content.findViewById<TextView>(R.id.tvConfirmMessage).text = getString(R.string.map_cow_remove_message, CowLabels.cowIdLabel(cow))
+        content.findViewById<TextView>(R.id.tvConfirmMessage).text = getString(R.string.map_cow_remove_message, CowLabels.cowIdLabel(requireContext(), cow))
         content.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.map_cow_remove_yes)
         content.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
         val dialog = android.app.Dialog(ctx).apply {
@@ -1329,7 +1329,7 @@ class MapmobFragment : Fragment() {
     private fun showPastureNameDialog() {
         val ctx = context ?: return
         val existing = draftPasture
-        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_pasture_name, null, false)
+        val content = com.israel.cowboyfriend.UI.helper.KeyboardKeys.follow(LayoutInflater.from(ctx).inflate(R.layout.dialog_pasture_name, null, false))
         val etName = content.findViewById<android.widget.EditText>(R.id.etPastureName)
         etName.setText(existing?.name.orEmpty())
         etName.setSelection(etName.text.length)

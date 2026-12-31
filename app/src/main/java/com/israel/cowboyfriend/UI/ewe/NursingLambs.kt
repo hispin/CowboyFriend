@@ -14,7 +14,7 @@ object NursingLambs {
     /** "nursing 99901 ’26": the number of one lamb, and only how many when there are more (or it has no number), so the tag stays short */
     fun text(context: Context, lambs: List<Cow>): String = when {
         lambs.isEmpty() -> context.getString(R.string.ewe_state_nursing)
-        lambs.size == 1 && lambs[0].number != null -> context.getString(R.string.ewe_nursing_numbers, EweName.of(lambs[0]))
+        lambs.size == 1 && lambs[0].number != null -> context.getString(R.string.ewe_nursing_numbers, EweName.of(context, lambs[0]))
         else -> context.resources.getQuantityString(R.plurals.ewe_nursing_lambs, lambs.size, lambs.size)
     }
 

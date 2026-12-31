@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the only user who sees the button that records the screen. the sheep app has its own (src/sheepDebug) -->
+<resources>
+    <string name="recorder_owner" translatable="false">hag.swead@gmail.com</string>
+</resources>

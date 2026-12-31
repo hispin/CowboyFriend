@@ -85,7 +85,7 @@
             <!-- only after the birth date of a lamb with a recorded lambing was changed -->
             <TextView
                 android:id="@+id/tvDetailsBornHint"
-                style="@style/Ewe.Empty"
+                style="@style/Ewe.Empty.Form"
                 android:layout_marginTop="4dp"
                 android:text="@string/details_born_hint"
                 android:visibility="gone" />
@@ -100,7 +100,7 @@
 
             <TextView
                 android:id="@+id/tvDetailsSexFixed"
-                style="@style/Ewe.Empty"
+                style="@style/Ewe.Empty.Form"
                 android:text="@string/details_sex_fixed"
                 android:visibility="gone" />
 
@@ -155,7 +155,7 @@
             <!-- what the lambings from before are, under the row (only for a ewe, with the lambings) -->
             <TextView
                 android:id="@+id/tvDetailsLambingsHint"
-                style="@style/Ewe.Empty"
+                style="@style/Ewe.Empty.Form"
                 android:layout_marginTop="4dp"
                 android:text="@string/details_lambings_hint" />
 
@@ -236,21 +236,21 @@
                 android:id="@+id/btnDetailsSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/ewe_save_height"
+                android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
 
             <!-- far from the save, so it is not tapped by mistake -->
             <TextView
                 android:id="@+id/btnDetailsDelete"
                 style="@style/Ewe.Quiet"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="32dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/delete_cow_button"
                 android:textColor="@color/ww_rust_dark"
-                android:textSize="17sp" />
+                android:textSize="15sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

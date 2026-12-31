@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screens of the cattle app (see values/screens.xml of main) -->
+<resources>
+    <!-- a tap on a cow in the list opens her card, and on a calf or a bull its card -->
+    <string name="mother_card_screen" translatable="false">com.israel.cowboyfriend.UI.ewe.EweCardDialogFragment</string>
+    <string name="calf_card_screen" translatable="false">com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment</string>
+    <!-- the light row of the list -->
+    <string name="cow_card_look" translatable="false">com.israel.cowboyfriend.UI.CattleRow</string>
+    <!-- the places of the calvings on the map -->
+    <string name="map_marks" translatable="false">com.israel.cowboyfriend.UI.ewe.LambingMarks</string>
+    <!-- a second tap on a tile of the grid offers to take back "seen today" -->
+    <bool name="grid_undo_seen">true</bool>
+    <!-- the menus of the calves, the cows and the bulls begin with a row of the whole segment -->
+    <bool name="filter_whole_segments">true</bool>
+    <!-- male and female calves apart, and the steers only when there are any -->
+    <bool name="filter_calves_by_sex">true</bool>
+    <bool name="filter_steers_only_if_any">true</bool>
+    <!-- a new group may be the list of the replacement heifers -->
+    <bool name="group_has_replacement">true</bool>
+</resources>

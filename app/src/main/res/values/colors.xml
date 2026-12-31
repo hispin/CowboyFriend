@@ -3,6 +3,8 @@
     <color name="white">#FFFFFFFF</color>
 
     <!-- Wild West theme (New Calf screen) -->
+    <!-- the inside of a field that is typed in -->
+    <color name="ww_field_light">#FBF4DE</color>
     <color name="ww_parchment">#F1E4C2</color>
     <color name="ww_parchment_2">#E7D5A6</color>
     <color name="ww_parchment_3">#DCC58C</color>

@@ -48,6 +48,17 @@
                 style="@style/Ewe.Empty"
                 android:layout_marginTop="4dp" />
 
+            <!-- only where a calving is one calf at a time (card_calving_single): a twin, or a calf that was not written -->
+            <TextView
+                android:id="@+id/btnLambingAddCalf"
+                style="@style/Ewe.Add"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/lambing_card_add_calf"
+                android:textSize="18sp"
+                android:visibility="gone" />
+
             <!-- the lambing can be fixed and deleted -->
             <LinearLayout
                 android:layout_width="match_parent"

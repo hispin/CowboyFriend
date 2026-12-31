@@ -51,7 +51,11 @@ class MyScreensActivity : AppCompatActivity(){
         //the status bar area is dark brown (tab bar colors), so its icons must always be light, also on a light system theme.
         //edge to edge is set before super.onCreate, as the library asks
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        //before super, because the open screens come back in it
+        com.israel.cowboyfriend.global.CowIssues.earTagCounts = resources.getBoolean(R.bool.has_ear_tag)
         //the language (and the direction) of the screens is handled by AppCompat, see AppLanguage
+        //"next" and "done" on the keyboard of every field (before super: it brings back the open fragments)
+        com.israel.cowboyfriend.UI.helper.KeyboardKeys.followFragments(this)
         super.onCreate(savedInstanceState)
         //the first start: the default language is chosen and the screen is recreated in it, so this one is not opened
         if (AppLanguage.ensureChosen()) return

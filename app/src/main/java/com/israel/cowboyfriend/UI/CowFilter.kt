@@ -19,6 +19,8 @@ enum class FilterGroup { ALL, GROUPS, CALVES, COWS, BULLS }
  */
 enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
     ALL(FilterGroup.ALL, R.string.filter_all),
+    //every animal without a number, of all the kinds (only in an app that has unmarked animals, see Unmarked)
+    UNMARKED(FilterGroup.ALL, R.string.filter_unmarked),
     ATTENTION(null, R.string.filter_bar_attention),
     CALVES_NOT_SEEN_TODAY(null, R.string.filter_calves_not_seen),
     HEALTH(null, R.string.filter_all),
@@ -31,6 +33,10 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
     //calves: a calf that is not weaned, and a male that was weaned and stayed in the herd
     CALF(FilterGroup.CALVES, R.string.filter_calves),
     BREEDING_CALF(FilterGroup.CALVES, R.string.filter_breeding_calves),
+
+    //the calves apart by their sex, in place of CALF (only in an app that asks for it, see values/filters.xml)
+    CALF_MALE(FilterGroup.CALVES, R.string.filter_male_calves),
+    CALF_FEMALE(FilterGroup.CALVES, R.string.filter_female_calves),
 
     //cows: nursing (a living calf of hers is not weaned), pregnant (an open pregnancy: also a heifer), heifers, first-cows, and cows that are neither
     NURSING(FilterGroup.COWS, R.string.filter_nursing),
@@ -57,6 +63,7 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
         val stage = CowLabels.typeIndex(cow.cowType)
         return when (this) {
             ALL -> true
+            UNMARKED -> cow.number == null && !cow.isCorpse
             GROUP -> GroupChoice.matches(cow)
             //the cows that need attention (see CowIssues: the same rules as the tour summary)
             ATTENTION -> CowIssues.needsAttention(cow)
@@ -69,6 +76,9 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
             ALL_COWS -> stage == CowLabels.TYPE_HEIFER || stage == CowLabels.TYPE_FIRST_COW || stage == CowLabels.TYPE_COW
             ALL_BULLS -> stage == CowLabels.TYPE_BULL || stage == CowLabels.TYPE_STEER
             CALF -> stage == CowLabels.TYPE_CALF
+            //a calf without a known sex is only in the whole segment
+            CALF_MALE -> stage == CowLabels.TYPE_CALF && CowLabels.genderIndex(cow.gender) == 0
+            CALF_FEMALE -> stage == CowLabels.TYPE_CALF && CowLabels.genderIndex(cow.gender) == 1
             BREEDING_CALF -> stage == CowLabels.TYPE_BREEDING_CALF
             //the mark is worked out for the whole list when it is loaded
             NURSING -> cow.isNursing
@@ -94,7 +104,19 @@ enum class CowFilter(val group: FilterGroup?, val labelRes: Int) {
         /** the filters that show a whole segment ("all the cows") */
         val WHOLE_SEGMENTS: List<CowFilter> = listOf(ALL_CALVES, ALL_COWS, ALL_BULLS)
 
+        /** the calves apart by their sex */
+        val CALVES_BY_SEX: List<CowFilter> = listOf(CALF_MALE, CALF_FEMALE)
+
         /** the kinds in the menu that a segment opens (empty for a segment without a menu), without the filter of the whole segment */
-        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP && it !in WHOLE_SEGMENTS }
+        fun optionsOf(group: FilterGroup): List<CowFilter> = entries.filter { it.group == group && it != GROUP && it !in WHOLE_SEGMENTS && it !in CALVES_BY_SEX }
+
+        /**
+         * the rows of the menu of a segment in this app: [calvesBySex] puts the male and the female calves in place of the calves, and
+         * [steersOnlyIfAny] leaves the steers out while there are none ([steers]), unless they are what is shown now
+         */
+        fun menuOf(group: FilterGroup, calvesBySex: Boolean, steersOnlyIfAny: Boolean, steers: Int, current: CowFilter): List<CowFilter> =
+            optionsOf(group)
+                .flatMap { if (it == CALF && calvesBySex) CALVES_BY_SEX else listOf(it) }
+                .filterNot { it == STEER && steersOnlyIfAny && steers == 0 && current != STEER }
     }
 }

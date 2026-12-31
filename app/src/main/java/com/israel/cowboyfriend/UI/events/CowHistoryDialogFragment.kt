@@ -112,7 +112,7 @@ class CowHistoryDialogFragment : DialogFragment() {
             if (isAdded) dismissAllowingStateLoss()
             return
         }
-        tvTitle?.text = getString(R.string.history_title_cow, getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow)))
+        tvTitle?.text = getString(R.string.history_title_cow, com.israel.cowboyfriend.global.CowLabels.cowSignLabel(requireContext(), cow))
         filterChips.forEach { (kind, chip) -> chip.isSelected = kind == filter }
         val rows = CowHistory.build(cow, filter)
         adapter.submit(cow, rows)

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top of a card where an animal is marked (CardSeen): "seen today", and for a calf "with its mother". hidden where the app has no such mark -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/llCardSeen"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:visibility="gone">
+
+    <TextView
+        android:id="@+id/btnCardSeen"
+        style="@style/Ewe.Quiet"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_weight="1"
+        android:textSize="17sp" />
+
+    <TextView
+        android:id="@+id/btnCardWithMom"
+        style="@style/Ewe.Quiet"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:textSize="17sp"
+        android:visibility="gone" />
+</LinearLayout>

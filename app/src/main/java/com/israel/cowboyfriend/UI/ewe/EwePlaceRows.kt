@@ -88,7 +88,7 @@ class EwePlaceRows(private val activity: FragmentActivity, private val model: My
         if (lambs.isEmpty()) return
         val target = groupOf(groupId)
         EwePicker.ask(
-            activity, model, activity.getString(R.string.group_calves_title), activity.getString(R.string.group_calves_message, lambs.joinToString(", ") { EweName.of(it) }),
+            activity, model, activity.getString(R.string.group_calves_title), activity.getString(R.string.group_calves_message, lambs.joinToString(", ") { EweName.of(activity, it) }),
             activity.getString(R.string.group_calves_yes), serious = false
         ) { lambs.forEach { model.groups.move(it, target) } }
     }

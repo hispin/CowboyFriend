@@ -19,13 +19,35 @@ class CowFilterTest {
         return cow
     }
 
-    private fun shownBy(cow: Cow): List<CowFilter> = CowFilter.entries.filter { it.group != null && it != CowFilter.ALL && it !in CowFilter.WHOLE_SEGMENTS && it.matches(cow) }
+    private fun shownBy(cow: Cow): List<CowFilter> = CowFilter.entries.filter { it.group != null && it != CowFilter.ALL && it !in CowFilter.WHOLE_SEGMENTS && it !in CowFilter.CALVES_BY_SEX && it.matches(cow) }
 
     @Test
     fun theMenuOfTheCalvesHasACalfAndABreedingCalf() {
         assertEquals(listOf(CowFilter.CALF, CowFilter.BREEDING_CALF), CowFilter.optionsOf(FilterGroup.CALVES))
         assertEquals(listOf(CowFilter.CALF), shownBy(animal("עגל")))
         assertEquals(listOf(CowFilter.BREEDING_CALF), shownBy(animal("עגל רביה")))
+    }
+
+    @Test
+    fun theCalvesCanBeApartByTheirSex() {
+        assertEquals(
+            listOf(CowFilter.CALF_MALE, CowFilter.CALF_FEMALE, CowFilter.BREEDING_CALF),
+            CowFilter.menuOf(FilterGroup.CALVES, true, true, 0, CowFilter.ALL)
+        )
+        val male = animal("עגל").apply { gender = "זכר" }
+        val female = animal("עגל").apply { gender = "נקבה" }
+        assertEquals(listOf(CowFilter.CALF_MALE), CowFilter.CALVES_BY_SEX.filter { it.matches(male) })
+        assertEquals(listOf(CowFilter.CALF_FEMALE), CowFilter.CALVES_BY_SEX.filter { it.matches(female) })
+        assertTrue(CowFilter.CALVES_BY_SEX.none { it.matches(animal("עגל")) })
+    }
+
+    @Test
+    fun theSteersCanBeLeftOutWhileThereAreNone() {
+        val bulls = listOf(CowFilter.BULL, CowFilter.STEER)
+        assertEquals(listOf(CowFilter.BULL), CowFilter.menuOf(FilterGroup.BULLS, false, true, 0, CowFilter.ALL))
+        assertEquals(bulls, CowFilter.menuOf(FilterGroup.BULLS, false, true, 2, CowFilter.ALL))
+        assertEquals(bulls, CowFilter.menuOf(FilterGroup.BULLS, false, true, 0, CowFilter.STEER))
+        assertEquals(bulls, CowFilter.menuOf(FilterGroup.BULLS, false, false, 0, CowFilter.ALL))
     }
 
     @Test

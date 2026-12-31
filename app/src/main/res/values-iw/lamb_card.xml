@@ -40,7 +40,7 @@
     <string name="lamb_birth">לידה</string>
     <string name="lamb_birth_went">המלטה %1$s</string>
     <string name="lamb_weighing_title">שקילה חדשה</string>
-    <string name="lamb_birth_weight_wrong">משקל לידה הוא 0.5 עד 15 ק״ג</string>
+    <string name="lamb_birth_weight_wrong">משקל לידה הוא 0.5 עד %1$s ק״ג</string>
     <!-- the red triangle in the list -->
     <string name="ewe_open_event">אירוע פתוח</string>
     <string name="ewe_more_weighing_hint">משקל ותאריך</string>
@@ -56,4 +56,11 @@
     </plurals>
     <!-- the line under the number in the list, with the breed -->
     <string name="ewe_type_and_breed">%1$s · %2$s</string>
+    <!-- a calving that was recorded as born dead has no animal in the herd, so this is said in its place -->
+    <plurals name="lambing_card_born_dead">
+        <item quantity="one">העגל נולד מת</item>
+        <item quantity="two">%1$d עגלים נולדו מתים</item>
+        <item quantity="other">%1$d עגלים נולדו מתים</item>
+    </plurals>
+    <string name="lambing_card_add_calf">+ הוספת עגל</string>
 </resources>

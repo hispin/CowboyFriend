@@ -132,7 +132,7 @@ class MapGroups(private val fragment: Fragment) {
             list.addView(row)
         }
         if (life.alone.isNotEmpty()) {
-            val numbers = life.alone.sortedBy { it.number ?: Int.MAX_VALUE }.take(ALONE_SHOWN).joinToString(", ") { CowLabels.cowIdLabel(it) }
+            val numbers = life.alone.sortedBy { it.number ?: Int.MAX_VALUE }.take(ALONE_SHOWN).joinToString(", ") { CowLabels.cowIdLabel(fragment.requireContext(), it) }
             val rest = if (life.alone.size > ALONE_SHOWN) "…" else ""
             val note = inflater.inflate(R.layout.item_pasture_alone, list, false) as TextView
             note.text = fragment.getString(R.string.map_alone_list, life.alone.size, numbers + rest)

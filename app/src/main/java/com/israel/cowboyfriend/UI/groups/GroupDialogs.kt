@@ -90,7 +90,7 @@ object GroupDialogs {
 
     /** a mother changed her group: do her calves move with her */
     fun askCalves(context: Context, calves: List<Cow>, onYes: () -> Unit) {
-        val numbers = calves.joinToString(", ") { CowLabels.cowIdLabel(it) }
+        val numbers = calves.joinToString(", ") { CowLabels.cowIdLabel(context, it) }
         confirm(
             context, context.getString(R.string.group_calves_title), context.getString(R.string.group_calves_message, numbers),
             context.getString(R.string.group_calves_yes), context.getString(R.string.group_calves_no), onYes

@@ -42,7 +42,7 @@
     <string name="lamb_birth">Birth</string>
     <string name="lamb_birth_went">calving: %1$s</string>
     <string name="lamb_weighing_title">New weighing</string>
-    <string name="lamb_birth_weight_wrong">A birth weight is 0.5 to 15 kg</string>
+    <string name="lamb_birth_weight_wrong">A birth weight is 0.5 to %1$s kg</string>
     <!-- the red triangle in the list -->
     <string name="ewe_open_event">An open event</string>
     <string name="ewe_more_weighing_hint">The weight and the day</string>
@@ -57,4 +57,10 @@
     </plurals>
     <!-- the line under the number in the list, with the breed: "ewe · female · Dorper" -->
     <string name="ewe_type_and_breed">%1$s · %2$s</string>
+    <!-- a calving that was recorded as born dead has no animal in the herd, so this is said in its place -->
+    <plurals name="lambing_card_born_dead">
+        <item quantity="one">The calf was born dead</item>
+        <item quantity="other">%1$d calves were born dead</item>
+    </plurals>
+    <string name="lambing_card_add_calf">+ Add a calf</string>
 </resources>

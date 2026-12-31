@@ -9,6 +9,7 @@ import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.CowFilter
 import com.israel.cowboyfriend.UI.helper.ChoiceChips
 import com.israel.cowboyfriend.UI.helper.ChoiceMenu
+import com.israel.cowboyfriend.UI.helper.KeyboardKeys
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.Pasture
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
@@ -29,6 +30,8 @@ class GroupForm(
 ) {
 
     private val context = view.context
+    private var filterMenu: ChoiceMenu? = null
+    private var freeCount = 0
 
     fun bind() {
         val etName = view.findViewById<EditText>(R.id.etGroupName)
@@ -49,10 +52,10 @@ class GroupForm(
         }
         //the details go up while a number is searched, so there is room for the results above the keyboard
         etSearch.setOnFocusChangeListener { _, focused -> if (focused) showDetails(false) }
-        //the key of the keyboard adds the animal when it is clear which one is meant; the keyboard stays open for the next number
-        etSearch.setOnEditorActionListener { _, _, _ ->
-            draft.selection?.run { meantBy(draft.search)?.takeIf { !isChosen(it) } }?.let { addFound(it) }
-            true
+        //the key of the keyboard adds the animal when it is clear which one is meant; the keyboard stays open for the next number,
+        //and closes when there is nothing to add
+        KeyboardKeys.ownDone(etSearch) {
+            draft.selection?.run { meantBy(draft.search)?.takeIf { !isChosen(it) } }?.let { addFound(it) } != null
         }
     }
 
@@ -81,18 +84,32 @@ class GroupForm(
         }
     }
 
-    //all, the nursing, the pregnant, or the animals of another group (so they can be moved from it to this one)
+    //the title of the column to choose from says what the column shows, and chooses it: the whole herd, the nursing, the pregnant, or the animals of
+    //another group (so they can be moved from it to this one)
     private fun bindFilter() {
-        val items = FILTERS.map { ChoiceChips.Item(context.getString(it?.labelRes ?: R.string.filter_all)) }.toMutableList()
+        val names = FILTERS.map { context.getString(it?.labelRes ?: R.string.group_all_herd) }.toMutableList()
+        val items = names.map { ChoiceChips.Item(it) }.toMutableList()
         val groups = model.groups.known().filter { it.id != thisGroup }
-        groups.forEach { items.add(ChoiceChips.Item(it.name, it.color.ifEmpty { null })) }
+        for (group in groups) {
+            names.add(group.name)
+            items.add(ChoiceChips.Item(context.getString(R.string.group_from_group, group.name), group.color.ifEmpty { null }))
+        }
         val fromGroup = groups.indexOfFirst { it.id == draft.fromGroup }
         val chosen = if (fromGroup >= 0) FILTERS.size + fromGroup else FILTERS.indexOf(draft.filter).coerceAtLeast(0)
-        ChoiceMenu(view.findViewById(R.id.btnGroupFilter), items, chosen) {
+        //a search looks in the whole herd, whatever was chosen
+        val title = { position: Int -> context.getString(R.string.group_column, names[if (draft.search.isEmpty()) position else 0], freeCount) }
+        val question = context.getString(R.string.group_filter_question)
+        filterMenu = ChoiceMenu(view.findViewById(R.id.tvGroupFreeTitle), items, chosen, title, question) {
             draft.filter = FILTERS.getOrNull(it)
             draft.fromGroup = groups.getOrNull(it - FILTERS.size)?.id
             shownChanged()
         }
+    }
+
+    /** how many animals the column to choose from has now: its title says it */
+    fun showFree(count: Int) {
+        freeCount = count
+        filterMenu?.refresh()
     }
 
     private fun bindColor() {
@@ -120,8 +137,8 @@ class GroupForm(
         val button = view.findViewById<TextView>(R.id.btnGroupPasture)
         //a ranch without grazing areas has nothing to choose
         button.visibility = if (ids.size == 1) View.GONE else View.VISIBLE
-        //without an area the button says what it is for
-        val label = { position: Int -> if (position == 0) context.getString(R.string.group_pasture_pick) else context.getString(R.string.cow_pasture_card, items[position].label) }
+        //without an area the box says only what it is for
+        val label = { position: Int -> if (position == 0) context.getString(R.string.group_pasture_short) else context.getString(R.string.cow_pasture_card, items[position].label) }
         ChoiceMenu(button, items, ids.indexOf(draft.pastureId), label) { draft.pastureId = ids[it] }
     }
 

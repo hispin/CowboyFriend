@@ -47,6 +47,8 @@
 
     <!-- the bar of the filters -->
     <string name="filter_calves">Lambs</string>
+    <string name="filter_male_calves">Male lambs</string>
+    <string name="filter_female_calves">Female lambs</string>
     <string name="filter_calves_not_seen">Lambs not seen today</string>
     <string name="filter_all_calves">All the lambs</string>
     <string name="filter_all_cows">All the ewes</string>
@@ -124,13 +126,11 @@
     <string name="map_pasture_name_title">Paddock</string>
     <string name="cow_pasture_label">Paddock</string>
     <string name="cow_pasture_none">No paddock</string>
-    <string name="group_pasture_pick">Choose a paddock</string>
     <string name="cow_pasture_unknown">Unknown paddock</string>
     <string name="cow_pasture_empty_hint">There are no paddocks yet. Draw them on the map screen.</string>
     <string name="cow_pasture_card">Paddock: %1$s</string>
     <string name="group_card_no_pasture">No paddock</string>
     <string name="group_card_pasture">Paddock: %1$s</string>
-    <string name="group_move_pasture">Move paddock</string>
     <string name="group_did_pasture_none">%1$s has no paddock now</string>
     <string name="group_remove_message">The animals stay in the flock, without a group, in the same paddock. The history keeps the group.</string>
 
@@ -198,9 +198,7 @@
     <string name="grid_legend_calf_seen">Triangle: the lamb was seen, the mother not yet</string>
 
     <!-- weaning, the stages and leaving the flock -->
-    <string name="action_weaned_hint">The lamb does not nurse any more: a female becomes a young ewe, a male a young ram</string>
-    <string name="weaned_confirm_title">Is the lamb weaned?</string>
-    <string name="weaned_confirm_message">Is the lamb (%1$s) weaned? A female becomes a young ewe and a male a young ram, and its mother stops being marked as nursing.</string>
+    <string name="action_weaned_hint">The lamb does not nurse any more; choose what next</string>
     <string name="weaned_saved">The lamb was marked as weaned</string>
     <string name="action_unweaned_hint">The animal is a lamb again, and its mother is marked as nursing again</string>
     <string name="unweaned_confirm_message">The animal (%1$s) is a nursing lamb again, and its mother is marked as nursing again.</string>
@@ -233,4 +231,14 @@
     <string name="group_calves_message">Lambs that are not weaned: %1$s</string>
 
     <string name="search_hint">Search a sheep by number</string>
+    <string name="wean_raise_hint">Joins the young ewes</string>
+    <string name="wean_breed_hint">Joins the young rams</string>
+    <string name="wean_stays_hint">Stays in the flock with a tag, until it leaves</string>
+    <string name="group_replacement">Replacement ewe lambs</string>
+    <string name="replacement_saved">The replacement ewe lambs were saved</string>
+    <string name="replacement_empty">There are no ewe lambs that are not weaned</string>
+    <string name="replacement_not_found">No such ewe lamb</string>
+    <string name="replacement_add_title">Add replacement ewe lambs</string>
+    <string name="group_all_herd">Whole flock</string>
+    <string name="group_pasture_short">Paddock</string>
 </resources>

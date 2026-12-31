@@ -6,6 +6,6 @@
     <string-array name="breed_stored" translatable="false" />
     <string name="add_breed_label">Breed</string>
     <string name="add_breed_other">Name of the breed</string>
-    <!-- true: the plus of the list opens the added animal at once, without the choice of a calving (the sheep app) -->
+    <!-- true: the plus of the list has no choice of a calving (the sheep app) -->
     <bool name="add_only_animal">false</bool>
 </resources>

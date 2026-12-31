@@ -10,19 +10,20 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.Keep
-import androidx.constraintlayout.helper.widget.Flow
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.Unmarked
 import com.israel.cowboyfriend.UI.AnimalCardScreen
+import com.israel.cowboyfriend.UI.widget.TagFlow
 import com.israel.cowboyfriend.adapter.CowCardLook
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.EventSummary
 import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.PregnancyEvents
+import com.israel.cowboyfriend.classes.WeanedFor
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 
 /**
@@ -30,7 +31,10 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
  * the note, the group and the adding are in the card of the animal, which opens with a tap. named in values/screens.xml (see [CowCardLook])
  */
 @Keep
-class LightRow : CowCardLook {
+open class LightRow : CowCardLook {
+
+    //what only tells something in this app; an app may keep the frame of some (they lead somewhere there)
+    protected open val onlyTells: List<Int> get() = ONLY_TELLS
 
     override fun apply(card: View, cow: Cow) {
         MOVED_TO_THE_CARD.forEach { card.findViewById<View>(it).visibility = View.GONE }
@@ -41,9 +45,10 @@ class LightRow : CowCardLook {
         showState(card.findViewById(R.id.tvCalvings), card.findViewById(R.id.tvCorpseStamp), cow)
         showNursing(card.findViewById(R.id.tvNursing), cow)
         showBreed(card.findViewById(R.id.tvCowType), cow)
+        showPurpose(card.findViewById(R.id.tvCowType), cow)
         showMother(card.findViewById(R.id.tvMonNum), cow)
         //last, after the colors were given: what only tells something looks like text, and only what leads to another animal keeps the frame of a button
-        ONLY_TELLS.forEach { asText(card.findViewById(it)) }
+        onlyTells.forEach { asText(card.findViewById(it)) }
         separateState(card)
         //the dark plate is gone, so the light letters of the stamp of a dead animal become dark
         card.findViewById<TextView>(R.id.tvCorpseStamp).let { stamp ->
@@ -55,37 +60,9 @@ class LightRow : CowCardLook {
         RowHeight.fix(card, NUMBER_SP)
     }
 
-    //the state and "nursing" have a line of their own above the rest ("not seen since", "the lamb was seen"...), so they are never mixed with it. the list puts
-    //all the tags in one flow: here the two move to a flow above it, once for each row, and the space between the two is only for a ewe that has a state
+    //the state and "nursing" have a line of their own above the rest ("not seen since", "the lamb was seen"...), so they are never mixed with it
     private fun separateState(card: View) {
-        val box = card.findViewById<View>(R.id.tvLastSeen).parent as ConstraintLayout
-        val flows = (0 until box.childCount).mapNotNull { box.getChildAt(it) as? Flow }
-        val rest = flows.first()
-        val gap = (GAP_DP * card.resources.displayMetrics.density).toInt()
-        if (flows.size == 1) {
-            rest.referencedIds = rest.referencedIds.filter { it !in STATE_LINE }.toIntArray()
-            val states = Flow(card.context).apply {
-                id = View.generateViewId()
-                setWrapMode(Flow.WRAP_CHAIN)
-                setHorizontalStyle(Flow.CHAIN_PACKED)
-                setHorizontalAlign(Flow.HORIZONTAL_ALIGN_START)
-                setHorizontalBias(0f)
-                setHorizontalGap(gap)
-                setVerticalGap(gap)
-            }
-            box.addView(states, ConstraintLayout.LayoutParams(0, ConstraintLayout.LayoutParams.WRAP_CONTENT).apply {
-                startToStart = ConstraintLayout.LayoutParams.PARENT_ID
-                endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
-                topToTop = ConstraintLayout.LayoutParams.PARENT_ID
-            })
-            states.referencedIds = STATE_LINE.toIntArray()
-            rest.layoutParams = (rest.layoutParams as ConstraintLayout.LayoutParams).apply {
-                topToTop = ConstraintLayout.LayoutParams.UNSET
-                topToBottom = states.id
-            }
-        }
-        val hasState = STATE_LINE.any { card.findViewById<View>(it).visibility == View.VISIBLE }
-        rest.layoutParams = (rest.layoutParams as ConstraintLayout.LayoutParams).apply { topMargin = if (hasState) gap else 0 }
+        (card.findViewById<View>(R.id.tvLastSeen).parent as TagFlow).ownLine = STATE_LINE
     }
 
     //plain text with its icon and its color: no frame, and a tap on it opens the card like the rest of the row
@@ -113,6 +90,15 @@ class LightRow : CowCardLook {
     private fun showBreed(line: TextView, cow: Cow) {
         val name = Breeds.name(line.context, cow.breed) ?: return
         line.text = if (line.text.isNullOrBlank()) name else line.context.getString(R.string.ewe_type_and_breed, line.text, name)
+        line.visibility = View.VISIBLE
+    }
+
+    //what a weaned one that stayed young is for, after the stage and the sex: "calf · female · for sale"
+    private fun showPurpose(line: TextView, cow: Cow) {
+        //or that it was chosen as a replacement heifer
+        val tag = WeanedFor.labelRes(cow) ?: R.string.replacement_tag.takeIf { com.israel.cowboyfriend.classes.Replacement.isCandidate(cow) }
+        val purpose = tag?.let { line.context.getString(it) } ?: return
+        line.text = if (line.text.isNullOrBlank()) purpose else line.context.getString(R.string.ewe_type_and_breed, line.text, purpose)
         line.visibility = View.VISIBLE
     }
 
@@ -145,7 +131,10 @@ class LightRow : CowCardLook {
 
     //a number of five digits is a little smaller, so the year next to it is not cut on a narrow phone
     private fun fitNumber(number: TextView, cow: Cow) {
-        number.textSize = if ((cow.number ?: 0) >= LONG_NUMBER) LONG_NUMBER_SP else NUMBER_SP
+        //the words "not marked" are longer than a number: smaller, and in another color so they stand out
+        val unmarked = Unmarked.isShown(number.context, cow)
+        number.setTextColor(ContextCompat.getColor(number.context, if (unmarked) R.color.ww_saddle_dark else R.color.ww_ink))
+        number.textSize = if (unmarked) UNMARKED_SP else if ((cow.number ?: 0) >= LONG_NUMBER) LONG_NUMBER_SP else NUMBER_SP
     }
 
     //the state of a ewe in the same words as in her card, right before "nursing". [line] is the place of the number of the lambings, which is only in the card
@@ -181,21 +170,20 @@ class LightRow : CowCardLook {
     private fun activityOf(context: Context): FragmentActivity? =
         generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<FragmentActivity>().firstOrNull()
 
-    private companion object {
+    protected companion object {
         const val SIGN_DP = 28
         const val TRIANGLE_DP = 18
         const val LONG_NUMBER = 10_000
         //the size of the number in item_cow.xml, and the smaller one
         const val NUMBER_SP = 26f
         const val LONG_NUMBER_SP = 22f
+        const val UNMARKED_SP = 18f
         val MOVED_TO_THE_CARD = listOf(
             R.id.tvEvent1, R.id.tvCalfLink1, R.id.tvCalfLink2, R.id.tvCalfLink3, R.id.tvHealth, R.id.tvEvent2, R.id.tvEventMore,
             R.id.tvWeight, R.id.tvAddEvent, R.id.tvComment, R.id.tvPasture,
             //the pencil is at the top of the card of the animal
             R.id.ivEditCow
         )
-        //the space between the tags, as in item_cow.xml
-        const val GAP_DP = 8
         val STATE_LINE = listOf(R.id.tvCalvings, R.id.tvNursing)
         val ONLY_TELLS = listOf(
             R.id.tvLastSeen, R.id.tvMomSeenCalfNot, R.id.tvCalfNotSeen, R.id.tvCalfSeenMomNot, R.id.tvMomNotSeen, R.id.tvWithMomStatus, R.id.tvEarTagStatus,

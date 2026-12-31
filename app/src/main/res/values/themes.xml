@@ -181,12 +181,63 @@
 
     <!-- the line of the chosen group above the list (an app may have a look of its own) -->
     <!-- the height and the space under the strip of the group are here (and not in the layout), so the sheep app can make them smaller -->
+    <!-- the title of the chosen group above the list: large text without a frame, and a link right after it -->
     <style name="Ww.GroupStrip" parent="">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:layout_marginBottom">0dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+    <style name="Ww.GroupStripText" parent="">
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Ww.GroupStripLink" parent="Ww.GroupStripText">
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- a choice written as a line of text ("type: ... ▾") and not as a button -->
+    <style name="Ww.TextChoice" parent="">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:fontFamily">@font/heebo_medium</item>
+        <item name="android:textColor">@color/ww_saddle_dark</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:minHeight">40dp</item>
-        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <!-- the screen of a group: the typed fields are light boxes, and the grazing area a darker box like the rows of the animals -->
+    <style name="Ww.GroupField" parent="Ww.EditField">
+        <item name="android:padding">12dp</item>
+    </style>
+    <style name="Ww.GroupBox" parent="">
         <item name="android:background">@drawable/shape_ww_dialog_row_bg</item>
         <item name="android:fontFamily">@font/heebo_bold</item>
-        <item name="android:textColor">@color/ww_ink</item>
+        <item name="android:textColor">@color/ww_iron</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+    <!-- the titles of the two columns; a long name is cut in its middle, so the number and the arrow stay -->
+    <style name="Ww.GroupColumnFree" parent="">
+        <item name="android:background">@drawable/shape_ww_group_column_free</item>
+        <item name="android:fontFamily">@font/heebo_bold</item>
+        <item name="android:textColor">@color/ww_parchment</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">middle</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+    <style name="Ww.GroupColumnChosen" parent="Ww.GroupColumnFree">
+        <item name="android:background">@drawable/shape_ww_group_column_chosen</item>
+        <item name="android:textColor">@color/ww_brass_light</item>
     </style>
 
     <style name="Ww.FilterChip" parent="">

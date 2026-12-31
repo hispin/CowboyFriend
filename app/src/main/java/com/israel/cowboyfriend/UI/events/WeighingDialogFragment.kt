@@ -79,7 +79,7 @@ class WeighingDialogFragment : DialogFragment() {
             return view
         }
         view.findViewById<TextView>(R.id.tvWeighingTitle).text =
-            getString(R.string.weighing_title, getString(R.string.card_cow_number, CowLabels.cowIdLabel(animal)))
+            getString(R.string.weighing_title, CowLabels.cowSignLabel(requireContext(), animal))
         weightField = WeightField(view, voice)
         val dateText = view.findViewById<TextView>(R.id.tvWeighingDate)
         fun showDay() {

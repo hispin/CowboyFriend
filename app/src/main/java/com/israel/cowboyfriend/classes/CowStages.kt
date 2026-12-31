@@ -39,7 +39,8 @@ object CowStages {
             //a calf that was weaned stays in the herd: a heifer or a breeding calf, by its gender (an unknown gender cannot be decided)
             CowLabels.TYPE_CALF -> {
                 val weaned = (cow as? Calf)?.isWeaned() == true
-                if (!weaned) null
+                //one that was weaned for sale or for fattening stays young
+                if (!weaned || cow.weanedFor != null) null
                 else when (CowLabels.genderIndex(cow.gender)) {
                     FEMALE -> CowLabels.TYPE_HEIFER
                     MALE -> CowLabels.TYPE_BREEDING_CALF

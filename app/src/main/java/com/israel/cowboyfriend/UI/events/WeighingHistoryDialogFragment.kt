@@ -64,7 +64,7 @@ class WeighingHistoryDialogFragment : DialogFragment() {
             return
         }
         view.findViewById<TextView>(R.id.tvWeighingHistoryTitle).text =
-            getString(R.string.weighing_history_title, getString(R.string.card_cow_number, CowLabels.cowIdLabel(animal)))
+            getString(R.string.weighing_history_title, CowLabels.cowSignLabel(requireContext(), animal))
         val all = Weighings.newestFirst(animal.weighings)
         showSummary(view, all)
         view.findViewById<TextView>(R.id.tvWeighingHistoryCount).text = getString(R.string.weighing_all, all.size)

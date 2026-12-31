@@ -60,7 +60,8 @@ class TourSummary private constructor(private val json: JSONObject) {
 
     //the problem rows of the summary screen: the key of the problem, with its count (only the problems that exist)
     fun attentionRows(): List<Pair<String, Int>> =
-        ATTENTION_KEYS.map { it to problem(it) }.filter { it.second > 0 }
+        //the server counts the ear tags also for an app that does not use them
+        ATTENTION_KEYS.filter { it != "calf_without_tag" || com.israel.cowboyfriend.global.CowIssues.earTagCounts }.map { it to problem(it) }.filter { it.second > 0 }
 
     //the whole summary as a text to share (a message, WhatsApp)
     fun toShareText(context: Context): String {

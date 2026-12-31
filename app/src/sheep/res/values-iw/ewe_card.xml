@@ -37,4 +37,13 @@
     </plurals>
     <string name="lambing_gap_message">לרחלה יש המלטה ב-%1$s, במרחק %2$d ימים בלבד (פחות מ-%3$d). זו הרחלה והתאריך הנכונים?</string>
     <string name="lambing_gap_same_day">לרחלה כבר יש המלטה באותו יום (%1$s). זו הרחלה והתאריך הנכונים?</string>
+    <string name="calving_not_pregnant_message">הרחלה לא רשומה כהריונית. לשמור את ההמלטה בכל זאת?</string>
+    <string name="calving_not_pregnant_too">הרחלה לא רשומה כהריונית.</string>
+    <!-- the word of sheep farmers for a first lambing -->
+    <string name="ewe_first_lambing">שיה</string>
+    <!-- the first lambing: the number and the breed of the ewe (FirstLambing) -->
+    <string name="lambing_first_title">המלטה ראשונה · פרטי הרחלה</string>
+
+    <!-- an animal without a number (see Unmarked) -->
+    <string name="unmarked_save_message">הכבשה תישמר כ\"לא מסומנת\". אפשר להוסיף מספר אחר כך.</string>
 </resources>

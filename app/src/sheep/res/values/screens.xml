@@ -10,4 +10,6 @@
     <string name="map_marks" translatable="false">com.israel.cowboyfriend.UI.ewe.LambingMarks</string>
     <!-- a second tap on a tile of the grid offers to take back "seen today" (see SeenUndo in main) -->
     <bool name="grid_undo_seen">true</bool>
+    <!-- a lamb is weaned to raise, to breed or for sale -->
+    <bool name="wean_has_fattening">false</bool>
 </resources>

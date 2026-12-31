@@ -103,14 +103,28 @@
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp" />
 
+            <!-- the note can be said (card_has_voice) -->
+            <TextView
+                android:id="@+id/btnLambingNoteDictate"
+                style="@style/Ewe.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/ic_ewe_mic"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/ww_saddle_dark"
+                android:text="@string/ewe_note_dictate"
+                android:textSize="17sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/btnLambingSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/ewe_save_height"
+                android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

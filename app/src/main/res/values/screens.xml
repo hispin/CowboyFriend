@@ -11,4 +11,8 @@
     <string name="map_marks" translatable="false" />
     <!-- true: a second tap on a tile of the grid offers to take back "seen today" (see SeenUndo); the sheep app turns it on -->
     <bool name="grid_undo_seen">false</bool>
+    <!-- true: the window of a weaning offers "for fattening" too -->
+    <bool name="wean_has_fattening">true</bool>
+    <!-- true: a new group may be the built-in list of the replacement heifers -->
+    <bool name="group_has_replacement">false</bool>
 </resources>

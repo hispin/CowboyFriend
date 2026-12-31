@@ -35,7 +35,7 @@ class PregnancyCheckDialog(
 
     fun show(cow: Cow) {
         val content = LayoutInflater.from(activity).inflate(R.layout.dialog_pregnancy_check, null, false)
-        val number = activity.getString(R.string.card_cow_number, CowLabels.cowIdLabel(cow))
+        val number = CowLabels.cowSignLabel(activity, cow)
         content.findViewById<TextView>(R.id.tvCheckTitle).text =
             activity.getString(R.string.title_with_number, activity.getString(R.string.event_pregnancy_check), number)
         val dialog = Dialog(activity).apply {

@@ -19,6 +19,7 @@ import com.israel.cowboyfriend.offline.LocalDb
 import com.israel.cowboyfriend.offline.OfflineHub
 import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 import java.util.Calendar
+import com.israel.cowboyfriend.species.Species
 
 /** one lamb as it was entered; [sex] is a position of CowLabels (0 male, 1 female) or null, [number] and [weight] are the typed texts */
 data class LambEntry(val number: String = "", val sex: Int? = null, val weight: String = "", val dead: Boolean = false) {
@@ -86,7 +87,7 @@ data class NewLambing(
         const val MAX_LAMBS = 4
 
         //a heavier lamb is a decimal point that was not typed (42 and not 4.2)
-        const val MAX_BIRTH_KG = 15.0
+        const val MAX_BIRTH_KG = Species.MAX_BIRTH_KG
     }
 }
 
@@ -139,7 +140,7 @@ object LambingSaver {
 
     //the milk is a change of its own, after the lambing: a server without its column (calving_milk.sql) refuses only it. the calving is looked for again,
     //because the note put a new object in the list
-    private fun saveMilk(db: LocalDb, ewe: Mom, calving: Calving, milk: Int?) {
+    fun saveMilk(db: LocalDb, ewe: Mom, calving: Calving, milk: Int?) {
         val id = ewe.id
         if (milk == null || id == null) return
         val saved = ewe.calvings.firstOrNull { it.calvedAt == calving.calvedAt && it.outcome == calving.outcome } ?: return

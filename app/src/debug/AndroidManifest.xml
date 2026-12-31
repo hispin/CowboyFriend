@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the debug builds (cattleDebug, sheepDebug): the button that records the screen to a video. The release and beta builds do not have any of it -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- the notification with "stop" -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- starts with the app and puts the button on the main screen, so nothing in src/main knows about it -->
+        <provider
+            android:name=".recorder.RecorderInstaller"
+            android:authorities="${applicationId}.recorder"
+            android:exported="false" />
+
+        <!-- without a look of its own: asks for the permissions and for the consent of Android -->
+        <activity
+            android:name=".recorder.RecorderConsentActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.Recorder.Consent" />
+
+        <service
+            android:name=".recorder.RecorderService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+    </application>
+</manifest>

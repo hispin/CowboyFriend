@@ -101,6 +101,8 @@
     <!-- Cattle tour: filter chips, cows counter and the empty list message -->
     <string name="filter_all">הכל</string>
     <string name="filter_calves">עגלים</string>
+    <string name="filter_male_calves">עגלים זכרים</string>
+    <string name="filter_female_calves">עגלות</string>
     <string name="filter_calves_not_seen">עגלים שלא נראו היום</string>
     <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
     <string name="filter_groups">קבוצות</string>
@@ -465,7 +467,7 @@
     <string name="event_kind_calving_hint">עגל חי, עגל מת או הפלה</string>
     <string name="calving_choice_title">המלטה של %1$s</string>
     <string name="calving_choice_alive">עגל חי</string>
-    <string name="calving_choice_alive_hint">פותח את מסך הפרה החדשה עם האם כבר נבחרת</string>
+    <string name="calving_choice_alive_hint">פותח את מסך ההמלטה, ומוסיפים בו את העגל</string>
     <string name="calving_choice_dead">עגל שנולד מת</string>
     <string name="calving_choice_dead_hint">נרשם כהמלטה בלי עגל</string>
     <string name="calving_choice_aborted">הפלה</string>
@@ -494,6 +496,8 @@
     <!-- הפלוס הצף הקטן של הרשימה ושתי האפשרויות שלו -->
     <string name="fab_add">הוספה לעדר</string>
     <string name="fab_calving">המלטה</string>
+    <string name="fab_add_group">הוסף קבוצה</string>
+    <string name="group_empty_menu">אין קבוצות. מוסיפים ב־+</string>
     <string name="fab_add_animal">הוסף פרה</string>
     <!-- הרשימה הקצרה "אירועים וטיפולים אחרונים" בחלון העריכה (היא החליפה את תגיות בעיות הבריאות) -->
     <string name="edit_section_recent">אירועים וטיפולים אחרונים</string>
@@ -553,10 +557,7 @@
     <string name="add_health_label">בעיות בריאות ידועות</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
     <string name="action_weaned">נגמל</string>
-    <string name="action_weaned_hint">העגל לא יונק יותר: נקבה הופכת לעגלת גידול וזכר לעגל רביה</string>
-    <string name="weaned_confirm_title">העגל נגמל?</string>
-    <string name="weaned_confirm_message">העגל (%1$s) נגמל ולא יונק יותר? נקבה הופכת לעגלת גידול וזכר לעגל רביה, והאמא תפסיק להיות מסומנת כמניקה.</string>
-    <string name="weaned_confirm_yes">נגמל</string>
+    <string name="action_weaned_hint">העגל לא יונק יותר; בוחרים מה הלאה</string>
     <string name="weaned_saved">העגל סומן כנגמל</string>
     <!-- undo a weaning (a mistake, or a test): the animal is a calf again and its mother is nursing again -->
     <string name="action_unweaned">בטל גמילה</string>
@@ -769,9 +770,8 @@
     <string name="group_label">קבוצה</string>
     <string name="group_none">ללא קבוצה</string>
     <string name="group_unknown">קבוצה לא ידועה</string>
-    <string name="group_empty_hint">עוד אין קבוצות. יוצרים קבוצה בכפתור \"קבוצות\" שברשימה.</string>
+    <string name="group_empty_hint">עוד אין קבוצות. יוצרים קבוצה בכפתור + שברשימה.</string>
     <string name="group_follow">לפי הקבוצה (%1$s)</string>
-    <string name="group_new">+ קבוצה חדשה</string>
     <string name="group_new_title">קבוצה חדשה</string>
     <string name="group_edit_title">עריכת קבוצה</string>
     <string name="group_name_label">שם הקבוצה</string>
@@ -784,22 +784,20 @@
     <string name="group_kind_treatment">בטיפול</string>
     <!-- the button of a small menu of choices: what is chosen, with an arrow -->
     <string name="choice_menu">%1$s ▾</string>
-    <string name="group_pasture_pick">בחר שטח מרעה</string>
     <string name="group_color_label">צבע</string>
     <string name="group_search_hint">חיפוש לפי מספר</string>
     <!-- adding animals by number, the line of the chosen ones, and leaving without a save -->
-    <string name="group_chosen">נבחרו (%1$d)</string>
+    <string name="group_chosen">בקבוצה (%1$d)</string>
     <string name="group_all_chosen">כולן כבר נבחרו</string>
     <string name="group_leave_title">לצאת בלי לשמור?</string>
     <string name="group_leave_message">השינויים בקבוצה עוד לא נשמרו.</string>
     <string name="group_leave_yes">צא</string>
     <string name="group_leave_no">המשך עריכה</string>
-    <string name="group_free">לבחירה (%1$d)</string>
     <string name="group_pick_add">הוסף %1$s</string>
     <string name="group_pick_remove">הסר %1$s</string>
     <string name="group_add_all">+ הוסף הכל (%1$d)</string>
     <string name="group_found_chosen">כבר נבחרה</string>
-    <string name="group_none_chosen">עוד לא נבחרו</string>
+    <string name="group_none_chosen">עדיין אין בה חיות. מוסיפים ב־+</string>
     <string name="group_animal_in">בקבוצה: %1$s</string>
     <string name="group_save">שמירה (%1$d)</string>
     <string name="group_confirm_title">לשמור את השינויים?</string>
@@ -819,7 +817,7 @@
     <string name="group_calves_yes">כן, להעביר</string>
     <string name="group_calves_no">לא</string>
     <string name="group_count">%1$d חיות</string>
-    <string name="group_strip">%1$s  ‹</string>
+    <string name="group_strip_card">לכרטיס</string>
     <string name="group_line_apart">%1$s (בנפרד)</string>
     <string name="group_card_edit">עריכה והוספת חיות</string>
     <string name="group_card_no_pasture">בלי שטח מרעה</string>
@@ -831,11 +829,9 @@
     <string name="group_stat_problems">בעיות פתוחות</string>
     <string name="group_stat_pregnant">הריוניות</string>
     <!-- the actions on a whole group, and their undo -->
-    <string name="group_move_pasture">העבר שטח</string>
     <string name="group_move_pasture_title">לאן להעביר את %1$s?</string>
     <string name="group_move_yes">העבר</string>
     <string name="group_apart_check">להעביר גם את החריגות (%1$d)</string>
-    <string name="group_merge">לקבוצה אחרת</string>
     <string name="group_merge_title">להעביר את %1$s לקבוצה</string>
     <string name="group_merge_message">חיות שיעברו: %1$d</string>
     <string name="group_merge_remove">להסיר את הקבוצה שהתרוקנה</string>
@@ -853,7 +849,6 @@
     <string name="group_did_merge">%1$d חיות מ־%2$s אל %3$s</string>
     <string name="group_did_removed">הקבוצה %1$s הוסרה</string>
     <!-- a treatment of a group -->
-    <string name="group_treat">טיפול / חיסון לקבוצה</string>
     <string name="group_treat_title">מי מטופל? %1$s</string>
     <string name="group_treat_hint">כל החיות מסומנות. מסירים את מי שלא טופלה.</string>
     <string name="group_treat_all">סמן הכל</string>
@@ -906,4 +901,34 @@
     <string name="search_hint">חיפוש פרה לפי מספר</string>
     <string name="search_clear">ניקוי החיפוש</string>
     <string name="search_only">רק %1$s</string>
+    <string name="wean_title">גמילה: %1$s</string>
+    <string name="wean_change_title">שינוי ייעוד: %1$s</string>
+    <string name="wean_message">מה הלאה? האמא תפסיק להיות מסומנת כמניקה.</string>
+    <string name="wean_change_message">מה הייעוד עכשיו?</string>
+    <string name="wean_change">שינוי ייעוד</string>
+    <string name="wean_changed">הייעוד נשמר</string>
+    <string name="wean_raise">לגידול</string>
+    <string name="wean_breed">לרביה</string>
+    <string name="wean_sale">למכירה</string>
+    <string name="wean_fattening">לפיטום</string>
+    <string name="wean_raise_hint">עוברת לעגלות הגידול</string>
+    <string name="wean_breed_hint">עובר לעגלי הרביה</string>
+    <string name="wean_stays_hint">בעדר עם תג, עד היציאה</string>
+    <string name="group_type_regular">קבוצה רגילה</string>
+    <string name="group_replacement">עגלות תחלופה</string>
+    <string name="replacement_tag">מועמדת לתחלופה</string>
+    <string name="replacement_mother">אמא %1$s</string>
+    <string name="replacement_saved">עגלות התחלופה נשמרו</string>
+    <string name="replacement_empty">אין עגלות שלא נגמלו</string>
+    <string name="replacement_not_found">אין עגלה כזו</string>
+    <string name="group_chosen_new">בקבוצה החדשה (%1$d)</string>
+    <string name="group_add_title">הוספת חיות לקבוצה</string>
+    <string name="replacement_chosen">ברשימת התחלופה (%1$d)</string>
+    <string name="replacement_add_title">הוספת עגלות לתחלופה</string>
+    <string name="group_column">%1$s (%2$d)</string>
+    <string name="group_all_herd">כל העדר</string>
+    <string name="group_from_group">מקבוצה: %1$s</string>
+    <string name="group_filter_question">אילו חיות להציג?</string>
+    <string name="group_pasture_short">מרעה</string>
+    <string name="replacement_free">לא נגמלו (%1$d)</string>
 </resources>

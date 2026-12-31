@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.animalform.CalvingDialogFragment
 import com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment.Companion.openCard
 import com.israel.cowboyfriend.classes.Calving
 import com.israel.cowboyfriend.classes.CalvingOutcome
 import com.israel.cowboyfriend.classes.Cow
+import com.israel.cowboyfriend.classes.Mom
 import com.israel.cowboyfriend.classes.WeighingKind
 import com.israel.cowboyfriend.classes.Weighings
 import java.text.SimpleDateFormat
@@ -49,10 +51,27 @@ class LambingCardDialogFragment : EweFormDialogFragment() {
         bindHeader(view, getString(if (lambing.aborted) R.string.lambing_card_abortion else R.string.lambing_card_title, day))
         drawLines(view, lambing)
         drawLambs(view, calving, lambing.lambs, flock)
+        bindAddCalf(view, ewe, calving, flock)
         view.findViewById<View>(R.id.btnEweItemEdit).setOnClickListener { openEweForm(ewe, LambingEditDialogFragment.of(calving)) }
         view.findViewById<View>(R.id.btnEweItemDelete).apply {
             visibility = if (model().records.canDelete()) View.VISIBLE else View.GONE
             setOnClickListener { LambingDelete(requireActivity(), model()).ask(ewe, calving) }
+        }
+    }
+
+    //cattle: a calving takes one calf. one that has none (it was removed) gets it here, with the screen of the calf, with its photo and its voice. it is
+    //born on the day of this calving, so it joins it; after the save this card is seen again
+    private fun bindAddCalf(view: View, mother: Mom, calving: Calving, flock: List<Cow>) {
+        val button = view.findViewById<View>(R.id.btnLambingAddCalf)
+        val motherId = mother.id
+        val shown = resources.getBoolean(R.bool.card_calving_single) && calving.outcome == CalvingOutcome.ALIVE && calving.calvedAt > 0 &&
+            !CalfLambingDialogFragment.hasCalf(calving, flock)
+        button.visibility = if (shown && motherId != null) View.VISIBLE else View.GONE
+        button.setOnClickListener {
+            val manager = requireActivity().supportFragmentManager
+            //a second tap while the screen opens does not open another one
+            if (manager.isStateSaved || manager.findFragmentByTag(CALF_TAG) != null) return@setOnClickListener
+            CalvingDialogFragment.newInstance(motherId, calving).show(manager, CALF_TAG)
         }
     }
 
@@ -108,7 +127,7 @@ class LambingCardDialogFragment : EweFormDialogFragment() {
         view.findViewById<View>(R.id.tvLambingLambsTitle).visibility = if (aborted) View.GONE else View.VISIBLE
         lambs.forEach { lamb ->
             val row = layoutInflater.inflate(R.layout.item_ewe_other, list, false)
-            row.findViewById<TextView>(R.id.tvEweOtherDay).text = if (lamb.number != null) EweName.of(lamb) else getString(R.string.lamb_no_number)
+            row.findViewById<TextView>(R.id.tvEweOtherDay).text = EweName.inList(requireContext(), lamb)
             row.findViewById<TextView>(R.id.tvEweOtherText).text = lambText(lamb)
             row.setOnClickListener { openCard(lamb) }
             list.addView(row)
@@ -116,7 +135,9 @@ class LambingCardDialogFragment : EweFormDialogFragment() {
         val missing = born - lambs.size
         view.findViewById<TextView>(R.id.tvLambingNotListed).apply {
             visibility = if (!aborted && missing > 0) View.VISIBLE else View.GONE
-            if (missing > 0) text = resources.getQuantityString(R.plurals.lambing_card_not_listed, missing, missing)
+            //born dead: it is not "missing from the list", there was never an animal for it
+            val why = if (calving.outcome == CalvingOutcome.DEAD) R.plurals.lambing_card_born_dead else R.plurals.lambing_card_not_listed
+            if (missing > 0) text = resources.getQuantityString(why, missing, missing)
         }
     }
 
@@ -128,6 +149,8 @@ class LambingCardDialogFragment : EweFormDialogFragment() {
     ).joinToString(" · ")
 
     companion object {
+        private const val CALF_TAG = "CalvingDialogFragment"
+
         /** the card of this lambing */
         fun of(calving: Calving) = LambingCardDialogFragment().apply { arguments = Bundle().also { LambingKey.put(it, calving) } }
     }

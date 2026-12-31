@@ -127,7 +127,7 @@ class GroupHistoryDialogFragment : DialogFragment() {
         }.onFailure { Log.w("Groups", "the numbers of the animals were not read", it) }
     }
 
-    private fun numberOf(id: Int): String? = model.weighings.cowOf(id)?.let { CowLabels.cowIdLabel(it) } ?: state.numbers[id]
+    private fun numberOf(id: Int): String? = model.weighings.cowOf(id)?.let { CowLabels.cowIdLabel(requireContext(), it) } ?: state.numbers[id]
 
     private fun status(view: View, messageRes: Int?) {
         view.findViewById<TextView>(R.id.tvGroupHistoryStatus).apply {

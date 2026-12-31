@@ -291,8 +291,16 @@ class AddAnimalDialogFragment : AnimalFormDialogFragment() {
 
     // ----- the save -----
 
-    //an added animal is not saved without its number
-    override val numberIsRequired: Boolean = true
+    //an added animal is not saved without its number, unless the app has unmarked animals: then it asks first
+    override val numberIsRequired: Boolean get() = !com.israel.cowboyfriend.UI.Unmarked.isOn(requireContext())
+
+    override fun beforeSave(save: () -> Unit) {
+        if (hasNumber()) return save()
+        com.israel.cowboyfriend.UI.groups.GroupDialogs.confirm(
+            requireContext(), getString(R.string.unmarked_save_title), getString(R.string.unmarked_save_message),
+            getString(R.string.unmarked_save_yes), getString(R.string.lambing_gap_no)
+        ) { if (isAdded) save() }
+    }
 
     override fun createCow(imagePath: String?, common: Common): Cow? {
         val now = System.currentTimeMillis()

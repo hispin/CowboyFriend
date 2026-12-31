@@ -432,7 +432,7 @@ class CattleTourFragment : Fragment() {
         //the search bar: the list follows the number while it is typed, and the microphone starts the voice search
         searchBar = TourSearchBar(view, onTyped = { showTyped(it) }, onClear = { clearSearch() }, onMic = { startVoiceSearch() })
         //the small floating plus: two small choices that add to the herd, a calving (the mother is chosen first, or "unknown") and an added animal; they close
-        //when the list is scrolled or one is chosen. with the bool add_only_animal (the sheep app) the plus opens the added animal at once, without the choices
+        //when the list is scrolled or one is chosen. with the bool add_only_animal (the sheep app) there is no choice of a calving
         val addMenu = view.findViewById<View>(R.id.llAddMenu)
         val fabAdd = view.findViewById<View>(R.id.fabAdd)
         //a dark veil over the list while the choices are open, so they stand out from the cards; a tap on it closes them
@@ -443,8 +443,8 @@ class CattleTourFragment : Fragment() {
             fabAdd.animate().rotation(0f).setDuration(150).start()
         }
         fabAdd.setOnClickListener {
-            if (addMenu.visibility == View.VISIBLE || resources.getBoolean(R.bool.add_only_animal)) {
-                if (resources.getBoolean(R.bool.add_only_animal)) view.findViewById<View>(R.id.fabAddAnimal).performClick() else closeAddMenu()
+            if (addMenu.visibility == View.VISIBLE) {
+                closeAddMenu()
             } else {
                 addMenu.visibility = View.VISIBLE
                 addScrim.visibility = View.VISIBLE
@@ -486,7 +486,8 @@ class CattleTourFragment : Fragment() {
         refresh.setProgressBackgroundColorSchemeResource(R.color.ww_parchment_3)
         refresh.setOnChildScrollUpCallback { _, _ -> (if (gridMode) rcGrid else rcShowCows)?.canScrollVertically(-1) == true }
         refresh.setOnRefreshListener {
-            myCowsAdapter = null
+            //every card is filled again, but the cards themselves stay (making them all anew stopped the screen for a moment)
+            shownKeys = emptyList()
             getCowDetails { refresh.post { refresh.isRefreshing = false } }
         }
     }
@@ -568,7 +569,7 @@ class CattleTourFragment : Fragment() {
             hideSeenIds = allCows.filter { it.isCorpse || isSeenToday(it) }.mapNotNull { it.id }.toSet()
         }
         val hiddenIds = if (hideSeen) hideSeenIds.orEmpty() else emptySet()
-        val tiles = filtered.filter { it.id !in hiddenIds }.mapNotNull { com.israel.cowboyfriend.adapter.CowTileAdapter.Tile.of(it) }
+        val tiles = filtered.filter { it.id !in hiddenIds }.mapNotNull { com.israel.cowboyfriend.adapter.CowTileAdapter.Tile.of(it, noNumber = Unmarked.withYear(requireContext(), it)) }
         tileAdapter?.submitList(tiles)
         //the key stays on the screen all the time in the grid: when it came and went, the tiles below it jumped by a line, and a tap landed on another animal
         tvGridLegend?.visibility = if (gridMode) View.VISIBLE else View.GONE
@@ -909,7 +910,7 @@ class CattleTourFragment : Fragment() {
 
         val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_comment, null, false)
         content.findViewById<TextView>(R.id.tvCommentTitle).text =
-            getString(R.string.comment_title) + " " + getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+            getString(R.string.comment_title) + " " + com.israel.cowboyfriend.global.CowLabels.cowSignLabel(requireContext(), cow)
         content.findViewById<TextView>(R.id.tvCommentText).text = comment
         //in landscape the screen is short: the comment plate gets a limited height and scrolls, the close button stays visible
         if (DialogSizing.isLandscape(ctx)) {
@@ -1108,7 +1109,7 @@ class CattleTourFragment : Fragment() {
         val labelColor = ContextCompat.getColor(ctx, if (withMom) R.color.ww_brass_light else R.color.ww_saddle_dark)
         withLabel.text = if (mom != null) {
             //the year of birth smaller, in the color of the label, like the mothers are written everywhere
-            CowLabels.styleMomYear(getString(R.string.with_mom_choice, CowLabels.cowIdLabel(mom)), labelColor)
+            CowLabels.styleMomYear(getString(R.string.with_mom_choice, CowLabels.cowIdLabel(requireContext(), mom)), labelColor)
         } else getString(R.string.status_with_mom)
         //the row of the state now is dark with a colored button; the other one is sand. nothing is see-through, so the tiles under the choice do not mix with it
         styleChoiceRow(withLabel, content.findViewById(R.id.fabWithMom), withMom, R.color.ww_turquoise)
@@ -1300,9 +1301,9 @@ class CattleTourFragment : Fragment() {
         //the names of the cow types in the current language (the list of the spinner); the saved type is by position
         val types = resources.getStringArray(R.array.cow_type)
 
-        val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_cow_edit, null, false)
+        val content = com.israel.cowboyfriend.UI.helper.KeyboardKeys.follow(LayoutInflater.from(ctx).inflate(R.layout.dialog_cow_edit, null, false))
         content.findViewById<TextView>(R.id.tvEditTitle).text =
-            getString(R.string.edit_cow_title) + " " + getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+            getString(R.string.edit_cow_title) + " " + com.israel.cowboyfriend.global.CowLabels.cowSignLabel(requireContext(), cow)
 
         val numberField = EditNumberField(content, cow) //the number of the animal can be fixed here
         val cbSeen = content.findViewById<android.widget.CheckBox>(R.id.cbEditSeen)
@@ -1385,7 +1386,7 @@ class CattleTourFragment : Fragment() {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
                 val isCalf = pos == CowLabels.TYPE_CALF
                 llWithMom.visibility = if (isCalf) View.VISIBLE else View.GONE
-                llEarTag.visibility = if (isCalf) View.VISIBLE else View.GONE
+                llEarTag.visibility = if (isCalf && resources.getBoolean(R.bool.has_ear_tag)) View.VISIBLE else View.GONE
                 //the number of calvings follows the type: a first-cow and a cow have it
                 val hasCalvings = CowLabels.isFemaleBreeder(pos)
                 llCalvings.visibility = if (hasCalvings) View.VISIBLE else View.GONE
@@ -1473,7 +1474,7 @@ class CattleTourFragment : Fragment() {
             val confirm = LayoutInflater.from(ctx).inflate(R.layout.dialog_confirm, null, false)
             confirm.findViewById<TextView>(R.id.tvConfirmTitle).setText(R.string.delete_cow_confirm_title)
             confirm.findViewById<TextView>(R.id.tvConfirmMessage).text =
-                getString(R.string.delete_cow_confirm_message, getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow)))
+                getString(R.string.delete_cow_confirm_message, com.israel.cowboyfriend.global.CowLabels.cowSignLabel(requireContext(), cow))
             confirm.findViewById<TextView>(R.id.btnConfirmYes).setText(R.string.delete_cow_confirm_yes)
             confirm.findViewById<TextView>(R.id.btnConfirmNo).setText(R.string.voice_cancel)
             val confirmDialog = newAppDialog(ctx, confirm, 0.9f, null)
@@ -1558,7 +1559,7 @@ class CattleTourFragment : Fragment() {
         val cowId = cow.id ?: return
         val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_calving_dead, null, false)
         content.findViewById<TextView>(R.id.tvCalvingDeadMessage).text =
-            getString(R.string.calving_dead_message, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+            getString(R.string.calving_dead_message, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(requireContext(), cow))
 
         //one chip for every level of the difficulty (the same chip as the new cow screen); the chosen one is rust
         var difficulty = CalvingDifficulty.NONE
@@ -1607,7 +1608,7 @@ class CattleTourFragment : Fragment() {
         if (cow.healthIssues.isEmpty()) return
         val content = LayoutInflater.from(ctx).inflate(R.layout.dialog_health, null, false)
         content.findViewById<TextView>(R.id.tvHealthTitle).text =
-            getString(R.string.health_dialog_title) + " " + getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+            getString(R.string.health_dialog_title) + " " + com.israel.cowboyfriend.global.CowLabels.cowSignLabel(requireContext(), cow)
 
         val list = content.findViewById<com.google.android.material.chip.ChipGroup>(R.id.cgHealthList)
         for (label in HealthIssues.labels(ctx, cow.healthIssues)) {
@@ -1797,8 +1798,7 @@ class CattleTourFragment : Fragment() {
             rcShowCows?.setHasFixedSize(true)
             //smoother scrolling: more cards are kept ready off screen and cards that left the screen are reused (a card is a heavy layout, so drawing a new one
             //while scrolling made the list jump, especially when going down)
-            rcShowCows?.setItemViewCacheSize(10)
-            rcShowCows?.recycledViewPool?.setMaxRecycledViews(0, 24)
+            rcShowCows?.let { com.israel.cowboyfriend.adapter.CardPool.prepare(it) }
             shownKeys = cows.orEmpty().map { it.id to it.displayKey() }
 
             //no dividing line: every cow is its own card with margins around it

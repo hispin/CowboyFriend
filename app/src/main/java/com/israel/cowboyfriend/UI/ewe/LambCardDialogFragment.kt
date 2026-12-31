@@ -12,6 +12,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.AnimalCardScreen
+import com.israel.cowboyfriend.UI.events.WeighingDialogFragment
 import com.israel.cowboyfriend.UI.events.WeighingHistoryDialogFragment
 import com.israel.cowboyfriend.UI.ewe.EweFormDialogFragment.Companion.openEweForm
 import com.israel.cowboyfriend.classes.Calf
@@ -47,7 +48,7 @@ class LambCardDialogFragment : DialogFragment() {
             visibility = View.VISIBLE
             setOnClickListener { open(EweDetailsDialogFragment()) }
         }
-        view.findViewById<View>(R.id.btnLambAddWeighing).setOnClickListener { open(LambWeighingDialogFragment()) }
+        view.findViewById<View>(R.id.btnLambAddWeighing).setOnClickListener { addWeighing() }
         view.findViewById<View>(R.id.btnLambWean).setOnClickListener { (lamb() as? Calf)?.let { askWean(it) } }
         view.findViewById<View>(R.id.btnLambAddTreatment).setOnClickListener { open(EweTreatmentDialogFragment()) }
         view.findViewById<View>(R.id.btnLambAddEvent).setOnClickListener { open(EweEventDialogFragment()) }
@@ -78,6 +79,12 @@ class LambCardDialogFragment : DialogFragment() {
         lamb()?.let { openEweForm(it, form) }
     }
 
+    //where weighing is common (card_has_weighing) it is the weighing window of the app, with voice and the weighings so far; else the form of the card
+    private fun addWeighing() {
+        if (!resources.getBoolean(R.bool.card_has_weighing)) return open(LambWeighingDialogFragment())
+        lamb()?.let { openWeighingWindow(it) }
+    }
+
     // ----- what is shown -----
 
     private fun draw() {
@@ -91,17 +98,20 @@ class LambCardDialogFragment : DialogFragment() {
         }
         val mother = MotherNames.momOf(lamb, flock) as? Mom
         //a female that was weaned here is named by her new stage ("young ewe"), so the change is seen
-        val name = if (lamb is Mom) CowLabels.typeLabel(requireContext(), lamb.cowType) + " " + EweName.of(lamb) else EweName.title(requireContext(), lamb)
+        val name = if (lamb is Mom) EweName.withStage(requireContext(), lamb) else EweName.title(requireContext(), lamb)
         view.findViewById<TextView>(R.id.tvEweFormTitle).text = CowLabels.styleMomYear(name, color(R.color.ww_parchment_2))
         val group = model.groups.groups.value?.firstOrNull { it.id == lamb.groupId }?.let { getString(R.string.ewe_group, it.name) }
         val government = lamb.electronicTag?.trim()?.takeIf { it.isNotEmpty() }?.let { getString(R.string.ewe_government, it) }
         view.findViewById<TextView>(R.id.tvEweFormSubtitle).text = listOfNotNull(LambText.sexAndAge(requireContext(), lamb), government, group).joinToString("\n") //the group on a line of its own, like in the card of a ewe
         drawState(view.findViewById(R.id.tvLambState), lamb, mother)
         drawMother(view, lamb, mother, flock)
+        //a lamb that is not marked gets its number in its details
+        com.israel.cowboyfriend.UI.Unmarked.bindAdd(view, lamb) { open(EweDetailsDialogFragment()) }
         drawGrowth(view, lamb)
         view.findViewById<View>(R.id.llLambAdd).visibility = if (lamb.isCorpse) View.GONE else View.VISIBLE
         view.findViewById<View>(R.id.btnLambWean).visibility = if (lamb is Calf && !lamb.isWeaned()) View.VISIBLE else View.GONE
         drawEvents(view, lamb, mother)
+        CardSeen.bind(view, lamb, model, requireActivity())
         val comment = lamb.comment?.trim().orEmpty()
         view.findViewById<TextView>(R.id.btnLambNote).apply {
             //"has a note" when there is one, like the tag of the list
@@ -124,11 +134,18 @@ class LambCardDialogFragment : DialogFragment() {
         val text = when {
             lamb.isCorpse -> getString(if (female) R.string.ewe_state_dead else R.string.lamb_dead)
             isGrownRam(lamb) -> null
-            weanedAt != null -> getString(if (female) R.string.lamb_weaned_female else R.string.lamb_weaned, fullDay.format(Date(weanedAt)))
+            //with what it is for, when it stayed young
+            weanedAt != null -> listOfNotNull(
+                getString(if (female) R.string.lamb_weaned_female else R.string.lamb_weaned, fullDay.format(Date(weanedAt))),
+                com.israel.cowboyfriend.classes.WeanedFor.labelRes(lamb)?.let { getString(it) }
+            ).joinToString(" · ")
             !nursing -> null
             //without a living mother in the list it is not known that it nurses, only that nobody recorded a weaning
             mother == null || mother.isCorpse -> getString(if (female) R.string.lamb_not_weaned_female else R.string.lamb_not_weaned)
             else -> getString(if (female) R.string.lamb_nursing_female else R.string.lamb_nursing)
+        }?.let { state ->
+            //a replacement heifer says so next to its state
+            if (com.israel.cowboyfriend.classes.Replacement.isCandidate(lamb)) "$state · ${getString(R.string.replacement_tag)}" else state
         }
         tag.visibility = if (text == null) View.GONE else View.VISIBLE
         tag.text = text
@@ -150,7 +167,7 @@ class LambCardDialogFragment : DialogFragment() {
         val siblings = if (isGrownRam(lamb)) emptyList() else LambCard.siblings(lamb, mother, flock)
         view.findViewById<TextView>(R.id.tvLambSiblings).apply {
             visibility = if (siblings.isEmpty()) View.GONE else View.VISIBLE
-            text = getString(R.string.lamb_siblings, siblings.joinToString(", ") { if (it.number == null) getString(R.string.lamb_no_number) else EweName.of(it) })
+            text = getString(R.string.lamb_siblings, siblings.joinToString(", ") { EweName.inList(requireContext(), it) })
         }
     }
 
@@ -188,24 +205,7 @@ class LambCardDialogFragment : DialogFragment() {
 
     // ----- the weaning -----
 
-    private fun askWean(lamb: Calf) {
-        //the sex decides what it becomes: a young ewe or a young ram
-        if (CowLabels.genderIndex(lamb.gender) < 0) {
-            Toast.makeText(requireContext(), R.string.weaned_need_gender, Toast.LENGTH_LONG).show()
-            return
-        }
-        EwePicker.ask(
-            requireActivity(), model, getString(R.string.weaned_confirm_title), getString(R.string.weaned_confirm_message, EweName.of(lamb)),
-            getString(R.string.weaned_confirm_yes), serious = false
-        ) {
-            val context = requireActivity().applicationContext
-            lamb.weanedAt = System.currentTimeMillis()
-            model.dbUpdateCowDetails(lamb, WEANED_TYPE, object : CowRepositoryCB {
-                override fun onRequestResult(result: Int) =
-                    Toast.makeText(context, if (result == 1) R.string.weaned_saved else R.string.cow_save_failed, Toast.LENGTH_SHORT).show()
-            })
-        }
-    }
+    private fun askWean(lamb: Calf) = com.israel.cowboyfriend.UI.WeanChoice.wean(requireActivity(), model, lamb)
 
     private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
 
@@ -218,6 +218,14 @@ class LambCardDialogFragment : DialogFragment() {
             val manager = childFragmentManager
             if (manager.isStateSaved || manager.findFragmentByTag(WeighingHistoryDialogFragment.TAG) != null) return
             WeighingHistoryDialogFragment.newInstance(id).show(manager, WeighingHistoryDialogFragment.TAG)
+        }
+
+        /** the weighing window of the app (with voice), over the card of [animal] */
+        fun DialogFragment.openWeighingWindow(animal: Cow) {
+            val id = animal.id ?: return
+            val manager = requireActivity().supportFragmentManager
+            if (manager.isStateSaved || manager.findFragmentByTag(WeighingDialogFragment.TAG) != null) return
+            WeighingDialogFragment.newInstance(id).show(manager, WeighingDialogFragment.TAG)
         }
 
         /**

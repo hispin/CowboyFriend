@@ -7,8 +7,7 @@ import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
 
 /**
- * "Take back seen today" in the small window of a tile of the grid. an app turns it on with the bool grid_undo_seen (values/screens.xml): the sheep app does, and
- * in the cattle app the window stays as it was
+ * "Take back seen today" in the small window of a tile of the grid. an app turns it on with the bool grid_undo_seen (values/screens.xml)
  */
 object SeenUndo {
 

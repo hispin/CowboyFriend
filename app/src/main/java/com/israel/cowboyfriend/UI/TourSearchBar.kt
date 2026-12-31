@@ -2,7 +2,6 @@ package com.israel.cowboyfriend.UI
 
 import android.content.Context
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
@@ -13,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.helper.KeyboardKeys
 import com.israel.cowboyfriend.classes.NumberSearch
 
 /**
@@ -41,14 +41,11 @@ class TourSearchBar(root: View, private val onTyped: (String) -> Unit, private v
             }
         }
         only.setOnClickListener { showExact(!exactOnly) }
-        //the "search" key of the keyboard closes it and leaves the exact number (when there is one and also others)
-        field.setOnEditorActionListener { _, actionId, _ ->
-            (actionId == EditorInfo.IME_ACTION_SEARCH).also {
-                if (it) {
-                    hideKeyboard()
-                    if (only.isVisible && !exactOnly) showExact(true)
-                }
-            }
+        //the "done" key of the keyboard closes it and leaves the exact number (when there is one and also others)
+        KeyboardKeys.ownDone(field) {
+            hideKeyboard()
+            if (only.isVisible && !exactOnly) showExact(true)
+            false
         }
         clear.setOnClickListener {
             hideKeyboard()

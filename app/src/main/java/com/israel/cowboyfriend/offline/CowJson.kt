@@ -37,6 +37,8 @@ object CowJson {
         val mom = cow as? Mom
         put("with_mom", calf?.with_mom ?: JSONObject.NULL)
         put("weaned_at", cow.weanedAt ?: JSONObject.NULL)
+        put("weaned_for", cow.weanedFor ?: JSONObject.NULL)
+        put("candidate", cow.candidate ?: JSONObject.NULL)
         put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
         put("corpse", cow.isCorpse)
         put("num_of_calvings", mom?.num_of_calvings ?: JSONObject.NULL)
@@ -116,6 +118,8 @@ object CowJson {
             cow.calvingDifficulty = json.optInt("calving_difficulty", 0)
         }
         cow.weanedAt = json.longOrNull("weaned_at")
+        cow.weanedFor = json.stringOrNull("weaned_for")
+        cow.candidate = if (json.isNull("candidate")) null else json.optBoolean("candidate")
         if (cow is Mom) {
             cow.num_of_calvings = json.intOrNull("num_of_calvings")
             cow.lastCalvingAt = json.longOrNull("last_calving_at")

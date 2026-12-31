@@ -26,6 +26,97 @@
             android:paddingTop="4dp"
             android:paddingEnd="12dp">
 
+            <!-- only in the first lambing of the ewe (FirstLambing): her number and her breed, on a plate of their own -->
+            <LinearLayout
+                android:id="@+id/llFirstLambing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/shape_ewe_row"
+                android:orientation="vertical"
+                android:padding="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/lambing_first_title"
+                    android:textColor="@color/ww_ink"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Ewe.Label"
+                            android:labelFor="@id/etFirstLambingNumber"
+                            android:text="@string/lambing_first_number" />
+
+                        <EditText
+                            android:id="@+id/etFirstLambingNumber"
+                            style="@style/Ewe.Input"
+                            android:gravity="center"
+                            android:importantForAutofill="no"
+                            android:inputType="number"
+                            android:maxLength="9" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Ewe.Label"
+                            android:text="@string/add_breed_label" />
+
+                        <TextView
+                            android:id="@+id/tvFirstLambingBreed"
+                            style="@style/Ewe.Input"
+                            android:gravity="center" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- only for the breed "other": its name -->
+                <LinearLayout
+                    android:id="@+id/llFirstLambingBreedOther"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Ewe.Label"
+                        android:labelFor="@id/etFirstLambingBreedOther"
+                        android:text="@string/add_breed_other" />
+
+                    <EditText
+                        android:id="@+id/etFirstLambingBreedOther"
+                        style="@style/Ewe.Input"
+                        android:gravity="center"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLength="30" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Ewe.Empty.Form"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/lambing_first_hint" />
+            </LinearLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,17 +196,17 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLines="5"
                 android:minLines="2"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp" />
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp" />
 
             <TextView
                 android:id="@+id/btnLambingSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/ewe_save_height"
+                android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

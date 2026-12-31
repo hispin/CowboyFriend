@@ -39,7 +39,7 @@ class CalvingsListDialog(
     fun show() {
         val content = LayoutInflater.from(activity).inflate(R.layout.dialog_pick_list, null, false)
         content.findViewById<TextView>(R.id.tvPickTitle).text =
-            activity.getString(R.string.calvings_list_title, activity.getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(mother)))
+            activity.getString(R.string.calvings_list_title, com.israel.cowboyfriend.global.CowLabels.cowSignLabel(activity, mother))
         val list = content.findViewById<ViewGroup>(R.id.llPickList)
         val dialog = Dialog(activity).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -100,8 +100,7 @@ class CalvingsListDialog(
         if (calf == null) {
             addRow(list, R.drawable.ic_chip_cow, activity.getString(R.string.calving_row_calf_missing) + " · " + day, hint, null)
         } else {
-            val label = CowLabels.momLabel(calf.number, calf.created_at) ?: calf.number?.toString() ?: "-"
-            addRow(list, R.drawable.ic_chip_cow, activity.getString(R.string.calving_row_calf, CowLabels.momLabelForScreen(label)) + " · " + day, hint) {
+            addRow(list, R.drawable.ic_chip_cow, activity.getString(R.string.calving_row_calf, CowLabels.cowIdLabel(activity, calf)) + " · " + day, hint) {
                 dialog.dismiss()
                 onOpenCalf(calf)
             }

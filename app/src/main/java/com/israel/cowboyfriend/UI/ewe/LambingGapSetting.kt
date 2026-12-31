@@ -7,7 +7,7 @@ import android.widget.TextView
 import com.israel.cowboyfriend.R
 
 /**
- * The row of the settings (only in the sheep app, in its fragment_settings.xml) of the days between two lambings that are close enough for
+ * The row of the settings (in fragment_settings.xml) of the days between two calvings that are close enough for
  * a warning ([LambingGap]): minus, the days, plus. it binds itself, so the shared settings screen has nothing to do with it
  */
 class LambingGapSetting(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {

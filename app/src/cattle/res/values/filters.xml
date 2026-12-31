@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bar of the filters of the list, in the cattle app: the same order as in the sheep app (what is not here is as in src/main) -->
+<resources>
+    <!-- the cows are the first (at the right in Hebrew), and "all" is the last -->
+    <string name="filter_order" translatable="false">COWS,CALVES,GROUPS,BULLS,ALL</string>
+    <!-- the list opens with all the cows -->
+    <string name="filter_first" translatable="false">ALL_COWS</string>
+</resources>

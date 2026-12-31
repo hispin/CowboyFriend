@@ -14,6 +14,9 @@ object CowIssues {
     //a cow that was not seen for this many days needs attention (the same number as in the view cow_status)
     const val NOT_SEEN_DAYS = 14
 
+    //false in an app that does not use the ear tag (R.bool.has_ear_tag, set when the app opens): then a missing tag is not a problem
+    var earTagCounts = true
+
     private const val DAY_MILLIS = 86_400_000L
 
     /**
@@ -28,7 +31,7 @@ object CowIssues {
             val withMomAt = (cow as? Calf)?.with_mom
             val withMom = withMomAt != null && withMomAt == cow.last_seen_at
             if (!withMom) issues.add("calf_without_mom")
-            if (cow.isMarkedTag != true) issues.add("calf_without_tag")
+            if (earTagCounts && cow.isMarkedTag != true) issues.add("calf_without_tag")
         }
         //the mother of this calf was seen today and the calf was not (the flag is worked out when the list is loaded)
         if (cow.momSeenCalfNot) issues.add("calf_mom_seen")

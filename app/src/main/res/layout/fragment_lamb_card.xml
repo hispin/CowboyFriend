@@ -25,6 +25,11 @@
             android:paddingTop="12dp"
             android:paddingEnd="12dp">
 
+            <!-- "+ add a number", only for an animal without a number -->
+            <include layout="@layout/view_card_add_number" />
+
+            <include layout="@layout/view_card_seen" />
+
             <!-- its state now, and the note at the other end of the line -->
             <LinearLayout
                 android:layout_width="match_parent"

@@ -9,12 +9,9 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.UI.groups.GroupDialogs
 import com.israel.cowboyfriend.classes.CalvingDifficulty
 import com.israel.cowboyfriend.classes.Weighings
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.israel.cowboyfriend.viewmodel.AnimalDetails
 
 /**
  * The screen "new lambing" that opens from the card of a ewe (the second phone of the drawing). the ewe is already known. the number of the lambs (1 to 4)
@@ -28,6 +25,8 @@ class LambingDialogFragment : EweFormDialogFragment() {
     private var milk: Int? = null
     private val rows = ArrayList<LambRow>()
     private val place = EwePlaceField(this)
+    //the number and the breed of the ewe, shown only in her first lambing
+    private var firstLambing: FirstLambing? = null
 
     //the line of one lamb
     private class LambRow(val root: View) {
@@ -50,6 +49,12 @@ class LambingDialogFragment : EweFormDialogFragment() {
         bindForm(view, R.string.lambing_title, savedInstanceState)
 
         place.bind(view, savedInstanceState)
+        firstLambing = FirstLambing(view, ewe(), savedInstanceState).also { first ->
+            first.breed.onTap { names, picked ->
+                hideKeyboard()
+                EwePicker.show(requireActivity(), model(), getString(R.string.add_breed_label), names.mapIndexed { index, name -> EwePicker.Row(name) { picked(index) } })
+            }
+        }
         view.findViewById<View>(R.id.btnLambingSave).setOnClickListener { save() }
 
         buildRows(view.findViewById(R.id.llLambs), savedInstanceState)
@@ -72,6 +77,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
         outState.putInt(STATE_DIFFICULTY, difficulty)
         outState.putInt(STATE_MILK, milk ?: 0)
         place.save(outState)
+        firstLambing?.save(outState)
         rows.forEachIndexed { index, row ->
             val entry = row.entry()
             outState.putBundle(STATE_LAMB + index, Bundle().apply {
@@ -85,6 +91,7 @@ class LambingDialogFragment : EweFormDialogFragment() {
 
     override fun onDestroyView() {
         place.stop()
+        firstLambing = null
         super.onDestroyView()
     }
 
@@ -109,13 +116,6 @@ class LambingDialogFragment : EweFormDialogFragment() {
             choice(row.sexes, listOf(getString(R.string.ewe_male), getString(R.string.ewe_female)), row.sex ?: -1) { row.sex = it }
             row.dead.setOnCheckedChangeListener { _, _ -> showDead(row) }
             showDead(row)
-            //"next" of the keyboard: the number, the weight, and the number of the next lamb
-            row.number.setOnEditorActionListener { _, _, _ -> row.weight.requestFocus() }
-            row.weight.setOnEditorActionListener { _, _, _ ->
-                val next = rows.getOrNull(index + 1)?.takeIf { index + 1 < count }
-                if (next == null) hideKeyboard() else (if (next.dead.isChecked) next.weight else next.number).requestFocus()
-                true
-            }
         }
         showRows()
     }
@@ -137,38 +137,45 @@ class LambingDialogFragment : EweFormDialogFragment() {
             showProblem(rows[index], index, problem)
             return
         }
-        //a lambing close to another lambing of the ewe is most probably a mistake: a warning, and the user can save anyway
-        if (!gapChecked) {
-            val near = ewe()?.let { LambingGap.nearLambing(it, day, LambingGap.days(requireContext())) }
-            if (near != null) {
-                askGap(near)
-                return
-            }
+        val ewe = ewe()
+        val details = ewe?.let { firstLambing?.details(it) }
+        if (ewe == null || details == null) return checkAndRecord(lambing, null)
+        //a number can be fixed but not taken away
+        if (details.number == null && ewe.number != null) {
+            Toast.makeText(requireContext(), R.string.details_number_missing, Toast.LENGTH_SHORT).show()
+            firstLambing?.number?.requestFocus()
+            return
         }
+        val twin = NumberTwin.of(ewe, details.number, ewe.created_at, model().cowsDetails.orEmpty()) ?: return checkAndRecord(lambing, details)
+        hideKeyboard()
+        EwePicker.ask(
+            requireActivity(), model(), getString(R.string.details_twice_title), getString(R.string.details_twice_message, EweName.title(requireContext(), twin)),
+            getString(R.string.details_twice_yes), serious = false
+        ) { if (isAdded) checkAndRecord(lambing, details) }
+    }
+
+    private fun checkAndRecord(lambing: NewLambing, details: AnimalDetails?) {
+        //a lambing close to another one, or of a ewe that is not recorded as pregnant, may be a mistake: a warning, and the user can save anyway
+        val ewe = ewe()
+        if (ewe == null) record(lambing, details) else GapWarning.checkCalving(requireContext(), ewe, day) { record(lambing, details) }
+    }
+
+    private fun record(lambing: NewLambing, details: AnimalDetails?) {
+        val view = view ?: return
         //one tap saves one lambing
         val button = view.findViewById<View>(R.id.btnLambingSave)
         button.isEnabled = false
         hideKeyboard()
-        if (!LambingSaver.save(model(), eweId, lambing, deadLambs(lambing))) {
+        //the details of the ewe before the lambing, so the lambs get her new number
+        val ewe = ewe()
+        val detailsSaved = details == null || (ewe != null && model().records.saveDetails(ewe, details, model().cowsDetails.orEmpty()))
+        if (!detailsSaved || !LambingSaver.save(model(), eweId, lambing, deadLambs(lambing))) {
             button.isEnabled = true
             Toast.makeText(requireContext(), R.string.history_save_failed, Toast.LENGTH_LONG).show()
             return
         }
         Toast.makeText(requireContext(), R.string.lambing_saved, Toast.LENGTH_SHORT).show()
         dismiss()
-    }
-
-    //the warning of a lambing that is too close to another one: "save anyway" saves, "back" leaves the form as it is
-    private fun askGap(near: Long) {
-        val context = requireContext()
-        val date = SimpleDateFormat("dd/MM/yy", Locale.US).format(Date(near))
-        val between = LambingGap.daysBetween(near, day).toInt()
-        //"0 days" reads badly: a lambing on the same day says so
-        val message = if (between == 0) getString(R.string.lambing_gap_same_day, date) else getString(R.string.lambing_gap_message, date, between, LambingGap.days(context))
-        GroupDialogs.confirm(context, getString(R.string.lambing_gap_title), message, getString(R.string.lambing_gap_yes), getString(R.string.lambing_gap_no)) {
-            gapChecked = true
-            save()
-        }
     }
 
     private fun showProblem(row: LambRow, index: Int, problem: NewLambing.Problem) {
@@ -192,9 +199,6 @@ class LambingDialogFragment : EweFormDialogFragment() {
         val weight = lamb.weightValue?.let { getString(R.string.lambing_kg, Weighings.kgText(it)) }
         listOfNotNull(sex, weight).joinToString(" ").ifEmpty { null }
     }.joinToString(", ")
-
-    //true after the user chose to save a lambing that is close to another one
-    private var gapChecked = false
 
     companion object {
         //the place of a male in the answers, the same as in CowLabels.genderIndex

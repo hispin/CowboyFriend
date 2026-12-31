@@ -34,7 +34,7 @@ class TreatmentForm(
     forEvent: Event? = null
 ) {
 
-    private val content: View = LayoutInflater.from(activity).inflate(R.layout.dialog_treatment_form, null, false)
+    private val content: View = com.israel.cowboyfriend.UI.helper.KeyboardKeys.follow(LayoutInflater.from(activity).inflate(R.layout.dialog_treatment_form, null, false))
     private val prefs = activity.getSharedPreferences(SHARED_PREF_FILE_NAME, Context.MODE_PRIVATE)
     private val etProduct: EditText = content.findViewById(R.id.etTreatmentProduct)
     private val dayFormat = SimpleDateFormat("dd/MM/yyyy", Locale.US)

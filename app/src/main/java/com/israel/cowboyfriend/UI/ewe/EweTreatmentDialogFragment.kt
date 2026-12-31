@@ -35,6 +35,7 @@ class EweTreatmentDialogFragment : EweFormDialogFragment() {
     //the place in [PLACES], -1 when it was not chosen
     private var place = -1
     private val chosenEvents = LinkedHashSet<String>()
+    private val dictation = CardDictation(this)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_ewe_treatment, container, false)
@@ -58,7 +59,15 @@ class EweTreatmentDialogFragment : EweFormDialogFragment() {
         bindNextDose(view)
         bindProblems(view.findViewById(R.id.llEweTreatmentProblems))
         view.findViewById<View>(R.id.btnEweTreatmentSave).setOnClickListener { save(view, it) }
+        bindVoice(view)
         return view
+    }
+
+    //every text of the form can be said (work in the field)
+    private fun bindVoice(view: View) {
+        dictation.button(view.findViewById(R.id.etEweTreatmentProduct), short = true, prompt = getString(R.string.ewe_treatment_product))
+        dictation.button(view.findViewById(R.id.etEweTreatmentDose), short = true, prompt = getString(R.string.ewe_treatment_dose))
+        dictation.button(view.findViewById(R.id.etEweTreatmentNote), short = false)
     }
 
     //a rotation of the phone keeps what was entered (the fields keep their texts by themselves)

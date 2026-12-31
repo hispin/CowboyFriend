@@ -12,8 +12,10 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.chip.ChipGroup
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.AnimalCardScreen
+import com.israel.cowboyfriend.UI.events.CowEventDialogs
 import com.israel.cowboyfriend.UI.ewe.EweFormDialogFragment.Companion.openEweForm
 import com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment.Companion.openCard
+import com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment.Companion.openWeighingWindow
 import com.israel.cowboyfriend.UI.ewe.LambCardDialogFragment.Companion.openWeighings
 import com.israel.cowboyfriend.classes.CalvingOutcome
 import com.israel.cowboyfriend.classes.Cow
@@ -32,6 +34,11 @@ import java.util.Locale
  */
 class EweCardDialogFragment : DialogFragment() {
 
+    //a field that is made with the screen, so it can ask for the microphone
+    private val dictation = CardDictation(this)
+    //when a calving was asked for from this card, 0 when none
+    private var calvingAskedAt = 0L
+
     private lateinit var model: MyViewModelSupbase
 
     private val fullDay = SimpleDateFormat("dd/MM/yy", Locale.US)
@@ -44,12 +51,14 @@ class EweCardDialogFragment : DialogFragment() {
         view.findViewById<View>(R.id.btnEweClose).setOnClickListener { dismiss() }
         view.findViewById<View>(R.id.btnEweEdit).setOnClickListener { open(EweDetailsDialogFragment()) }
         //the ewe is already known in what opens from the buttons, and a save comes back here
-        view.findViewById<View>(R.id.btnEweAddLambing).setOnClickListener { open(LambingDialogFragment()) }
+        view.findViewById<View>(R.id.btnEweAddLambing).setOnClickListener { addLambing() }
         view.findViewById<View>(R.id.btnEweAddCheck).setOnClickListener { open(EweCheckDialogFragment()) }
         view.findViewById<View>(R.id.btnEweAddTreatment).setOnClickListener { open(EweTreatmentDialogFragment()) }
         view.findViewById<View>(R.id.btnEweAddEvent).setOnClickListener { open(EweEventDialogFragment()) }
         view.findViewById<View>(R.id.btnEweNote).setOnClickListener { open(EweNoteDialogFragment()) }
         view.findViewById<View>(R.id.btnEweMore).setOnClickListener { ewe()?.let { EweMoreMenu(this, model).show(it) } }
+        if (resources.getBoolean(R.bool.card_has_weighing)) showWeighingButton(view)
+        calvingAskedAt = savedInstanceState?.getLong(STATE_CALVING_ASKED) ?: 0L
         return view
     }
 
@@ -76,6 +85,48 @@ class EweCardDialogFragment : DialogFragment() {
         ewe()?.let { openEweForm(it, form) }
     }
 
+    //one calf: live, dead or aborted is asked first, and a live one has the screen of the calf (with its photo and voice). more lambs: the screen of a lambing
+    private fun addLambing() {
+        if (!resources.getBoolean(R.bool.card_calving_single)) return open(LambingDialogFragment())
+        val ewe = ewe() ?: return
+        calvingAskedAt = System.currentTimeMillis()
+        CowEventDialogs(requireActivity(), model, dictate = { field -> dictation.into(field) }).showCalvingChoice(ewe)
+    }
+
+    //after the calving that was asked for here is saved, its card opens (to see it, and to add to it)
+    private fun openNewCalving(ewe: Mom) {
+        if (calvingAskedAt == 0L) return
+        //cattle, a live calf: the screen of the calving is open, and it opens the card itself
+        if (requireActivity().supportFragmentManager.findFragmentByTag(CalfLambingDialogFragment.TAG) != null) {
+            calvingAskedAt = 0L
+            return
+        }
+        val saved = ewe.calvings.firstOrNull { (it.recordedAt ?: 0L) >= calvingAskedAt } ?: return
+        calvingAskedAt = 0L
+        open(LambingCardDialogFragment.of(saved))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_CALVING_ASKED, calvingAskedAt)
+    }
+
+    //a fifth button, so all five are smaller
+    private fun showWeighingButton(view: View) {
+        val weighing = view.findViewById<TextView>(R.id.btnEweAddWeighing)
+        weighing.visibility = View.VISIBLE
+        weighing.setOnClickListener { ewe()?.let { openWeighingWindow(it) } }
+        val dp = resources.displayMetrics.density
+        val row = weighing.parent as ViewGroup
+        for (i in 0 until row.childCount) {
+            val button = row.getChildAt(i) as TextView
+            button.textSize = SMALL_BUTTON_SP
+            button.minHeight = (SMALL_BUTTON_DP * dp).toInt()
+            button.setPadding((2 * dp).toInt(), (4 * dp).toInt(), (2 * dp).toInt(), (4 * dp).toInt())
+            if (i > 0) (button.layoutParams as ViewGroup.MarginLayoutParams).marginStart = (4 * dp).toInt()
+        }
+    }
+
     private fun draw() {
         val view = view ?: return
         val flock: List<Cow> = model.cowsDetails ?: return
@@ -86,12 +137,16 @@ class EweCardDialogFragment : DialogFragment() {
             return
         }
         drawHeader(view, ewe)
+        //a ewe that is not marked gets her number in her details
+        com.israel.cowboyfriend.UI.Unmarked.bindAdd(view, ewe) { open(EweDetailsDialogFragment()) }
         drawState(view.findViewById(R.id.cgEweState), ewe)
         drawSummary(view, EweCard.summary(ewe, flock))
         //nothing is added to a dead ewe
         view.findViewById<View>(R.id.llEweAdd).visibility = if (ewe.isCorpse) View.GONE else View.VISIBLE
         drawLambings(view, EweCard.lambings(ewe, flock))
         drawOthers(view, ewe)
+        CardSeen.bind(view, ewe, model, requireActivity())
+        openNewCalving(ewe)
         val comment = ewe.comment?.trim().orEmpty()
         view.findViewById<TextView>(R.id.btnEweNote).apply {
             //"has a note" when there is one, like the tag of the list
@@ -221,7 +276,7 @@ class EweCardDialogFragment : DialogFragment() {
         else if (lambing.died > 0) parts.add(resources.getQuantityString(R.plurals.ewe_lambs_died, lambing.died, lambing.died))
         if (lambing.numbered.isNotEmpty()) {
             //each lamb with its year of birth, like everywhere a number is written
-            parts.add(resources.getQuantityString(R.plurals.ewe_lamb_numbers, lambing.numbered.size, lambing.numbered.joinToString(", ") { EweName.of(it) }))
+            parts.add(resources.getQuantityString(R.plurals.ewe_lamb_numbers, lambing.numbered.size, lambing.numbered.joinToString(", ") { EweName.of(requireContext(), it) }))
         }
         lambing.calving.notes?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
         return parts.joinToString(" · ")
@@ -236,4 +291,10 @@ class EweCardDialogFragment : DialogFragment() {
     }
 
     private fun color(id: Int): Int = ContextCompat.getColor(requireContext(), id)
+
+    private companion object {
+        const val STATE_CALVING_ASKED = "calvingAskedAt"
+        const val SMALL_BUTTON_SP = 12.5f
+        const val SMALL_BUTTON_DP = 56
+    }
 }

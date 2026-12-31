@@ -11,19 +11,22 @@
     android:layout_marginTop="7dp"
     android:layout_marginEnd="14dp"
     android:layout_marginBottom="7dp"
-    android:background="@drawable/shape_ww_card_bg"
-    android:clipToOutline="true"
-    tools:targetApi="31"
+    android:background="@drawable/shape_ww_row_bg"
+    android:padding="0dp"
     android:elevation="5dp"
-    android:foreground="?attr/selectableItemBackground"
+    android:foreground="@drawable/ripple_ww_card"
     android:orientation="vertical">
 
     <!-- top band: turquoise = seen today, brass = not seen today, iron = corpse (colored by the adapter) -->
     <View
         android:id="@+id/vSeenStrip"
         android:layout_width="match_parent"
-        android:layout_height="7dp"
-        android:background="@color/ww_brass" />
+        android:layout_height="5.5dp"
+        android:layout_marginStart="1.5dp"
+        android:layout_marginTop="1.5dp"
+        android:layout_marginEnd="1.5dp"
+        android:background="@drawable/shape_ww_card_strip"
+        android:backgroundTint="@color/ww_brass" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -136,10 +139,20 @@
         </LinearLayout>
 
         <!-- all the chips in one wrapping flow: a chip without a value is gone and the others close the gap -->
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.israel.cowboyfriend.UI.widget.TagFlow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
+
+            <!-- offline: a change of this cow waits on the phone to be sent (faded, hidden once it was sent) -->
+            <TextView
+                android:id="@+id/tvPending"
+                style="@style/Ww.StatusChip"
+                android:alpha="0.75"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_sync"
+                android:text="@string/card_pending"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tvMonNum"
@@ -147,6 +160,26 @@
                 android:background="@drawable/shape_ww_chip_info_bg"
                 app:drawableStartCompat="@drawable/ic_chip_cow"
                 tools:text="אמא 84" />
+
+            <!-- number of calvings: only for a first-cow and a cow (it is changed in the edit window) -->
+            <TextView
+                android:id="@+id/tvCalvings"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:visibility="gone"
+                tools:text="המלטות: 3" />
+
+            <!-- a mother that calved and her calf is not weaned yet: "calving mother" (hidden otherwise) -->
+            <TextView
+                android:id="@+id/tvNursing"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_ok_bg"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                android:text="@string/card_nursing"
+                android:textColor="@color/ww_turquoise_dark"
+                app:drawableTint="@color/ww_turquoise_dark"
+                android:visibility="gone" />
 
             <!-- the calves that a mother is raising now (alive, not weaned): "calf 90 ’26", a tap opens the calf. up to three, the rest are not shown -->
             <TextView
@@ -172,81 +205,6 @@
                 app:drawableStartCompat="@drawable/ic_chip_cow"
                 android:visibility="gone"
                 tools:text="עגל 92 ’26" />
-
-            <!-- seen today (green, check) / not seen today (amber, warning triangle) -->
-            <TextView
-                android:id="@+id/tvLastSeen"
-                style="@style/Ww.StatusChip"
-                tools:text="לא נצפתה מאז 14/09" />
-
-            <!-- calves only: with the mother (green) / without the mother (red) -->
-            <TextView
-                android:id="@+id/tvWithMomStatus"
-                style="@style/Ww.StatusChip"
-                app:drawableStartCompat="@drawable/ic_chip_cow"
-                tools:text="עם אימו" />
-
-            <!-- calves only: ear tag (green) / no ear tag (red) -->
-            <TextView
-                android:id="@+id/tvEarTagStatus"
-                style="@style/Ww.StatusChip"
-                app:drawableStartCompat="@drawable/ic_chip_tag"
-                tools:text="תג אוזן" />
-
-            <!-- corpse stamp: dark plate with a cow skull, the card gets an iron top band -->
-            <TextView
-                android:id="@+id/tvCorpseStamp"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_dead_bg"
-                app:drawableStartCompat="@drawable/ic_chip_skull"
-                app:drawableTint="@color/ww_brass_light"
-                android:text="@string/corpse"
-                android:textColor="@color/ww_brass_light" />
-
-            <TextView
-                android:id="@+id/tvLastDateLocation"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_info_bg"
-                app:drawableStartCompat="@drawable/ic_chip_pin"
-                tools:text="21/07/26" />
-
-            <!-- comment: "has a comment" (tap = the window with the comment, read aloud) / "no comment" (faded) -->
-            <TextView
-                android:id="@+id/tvComment"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_info_bg"
-                app:drawableStartCompat="@drawable/ic_chip_note"
-                tools:text="יש הערה" />
-
-            <!-- number of calvings: only for a first-cow and a cow (it is changed in the edit window) -->
-            <TextView
-                android:id="@+id/tvCalvings"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_info_bg"
-                app:drawableStartCompat="@drawable/ic_chip_cow"
-                android:visibility="gone"
-                tools:text="המלטות: 3" />
-
-            <!-- a mother that calved and her calf is not weaned yet: "calving mother" (hidden otherwise) -->
-            <TextView
-                android:id="@+id/tvNursing"
-                style="@style/Ww.StatusChip"
-                android:background="@drawable/shape_ww_chip_ok_bg"
-                app:drawableStartCompat="@drawable/ic_chip_cow"
-                android:text="@string/card_nursing"
-                android:textColor="@color/ww_turquoise_dark"
-                app:drawableTint="@color/ww_turquoise_dark"
-                android:visibility="gone" />
-
-            <!-- offline: a change of this cow waits on the phone to be sent (faded, hidden once it was sent) -->
-            <TextView
-                android:id="@+id/tvPending"
-                style="@style/Ww.StatusChip"
-                android:alpha="0.75"
-                android:background="@drawable/shape_ww_chip_info_bg"
-                app:drawableStartCompat="@drawable/ic_chip_sync"
-                android:text="@string/card_pending"
-                android:visibility="gone" />
 
             <!-- the mother of this calf was seen today and the calf was not (amber); a tap opens the mother -->
             <TextView
@@ -303,6 +261,12 @@
                 app:drawableTint="@color/ww_rust_dark"
                 android:visibility="gone" />
 
+            <!-- seen today (green, check) / not seen today (amber, warning triangle) -->
+            <TextView
+                android:id="@+id/tvLastSeen"
+                style="@style/Ww.StatusChip"
+                tools:text="לא נצפתה מאז 14/09" />
+
             <!-- health problems (rust): the name of the problem, or the number of problems; tap = the list of them.
                  hidden when the cow has no problem -->
             <TextView
@@ -339,6 +303,45 @@
                 android:visibility="gone"
                 tools:text="טיפול אחרון: חיסון · 09/11" />
 
+            <!-- calves only: with the mother (green) / without the mother (red) -->
+            <TextView
+                android:id="@+id/tvWithMomStatus"
+                style="@style/Ww.StatusChip"
+                app:drawableStartCompat="@drawable/ic_chip_cow"
+                tools:text="עם אימו" />
+
+            <!-- calves only: ear tag (green) / no ear tag (red) -->
+            <TextView
+                android:id="@+id/tvEarTagStatus"
+                style="@style/Ww.StatusChip"
+                app:drawableStartCompat="@drawable/ic_chip_tag"
+                tools:text="תג אוזן" />
+
+            <!-- corpse stamp: dark plate with a cow skull, the card gets an iron top band -->
+            <TextView
+                android:id="@+id/tvCorpseStamp"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_dead_bg"
+                app:drawableStartCompat="@drawable/ic_chip_skull"
+                app:drawableTint="@color/ww_brass_light"
+                android:text="@string/corpse"
+                android:textColor="@color/ww_brass_light" />
+
+            <TextView
+                android:id="@+id/tvLastDateLocation"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_pin"
+                tools:text="21/07/26" />
+
+            <!-- comment: "has a comment" (tap = the window with the comment, read aloud) / "no comment" (faded) -->
+            <TextView
+                android:id="@+id/tvComment"
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_chip_info_bg"
+                app:drawableStartCompat="@drawable/ic_chip_note"
+                tools:text="יש הערה" />
+
             <!-- the weighing button: the last weight and its day ("weighing" while there is none); a tap opens the window of the weighings -->
             <TextView
                 android:id="@+id/tvWeight"
@@ -354,20 +357,6 @@
                 android:fontFamily="@font/heebo_extrabold"
                 android:text="@string/card_add_action"
                 android:textColor="@color/ww_iron" />
-
-            <androidx.constraintlayout.helper.widget.Flow
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:constraint_referenced_ids="tvPending,tvMonNum,tvCalvings,tvNursing,tvCalfLink1,tvCalfLink2,tvCalfLink3,tvMomSeenCalfNot,tvCalfNotSeen,tvCalfSeenMomNot,tvMomNotSeen,tvHardCalving,tvLastSeen,tvHealth,tvEvent1,tvEvent2,tvEventMore,tvLastTreatment,tvWithMomStatus,tvEarTagStatus,tvCorpseStamp,tvLastDateLocation,tvComment,tvWeight,tvAddEvent"
-                app:flow_horizontalAlign="start"
-                app:flow_horizontalBias="0"
-                app:flow_horizontalGap="8dp"
-                app:flow_horizontalStyle="packed"
-                app:flow_verticalGap="8dp"
-                app:flow_wrapMode="chain"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.israel.cowboyfriend.UI.widget.TagFlow>
     </LinearLayout>
 </LinearLayout>

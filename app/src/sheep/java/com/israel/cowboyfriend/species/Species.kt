@@ -19,4 +19,10 @@ object Species {
 
     //the highest weight (in kg) that can be entered; the same number as the integer weight_max_kg of the resources
     const val MAX_WEIGHT_KG = 250.0
+
+    //a new lambing that is closer than this (in days) to another lambing of the same ewe gets a warning; the settings can change it
+    const val CALVING_GAP_DAYS = 130
+
+    //the highest birth weight (in kg) of the windows of the cards
+    const val MAX_BIRTH_KG = 15.0
 }

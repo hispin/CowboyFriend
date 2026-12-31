@@ -81,6 +81,8 @@ class GroupEditDialogFragment : DialogFragment() {
             voice.askText(getString(R.string.group_name_voice), view.findViewById<EditText>(R.id.etGroupName))
         }
         form = GroupForm(view, draft, model, isNew = groupId == null, thisGroup = groupId) { showAnimals() }.also { it.bind() }
+        //a new group may be a built-in one instead of one with a name
+        if (groupId == null && resources.getBoolean(R.bool.group_has_replacement)) GroupTypeLine.bind(view, GroupTypeLine.REGULAR) { toReplacement() }
 
         saveButton = view.findViewById<TextView>(R.id.btnGroupSave).also { it.setOnClickListener { save() } }
         val removeButton = view.findViewById<View>(R.id.btnGroupRemove)
@@ -141,10 +143,10 @@ class GroupEditDialogFragment : DialogFragment() {
         freeAdapter.show(free.mapNotNull { rowOf(it) })
         chosenAdapter.show(chosen.mapNotNull { rowOf(it) })
         form?.showAddAll(free)
+        form?.showFree(free.size)
         saveButton?.text = getString(R.string.group_save, chosen.size)
         if (root == null) return
-        root.findViewById<TextView>(R.id.tvGroupFreeTitle).text = getString(R.string.group_free, free.size)
-        root.findViewById<TextView>(R.id.tvGroupChosenTitle).text = getString(R.string.group_chosen, chosen.size)
+        root.findViewById<TextView>(R.id.tvGroupChosenTitle).text = getString(if (groupId == null) R.string.group_chosen_new else R.string.group_chosen, chosen.size)
         root.findViewById<View>(R.id.tvGroupChosenEmpty).visibility = if (chosen.isEmpty()) View.VISIBLE else View.GONE
         root.findViewById<TextView>(R.id.tvGroupFreeEmpty).apply {
             visibility = if (free.isEmpty()) View.VISIBLE else View.GONE
@@ -200,6 +202,20 @@ class GroupEditDialogFragment : DialogFragment() {
         val saved = group()
         return draft.name.trim() != saved?.name.orEmpty() || draft.pastureId != saved?.pastureId || (saved != null && draft.color != saved.color) ||
             draft.selection?.isChanged() == true
+    }
+
+    //the screen of the replacement heifers takes the place of this one
+    private fun toReplacement() {
+        fun go() {
+            val manager = parentFragmentManager
+            dismissAllowingStateLoss()
+            ReplacementDialogFragment().show(manager, TAG)
+        }
+        if (!isChanged()) return go()
+        GroupDialogs.confirm(
+            requireContext(), getString(R.string.group_leave_title), getString(R.string.group_leave_message), getString(R.string.group_leave_yes),
+            getString(R.string.group_leave_no)
+        ) { if (isAdded) go() }
     }
 
     // ----- the save -----

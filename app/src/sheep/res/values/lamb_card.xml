@@ -15,4 +15,10 @@
         <item quantity="one">One more lamb is not in the list</item>
         <item quantity="other">%1$d more lambs are not in the list</item>
     </plurals>
+    <!-- a calving that was recorded as born dead has no animal in the herd, so this is said in its place -->
+    <plurals name="lambing_card_born_dead">
+        <item quantity="one">The lamb was born dead</item>
+        <item quantity="other">%1$d lambs were born dead</item>
+    </plurals>
+    <string name="lambing_card_add_calf">+ Add a lamb</string>
 </resources>

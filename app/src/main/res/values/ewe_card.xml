@@ -77,37 +77,50 @@
     </style>
 
 
+    <!-- the sizes of all the forms of the card (a lambing, the details, a treatment, a check, an event, a note, a weighing): one place to make them bigger or
+         smaller. 42dp is the least that is easy to tap in the field -->
+    <dimen name="ewe_field_height">42dp</dimen>
+    <dimen name="ewe_field_text">16sp</dimen>
+    <dimen name="ewe_form_label">13.5sp</dimen>
+    <dimen name="ewe_save_height">48dp</dimen>
+    <dimen name="ewe_save_text">17sp</dimen>
+
+    <!-- an explanation in a form: smaller than in the card, like the names of the fields -->
+    <style name="Ewe.Empty.Form">
+        <item name="android:textSize">@dimen/ewe_form_label</item>
+    </style>
+
     <!-- the screen of a new lambing: the name of a field, a field, and a line of answers (padding keeps the frame visible around the chosen answer) -->
     <style name="Ewe.Label" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
-        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:layout_marginTop">9dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
         <item name="android:fontFamily">@font/heebo_bold</item>
         <item name="android:textColor">@color/ww_saddle_dark</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/ewe_form_label</item>
     </style>
     <style name="Ewe.Label.Small">
         <item name="android:layout_marginTop">0dp</item>
         <item name="android:layout_marginBottom">2dp</item>
         <item name="android:fontFamily">@font/heebo_medium</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">12.5sp</item>
     </style>
     <style name="Ewe.Input" parent="">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_height">@dimen/ewe_field_height</item>
         <item name="android:background">@drawable/shape_ewe_input</item>
         <item name="android:fontFamily">@font/heebo_bold</item>
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
         <item name="android:textColor">@color/ww_ink</item>
         <item name="android:textColorHint">@color/ww_ink_soft</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">@dimen/ewe_field_text</item>
     </style>
     <style name="Ewe.Choice" parent="">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_height">@dimen/ewe_field_height</item>
         <item name="android:background">@drawable/shape_ewe_input</item>
         <item name="android:clipToOutline" tools:targetApi="31">true</item>
         <item name="android:orientation">horizontal</item>
@@ -337,4 +350,43 @@
     <string name="lambing_gap_same_day">The cow already has a calving on the same day (%1$s). Is this the right cow and date?</string>
     <string name="lambing_gap_yes">Save anyway</string>
     <string name="lambing_gap_no">Back</string>
+    <!-- a new calving of a mother that is not recorded as pregnant; the last one is added to the message of a close calving -->
+    <string name="calving_not_pregnant_title">Not recorded as pregnant</string>
+    <string name="calving_not_pregnant_message">The cow is not recorded as pregnant. Save the calving anyway?</string>
+    <string name="calving_not_pregnant_too">The cow is not recorded as pregnant.</string>
+    <!-- the card of a mother: true when weighing has a button of its own (and is not in "more") -->
+    <bool name="card_has_weighing">true</bool>
+    <!-- true: a calving is one calf, with the screen of the calf; false: the screen of a lambing, with the lambs in it -->
+    <bool name="card_calving_single">true</bool>
+    <string name="ewe_add_weighing">+\nWeighing</string>
+    <!-- true: the notes of the windows of a card can be said instead of typed (work in the field) -->
+    <bool name="card_has_voice">true</bool>
+    <!-- true: a card marks "seen today" and "with its mother" (CardSeen). an app that marks them only in the list and the grid turns it off -->
+    <bool name="card_has_seen">true</bool>
+    <string name="card_mark_seen">Mark as seen today</string>
+    <string name="card_mark_seen_female">Mark as seen today</string>
+    <string name="card_seen">✓ Seen today</string>
+    <string name="card_seen_female">✓ Seen today</string>
+    <string name="card_mark_with_mom">Mark: with mother</string>
+    <string name="card_with_mom">✓ With mother</string>
+    <string name="card_unseen_title">Take back "seen today"?</string>
+    <string name="card_unseen_message">%1$s goes back to the day it was seen before.</string>
+    <string name="card_unseen_yes">Take back</string>
+    <!-- the first lambing: the number and the breed of the mother (FirstLambing) -->
+    <string name="lambing_first_title">First calving · details of the cow</string>
+    <string name="lambing_first_number">Number</string>
+    <string name="lambing_first_hint">Fix them, or leave them as they are</string>
+
+    <!-- an animal without a number (see Unmarked) -->
+    <string name="unmarked_female">Not marked</string>
+    <string name="unmarked_male">Not marked</string>
+    <string name="filter_unmarked">Not marked</string>
+    <string name="unmarked_add_number">+ Add a number</string>
+    <string name="unmarked_save_title">No number</string>
+    <string name="unmarked_save_message">The animal will be saved as \"not marked\". You can add a number later.</string>
+    <string name="unmarked_save_yes">Save</string>
+    <!-- true: an animal without a number is "not marked", has a filter, and can be added without a number -->
+    <bool name="unmarked_animals">false</bool>
+    <!-- true: a young animal has an ear tag (yes or no) of its own, apart from the number -->
+    <bool name="has_ear_tag">true</bool>
 </resources>

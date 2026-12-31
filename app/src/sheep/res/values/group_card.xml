@@ -2,15 +2,6 @@
 <!-- The words of the sheep app over those of main/res/values/group_card.xml (see SheepResourcesTest) -->
 <resources>
     <string name="group_animals_section">Sheep in the group</string>
-    <!-- the line of the chosen group above the list: a quiet title without a frame (it replaces the style of main) -->
-    <!-- low and without a space under it: the title of the group sits evenly between the filter and the first ewe -->
-    <style name="Ww.GroupStrip" parent="">
-        <item name="android:minHeight">30dp</item>
-        <item name="android:layout_marginBottom">0dp</item>
-        <item name="android:background">?android:attr/selectableItemBackground</item>
-        <item name="android:fontFamily">@font/heebo_medium</item>
-        <item name="android:textColor">@color/ww_saddle_dark</item>
-    </style>
     <!-- the two columns of the screen of a group: the green of adding and the light paper, like in the card of a ewe (they replace the ones of main) -->
     <color name="group_add">@color/ewe_add</color>
     <style name="Ww.GroupPickRow" parent="">

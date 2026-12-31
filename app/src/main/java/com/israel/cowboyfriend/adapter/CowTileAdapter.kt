@@ -41,11 +41,11 @@ class CowTileAdapter(
     ) {
         companion object {
             //null for an animal that has no id yet (one that was just added and was not sent)
-            fun of(cow: Cow, now: Long = System.currentTimeMillis()): Tile? {
+            fun of(cow: Cow, now: Long = System.currentTimeMillis(), noNumber: String = "-"): Tile? {
                 val id = cow.id ?: return null
                 return Tile(
                     id = id,
-                    label = CowLabels.momLabel(cow.number, cow.created_at) ?: "-",
+                    label = CowLabels.momLabel(cow.number, cow.created_at) ?: noNumber,
                     seenToday = CowIssues.isSeenToday(cow, now),
                     momSeenCalfNot = cow.momSeenCalfNot,
                     calfSeenMomNot = cow.calfSeenMomNot,

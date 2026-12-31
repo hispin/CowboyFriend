@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the sheep app: the owner has another user there than in the cattle app (src/debug) -->
+<resources>
+    <string name="recorder_owner" translatable="false">hag.hispin@gmail.com</string>
+</resources>

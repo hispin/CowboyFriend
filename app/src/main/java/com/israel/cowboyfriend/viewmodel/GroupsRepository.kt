@@ -127,6 +127,19 @@ class GroupsRepository(
         finish()
     }
 
+    /** marks and unmarks the replacement heifers (see Replacement): it moves nobody, so nothing is kept for the undo */
+    fun setReplacement(join: List<Cow>, leave: List<Cow>) {
+        join.forEach { mark(it, true) }
+        leave.forEach { mark(it, false) }
+        finish()
+    }
+
+    private fun mark(cow: Cow, candidate: Boolean) {
+        cow.candidate = candidate
+        com.israel.cowboyfriend.offline.CowCandidate.enqueue(db, cow) //before the cow is saved: it sends only what changed
+        keep(cow)
+    }
+
     /** takes the last change back (what was changed since stays); false when there is nothing to take back */
     fun undoLast(): Boolean {
         val action = undo.value ?: return false

@@ -407,6 +407,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             return
         }
         val calf = cow.convertTo(stored)
+        calf.weanedFor = null
         (calf as? Calf)?.weanedAt = null
         dbUpdateCowDetails(calf, TYPE_COW)
         dbUpdateCowDetails(calf, WEANED_TYPE, callback)
@@ -588,7 +589,7 @@ class MyViewModelSupbase (application: Application) : AndroidViewModel(applicati
             MARKED_TAG_TYPE -> fields.put("marked_tag", cow.isMarkedTag ?: JSONObject.NULL)
             TYPE_COW -> fields.put("cow_type", cow.cowType ?: JSONObject.NULL)
             //a calf was weaned: the day (the mother is not "calving" any more, see Mom.nursingMotherIds)
-            WEANED_TYPE -> fields.put("weaned_at", cow.weanedAt?.let { com.israel.cowboyfriend.offline.LocalSummary.isoOf(it) } ?: JSONObject.NULL)
+            WEANED_TYPE -> com.israel.cowboyfriend.offline.CowWeaning.write(db, fields, cow)
             //the place of the animal was taken off the map: the three columns of the place are cleared (the animal stays in the herd)
             com.israel.cowboyfriend.global.CLEAR_LOCATION_TYPE -> {
                 fields.put("latitude", JSONObject.NULL)

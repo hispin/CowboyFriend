@@ -128,13 +128,20 @@ object CowLabels {
      * last two digits of its birth year ("12 ’24"), made safe for a right to left screen; "-" when it has no number. the same number is used again in
      * other years, so the number alone does not tell which animal it is
      */
-    fun cowIdLabel(cow: com.israel.cowboyfriend.classes.Cow): String = momLabelForScreen(momLabel(cow.number, cow.created_at) ?: "-")
+    fun cowIdLabel(context: android.content.Context, cow: com.israel.cowboyfriend.classes.Cow): String =
+        momLabel(cow.number, cow.created_at)?.let { momLabelForScreen(it) } ?: com.israel.cowboyfriend.UI.Unmarked.withYear(context, cow)
+
+    /** the same with the sign of a number ("№ 12 ’24"); an animal that is shown as "not marked" has no sign */
+    fun cowSignLabel(context: android.content.Context, cow: com.israel.cowboyfriend.classes.Cow): String =
+        if (com.israel.cowboyfriend.UI.Unmarked.isShown(context, cow)) cowIdLabel(context, cow)
+        else context.getString(com.israel.cowboyfriend.R.string.card_cow_number, cowIdLabel(context, cow))
 
     /**
      * the name of an animal in a row of a list, in the order of the cards of the main list: the number with its sign is one piece, and the year follows it in
      * the direction of the text (so in Hebrew the number is first from the right, and the year is to its left)
      */
     fun cowRowLabel(context: android.content.Context, cow: com.israel.cowboyfriend.classes.Cow, withSign: Boolean = true): String {
+        if (com.israel.cowboyfriend.UI.Unmarked.isShown(context, cow)) return cowIdLabel(context, cow)
         val label = momLabel(cow.number, cow.created_at) ?: "-"
         val digits = label.substringBefore(' ')
         val number = momLabelForScreen(if (withSign) context.getString(com.israel.cowboyfriend.R.string.card_cow_number, digits) else digits)

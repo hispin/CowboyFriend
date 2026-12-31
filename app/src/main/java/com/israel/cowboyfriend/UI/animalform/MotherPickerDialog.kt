@@ -43,7 +43,7 @@ class MotherPickerDialog(
 
     fun show() {
         val context = fragment.requireContext()
-        val content = LayoutInflater.from(context).inflate(R.layout.dialog_mother_picker, null, false)
+        val content = com.israel.cowboyfriend.UI.helper.KeyboardKeys.follow(LayoutInflater.from(context).inflate(R.layout.dialog_mother_picker, null, false))
         tvEmpty = content.findViewById(R.id.tvMotherPickEmpty)
         val search = content.findViewById<EditText>(R.id.etMotherPickSearch)
         content.findViewById<RecyclerView>(R.id.rcMotherPick).apply {
@@ -135,7 +135,7 @@ class MotherPickerDialog(
             val mother = rows[position]
             val context = holder.label.context
             //"12 ’24" is the number and the year of the birth; the type of the animal is after it
-            val name = CowLabels.momLabelForScreen(CowLabels.momLabel(mother.number, mother.created_at) ?: "-")
+            val name = CowLabels.cowIdLabel(context, mother)
             holder.label.text = context.getString(R.string.event_row_on_day, name, CowLabels.typeLabel(context, mother.cowType))
             holder.label.setOnClickListener { pick(mother) }
         }

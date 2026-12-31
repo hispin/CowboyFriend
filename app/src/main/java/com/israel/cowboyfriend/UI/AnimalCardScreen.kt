@@ -9,7 +9,7 @@ import com.israel.cowboyfriend.classes.Mom
 
 /**
  * A full screen card of a mother, or of a calf and a bull, that an app may have of its own. the app names its screens in mother_card_screen and calf_card_screen (a DialogFragment that gets
- * [ARG_ANIMAL_ID]); the texts are empty in main, so an app that does not name one (the cattle app) opens the edit window as always
+ * [ARG_ANIMAL_ID]); the texts are empty in main, so an app that does not name one opens the edit window
  */
 object AnimalCardScreen {
 

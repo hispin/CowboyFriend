@@ -58,17 +58,17 @@
 
             <TextView
                 android:id="@+id/tvCheckEffect"
-                style="@style/Ewe.Empty"
-                android:layout_marginTop="12dp" />
+                style="@style/Ewe.Empty.Form"
+                android:layout_marginTop="9dp" />
 
             <TextView
                 android:id="@+id/btnCheckSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="@dimen/ewe_save_height"
                 android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

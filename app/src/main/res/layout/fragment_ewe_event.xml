@@ -55,7 +55,7 @@
                 android:imeOptions="actionDone|flagNoExtractUi"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:importantForAutofill="no" />
 
             <EditText
@@ -65,7 +65,7 @@
                 android:imeOptions="actionDone|flagNoExtractUi"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:importantForAutofill="no" />
 
             <TextView
@@ -100,13 +100,13 @@
                     <TextView
                         android:id="@+id/btnEweEventExpectedClear"
                         android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_height="@dimen/ewe_field_height"
                         android:layout_gravity="end"
                         android:contentDescription="@string/treatment_next_dose_clear"
                         android:gravity="center"
                         android:text="✕"
                         android:textColor="@color/ww_rust_dark"
-                        android:textSize="18sp" />
+                        android:textSize="@dimen/ewe_field_text" />
                 </FrameLayout>
             </LinearLayout>
 
@@ -130,10 +130,10 @@
                 android:id="@+id/btnEweEventSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/ewe_save_height"
+                android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

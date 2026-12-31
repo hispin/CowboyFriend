@@ -21,6 +21,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
     //false while a lambing without a known day has none
     private var dayKnown = true
     private val place = EwePlaceField(this)
+    private val dictation = CardDictation(this)
 
     private fun saved(): Calving? = LambingKey.find(requireArguments(), ewe())
 
@@ -44,6 +45,7 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
         val longitude = calving.longitude
         place.bind(view, savedInstanceState, if (latitude != null && longitude != null) latitude to longitude else null)
         bindAnswers(view, calving)
+        bindVoice(view)
         return view
     }
 
@@ -51,13 +53,28 @@ class LambingEditDialogFragment : EweFormDialogFragment() {
         //an abortion has no lambs and no "how it went"
         val shown = if (calving.outcome == CalvingOutcome.ABORTED) View.GONE else View.VISIBLE
         for (id in listOf(R.id.llLambCountBox, R.id.tvLambingWentLabel, R.id.llLambingWent, R.id.tvLambingMilkLabel, R.id.llLambingMilk)) view.findViewById<View>(id).visibility = shown
+        //one calf at a time (cattle): how many were born follows the calves of the calving, it is not chosen here
+        val single = resources.getBoolean(R.bool.card_calving_single)
+        if (single) view.findViewById<View>(R.id.llLambCountBox).visibility = View.GONE
         //not less than the lambs that are in the flock
         val counts = (calving.calfIds.size.coerceAtLeast(1)..maxOf(NewLambing.MAX_LAMBS, count)).toList()
         choice(view.findViewById(R.id.llLambCount), counts.map { it.toString() }, counts.indexOf(count)) { count = counts[it] }
-        //the three usual answers, and the one that it has
-        val levels = (listOf(CalvingDifficulty.NONE, CalvingDifficulty.EASY_PULL, CalvingDifficulty.HARD_PULL) + calving.difficulty).distinct()
+        //a cow: every level that the screen of the calf offers. a ewe: the three usual answers, and the one that it has
+        val usual = listOf(CalvingDifficulty.NONE, CalvingDifficulty.EASY_PULL, CalvingDifficulty.HARD_PULL)
+        val levels = if (single) CalvingDifficulty.LABELS.indices.toList() else (usual + calving.difficulty).distinct()
         choice(view.findViewById(R.id.llLambingWent), levels.map { LambText.howItWent(requireContext(), it) }, levels.indexOf(difficulty)) { difficulty = levels[it] }
         bindMilk(view.findViewById(R.id.llLambingMilk), milk) { milk = it }
+    }
+
+    //the note can be said instead of typed
+    private fun bindVoice(view: View) {
+        if (!resources.getBoolean(R.bool.card_has_voice)) return
+        val button = view.findViewById<View>(R.id.btnLambingNoteDictate)
+        button.visibility = View.VISIBLE
+        button.setOnClickListener {
+            hideKeyboard()
+            dictation.into(view.findViewById(R.id.etLambingNote))
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

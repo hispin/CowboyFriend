@@ -53,6 +53,10 @@ sealed class Cow(
     //the day the animal was weaned (column weaned_at), milliseconds; null while it was not. it stays with the animal when it grows up (a heifer, a
     //breeding calf...), so the history shows it. for an animal that is a calf it means that it is weaned (see Calf.isWeaned)
     var weanedAt: Long? = null
+    //what a weaned one that stays young is for (see WeanedFor)
+    var weanedFor: String? = null
+    //chosen as a replacement heifer (see Replacement); null: never chosen
+    var candidate: Boolean? = null
     //true while this mother is raising a calf (she calved and a living calf of hers is not weaned yet): worked out for the whole list when it is loaded
     //(see Mom.nursingMotherIds) and never saved. the card shows "calving mother" and the filter "nursing" uses it
     var isNursing: Boolean = false
@@ -171,6 +175,8 @@ sealed class Cow(
         converted.pastureId = pastureId
         //an animal that is made a calf again is not weaned
         converted.weanedAt = if (converted is Calf && this !is Calf) null else weanedAt
+        converted.weanedFor = if (converted.weanedAt == null) null else weanedFor
+        converted.candidate = candidate
         converted.pendingSync = pendingSync
         converted.createdLocallyAt = createdLocallyAt
         converted.prevSeenKnown = prevSeenKnown

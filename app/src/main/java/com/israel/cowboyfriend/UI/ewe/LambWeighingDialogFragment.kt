@@ -81,7 +81,8 @@ class LambWeighingDialogFragment : EweFormDialogFragment() {
     private fun save(view: View, button: View) {
         val weight = Weighings.parseKg(view.findViewById<EditText>(R.id.etLambWeight).text.toString())
         if (weight == null || (kind == WeighingKind.BIRTH && weight > NewLambing.MAX_BIRTH_KG)) {
-            Toast.makeText(requireContext(), if (kind == WeighingKind.BIRTH) R.string.lamb_birth_weight_wrong else R.string.weighing_invalid, Toast.LENGTH_LONG).show()
+            val message = if (kind == WeighingKind.BIRTH) getString(R.string.lamb_birth_weight_wrong, Weighings.kgText(NewLambing.MAX_BIRTH_KG)) else getString(R.string.weighing_invalid)
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             view.findViewById<View>(R.id.etLambWeight).requestFocus()
             return
         }

@@ -11,6 +11,9 @@ object GroupChoice {
     /** the choice "no group" */
     const val NONE = ""
 
+    /** the built-in choice of the replacement heifers (not a group of the herd, see Replacement) */
+    const val REPLACEMENT = "replacement"
+
     //the chosen group: its id, NONE for the animals without a group, null while no group was chosen
     var id: String? = null
 
@@ -21,6 +24,7 @@ object GroupChoice {
         return when (val chosen = id) {
             null -> false
             NONE -> cow.groupId.let { it == null || it !in known }
+            REPLACEMENT -> com.israel.cowboyfriend.classes.Replacement.isCandidate(cow)
             else -> cow.groupId == chosen
         }
     }

@@ -80,21 +80,36 @@
         </LinearLayout>
 
         <!-- shown while the list is filtered by a group: the group, its grazing area and the number of animals; a tap opens the card of the group -->
-        <TextView
-            android:id="@+id/tvGroupStrip"
+        <LinearLayout
+            android:id="@+id/llGroupStrip"
             style="@style/Ww.GroupStrip"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_marginEnd="14dp"
-            android:drawablePadding="8dp"
-            android:ellipsize="end"
             android:gravity="center_vertical"
-            android:maxLines="1"
+            android:orientation="horizontal"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textSize="15sp"
-            android:visibility="gone" />
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvGroupStrip"
+                style="@style/Ww.GroupStripText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawablePadding="8dp"
+                android:ellipsize="end"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/tvGroupStripLink"
+                style="@style/Ww.GroupStripLink"
+                android:layout_marginStart="10dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
         <!-- the key of the amber tile of the grid, shown only while such a tile is on the screen -->
         <!-- one row for each sign, each with its own icon (a single icon for two lines showed only the eye, and in the middle) -->
@@ -296,6 +311,34 @@
         android:gravity="end"
         android:orientation="vertical"
         android:visibility="gone">
+
+        <!-- a new group (see GroupBar) -->
+        <LinearLayout
+            android:id="@+id/rowAddGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Ww.StatusChip"
+                android:background="@drawable/shape_ww_menu_label_bg"
+                android:textColor="@color/ww_brass_light"
+                android:text="@string/fab_add_group" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabAddGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/fab_add_group"
+                android:src="@drawable/ic_fab_group"
+                app:backgroundTint="@color/ww_saddle_dark"
+                app:borderWidth="0dp"
+                app:fabSize="mini"
+                app:tint="@color/ww_parchment" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/rowAddAnimal"

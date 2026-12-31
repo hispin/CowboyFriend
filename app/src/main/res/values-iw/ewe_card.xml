@@ -47,7 +47,7 @@
     <string name="ewe_went_position">תנוחה</string>
     <string name="ewe_abortion">הפלה</string>
     <string name="ewe_not_counted">לא נספרת</string>
-    <string name="ewe_first_lambing">שיה</string>
+    <string name="ewe_first_lambing">המלטה ראשונה</string>
     <string name="ewe_born_dead">נולד מת</string>
     <plurals name="ewe_lambs_died">
         <item quantity="one">עגל אחד מת</item>
@@ -103,7 +103,7 @@
     <string name="ewe_more">עוד ⋯</string>
     <string name="ewe_more_note">הערה</string>
     <string name="ewe_more_stage">תיקון שלב</string>
-    <string name="ewe_more_stage_hint">עגלה, עגלת גידול, מבכירה, פרה</string>
+    <string name="ewe_more_stage_hint">עגל, עגלת גידול, מבכירה, פרה</string>
     <string name="ewe_add_title">הוספה לכרטיס</string>
     <string name="ewe_note_add">+ הערה</string>
     <string name="ewe_note_hint">מה כדאי לזכור</string>
@@ -203,4 +203,31 @@
     <string name="lambing_gap_same_day">לפרה כבר יש המלטה באותו יום (%1$s). זו הפרה והתאריך הנכונים?</string>
     <string name="lambing_gap_yes">שמור בכל זאת</string>
     <string name="lambing_gap_no">חזור</string>
+    <!-- a new calving of a mother that is not recorded as pregnant -->
+    <string name="calving_not_pregnant_title">לא רשומה כהריונית</string>
+    <string name="calving_not_pregnant_message">הפרה לא רשומה כהריונית. לשמור את ההמלטה בכל זאת?</string>
+    <string name="calving_not_pregnant_too">הפרה לא רשומה כהריונית.</string>
+    <string name="ewe_add_weighing">+\nשקילה</string>
+    <string name="card_mark_seen">סימון: נראה היום</string>
+    <string name="card_mark_seen_female">סימון: נראתה היום</string>
+    <string name="card_seen">✓ נראה היום</string>
+    <string name="card_seen_female">✓ נראתה היום</string>
+    <string name="card_mark_with_mom">סימון: עם האמא</string>
+    <string name="card_with_mom">✓ עם האמא</string>
+    <string name="card_unseen_title">לבטל את "נראה היום"?</string>
+    <string name="card_unseen_message">%1$s: חוזרים ליום הקודם שבו תועדה צפייה.</string>
+    <string name="card_unseen_yes">ביטול הסימון</string>
+    <!-- the first lambing: the number and the breed of the mother (FirstLambing) -->
+    <string name="lambing_first_title">המלטה ראשונה · פרטי הפרה</string>
+    <string name="lambing_first_number">מספר</string>
+    <string name="lambing_first_hint">אפשר לתקן או להשאיר כמו שזה</string>
+
+    <!-- an animal without a number (see Unmarked) -->
+    <string name="unmarked_female">לא&#160;מסומנת</string>
+    <string name="unmarked_male">לא&#160;מסומן</string>
+    <string name="filter_unmarked">לא מסומנות</string>
+    <string name="unmarked_add_number">+ הוסף מספר</string>
+    <string name="unmarked_save_title">אין מספר</string>
+    <string name="unmarked_save_message">החיה תישמר כ\"לא מסומנת\". אפשר להוסיף מספר אחר כך.</string>
+    <string name="unmarked_save_yes">שמור</string>
 </resources>

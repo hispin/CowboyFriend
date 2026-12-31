@@ -56,4 +56,21 @@
     <string name="lambing_gap_title">A close lambing</string>
     <string name="lambing_gap_message">The ewe has a lambing on %1$s, only %2$d days away (less than %3$d). Is this the right ewe and date?</string>
     <string name="lambing_gap_same_day">The ewe already has a lambing on the same day (%1$s). Is this the right ewe and date?</string>
+    <string name="calving_not_pregnant_message">The ewe is not recorded as pregnant. Save the lambing anyway?</string>
+    <string name="calving_not_pregnant_too">The ewe is not recorded as pregnant.</string>
+    <!-- a ewe: weighing is in "more", and a lambing has its own screen with up to four lambs -->
+    <bool name="card_has_weighing">false</bool>
+    <bool name="card_calving_single">false</bool>
+    <bool name="card_has_voice">false</bool>
+    <!-- the sheep are marked in the list and the grid -->
+    <bool name="card_has_seen">false</bool>
+    <!-- the first lambing: the number and the breed of the ewe (FirstLambing) -->
+    <string name="lambing_first_title">First lambing · details of the ewe</string>
+
+    <!-- an animal without a number (see Unmarked) -->
+    <string name="unmarked_save_message">The sheep will be saved as \"not marked\". You can add a number later.</string>
+    <!-- true: an animal without a number is "not marked", has a filter, and can be added without a number -->
+    <bool name="unmarked_animals">true</bool>
+    <!-- true: a young animal has an ear tag (yes or no) of its own, apart from the number -->
+    <bool name="has_ear_tag">false</bool>
 </resources>

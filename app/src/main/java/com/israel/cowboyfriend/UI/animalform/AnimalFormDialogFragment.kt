@@ -81,6 +81,9 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     /** a birth date was chosen in the date window (or the "today" button): the screen may update what depends on it */
     protected open fun onBirthDateChosen() {}
 
+    /** the last question before the save, for a screen that has one; [save] goes on with it */
+    protected open fun beforeSave(save: () -> Unit) = save()
+
     /** puts what only this screen has into the three slots of the form (each slot is empty when it is given) */
     protected abstract fun addSections(inflater: LayoutInflater, top: ViewGroup, afterPhoto: ViewGroup, afterGender: ViewGroup)
 
@@ -176,8 +179,10 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
 
     /** the ear tag is for a calf only: it is shown for a calf and cleared and hidden for another type, so an old tick is never saved for it */
     protected fun showEarTag(show: Boolean) {
-        cbEarTag?.visibility = if (show) View.VISIBLE else View.GONE
-        if (!show) cbEarTag?.isChecked = false
+        //an app that does not use the ear tag never shows it
+        val shown = show && resources.getBoolean(R.bool.has_ear_tag)
+        cbEarTag?.visibility = if (shown) View.VISIBLE else View.GONE
+        if (!shown) cbEarTag?.isChecked = false
     }
 
     // ----- the date -----
@@ -195,7 +200,7 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
     }
 
     //the chosen day with the time of day of now, in milliseconds: the birth date of the animal
-    private fun selectedDateMillis(): Long? {
+    protected fun selectedDateMillis(): Long? {
         if (!birthDateStartsAsToday && !dateChosen) return null
         val now = Calendar.getInstance()
         val result = selectedDate.clone() as Calendar
@@ -266,12 +271,14 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
 
     // ----- the save -----
 
+    protected fun hasNumber(): Boolean = (etNumber?.text?.toString()?.toIntOrNull() ?: 0) > 0
+
     //the picture is not a must (a quiet note above the button says when there is none). a picture that was taken is copied to the app first, and
     //then the animal is saved
     private fun save() {
         val picture = photo.photo
         val progress = feedback ?: return
-        if (numberIsRequired && (etNumber?.text?.toString()?.toIntOrNull() ?: 0) <= 0) {
+        if (numberIsRequired && !hasNumber()) {
             showMissing(progress, R.string.number_required, R.id.odoNumberOfCalf)
             return
         }
@@ -280,21 +287,23 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
             showMissing(progress, R.string.gender_required, R.id.spGenderCalf)
             return
         }
-        progress.showLoading()
-        //a short delay so the loading overlay is drawn before the save blocks the screen
-        handler.postDelayed({
-            if (picture == null) insert(null)
-            else if (viewModel != null) com.israel.cowboyfriend.viewmodel.CowImageFiles.upload(picture, requireContext(), object : CowStorageRespose {
-                //the picture is on the phone (a path of a file): it is sent to the storage together with the animal when there is a network
-                override fun onRequestResult(url: String) = insert(url)
+        beforeSave {
+            progress.showLoading()
+            //a short delay so the loading overlay is drawn before the save blocks the screen
+            handler.postDelayed({
+                if (picture == null) insert(null)
+                else if (viewModel != null) com.israel.cowboyfriend.viewmodel.CowImageFiles.upload(picture, requireContext(), object : CowStorageRespose {
+                    //the picture is on the phone (a path of a file): it is sent to the storage together with the animal when there is a network
+                    override fun onRequestResult(url: String) = insert(url)
 
-                override fun onError() {
-                    if (!isAdded) return
-                    progress.hideLoading()
-                    progress.showMessage(false, R.string.cow_save_failed)
-                }
-            })
-        }, 500)
+                    override fun onError() {
+                        if (!isAdded) return
+                        progress.hideLoading()
+                        progress.showMessage(false, R.string.cow_save_failed)
+                    }
+                })
+            }, 500)
+        }
     }
 
     //something that is a must is missing, so nothing is saved: a message, and the field is brought into view and shaken
@@ -319,7 +328,8 @@ abstract class AnimalFormDialogFragment : DialogFragment() {
         val progress = feedback ?: return
         val genderIndex = genderSpinner?.selectedItemPosition ?: 0
         val common = Common(
-            number = etNumber?.text.toString().toIntOrNull(),
+            //a number that was erased is 0 in the field: in an app with unmarked animals it is no number
+            number = etNumber?.text.toString().toIntOrNull()?.takeIf { it > 0 || !com.israel.cowboyfriend.UI.Unmarked.isOn(requireContext()) },
             gender = CowLabels.storedGenderFromSpinner(genderIndex),
             comment = etComments?.text.toString(),
             earTag = cbEarTag?.visibility == View.VISIBLE && cbEarTag?.isChecked == true,

@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.chip.ChipGroup
 import com.israel.cowboyfriend.R
-import com.israel.cowboyfriend.UI.animalform.CalvingDialogFragment
+import com.israel.cowboyfriend.UI.ewe.CalfLambingDialogFragment
 import com.israel.cowboyfriend.classes.Attack
 import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.LeftHerd
@@ -71,7 +71,7 @@ class CowEventDialogs(
 
     private val dayFormat = SimpleDateFormat("dd/MM/yyyy", Locale.US)
 
-    private fun numberOf(cow: Cow): String = activity.getString(R.string.card_cow_number, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+    private fun numberOf(cow: Cow): String = com.israel.cowboyfriend.global.CowLabels.cowSignLabel(activity, cow)
 
     // ----- the menu of the "+ event" chip -----
     /** what can be added to [cow]: an event, a treatment (not for a dead animal), and the history (not when [withHistory] is false) */
@@ -90,7 +90,7 @@ class CowEventDialogs(
             //the stages that the user moves an animal to (the document "טבלת המעברים"): a breeding calf is made a bull, a breeding calf or a bull is castrated
             val stage = com.israel.cowboyfriend.global.CowLabels.typeIndex(cow.cowType)
             //a heifer or a breeding calf that has a mother may have been weaned by mistake: "undo weaning" makes it a nursing calf again
-            if ((stage == com.israel.cowboyfriend.global.CowLabels.TYPE_HEIFER || stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF) && (cow.momId != null || cow.number_mom != null)) {
+            if ((stage == com.israel.cowboyfriend.global.CowLabels.TYPE_HEIFER || stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF || cow.weanedFor != null) && (cow.momId != null || cow.number_mom != null)) {
                 rows.add(PickRow(R.drawable.ic_chip_cow, R.string.action_unweaned, R.string.action_unweaned_hint) { confirmUnweaned(cow) })
             }
             if (stage == com.israel.cowboyfriend.global.CowLabels.TYPE_BREEDING_CALF) {
@@ -191,24 +191,8 @@ class CowEventDialogs(
         }
     }
 
-    //the calf is weaned today: it is saved, and its mother is not "calving" any more (the list works the marks out again)
-    private fun confirmWeaned(calf: Calf) {
-        //a weaned calf becomes a heifer or a breeding calf by its gender: without a gender it cannot be weaned
-        if (com.israel.cowboyfriend.global.CowLabels.genderIndex(calf.gender) < 0) {
-            Toast.makeText(activity, R.string.weaned_need_gender, Toast.LENGTH_LONG).show()
-            return
-        }
-        confirmAction(
-            activity.getString(R.string.weaned_confirm_title), activity.getString(R.string.weaned_confirm_message, numberOf(calf)), R.string.weaned_confirm_yes
-        ) {
-            calf.weanedAt = System.currentTimeMillis()
-            viewModel.dbUpdateCowDetails(calf, WEANED_TYPE, object : CowRepositoryCB {
-                override fun onRequestResult(result: Int) {
-                    Toast.makeText(activity, if (result == 1) R.string.weaned_saved else R.string.cow_save_failed, Toast.LENGTH_SHORT).show()
-                }
-            })
-        }
-    }
+    //the calf is weaned today: the window asks what it is for (see WeanChoice)
+    private fun confirmWeaned(calf: Calf) = com.israel.cowboyfriend.UI.WeanChoice.wean(activity, viewModel, calf)
 
     //why the animal leaves the herd, then the question, then it is taken out of the list (a death is not here: it is the event "death")
     private fun showLeaveHerd(cow: Cow) {
@@ -275,8 +259,8 @@ class CowEventDialogs(
             activity.getString(R.string.calving_choice_title, numberOf(cow)),
             listOf(
                 PickRow(R.drawable.ic_chip_cow, R.string.calving_choice_alive, R.string.calving_choice_alive_hint) {
-                    //the registration of the calf is the screen of the calving: it opens with the mother, who cannot be changed there
-                    CalvingDialogFragment.newInstance(id).show(activity.supportFragmentManager, "CalvingDialogFragment")
+                    //cattle: the screen of the calving first, and the calf is added from it; sheep: the screen of the calf
+                    CalfLambingDialogFragment.start(activity, cow)
                 },
                 PickRow(R.drawable.ic_chip_skull, R.string.calving_choice_dead, R.string.calving_choice_dead_hint) {
                     showCalvingWithoutCalf(cow, CalvingOutcome.DEAD)
@@ -295,7 +279,7 @@ class CowEventDialogs(
         val content = LayoutInflater.from(activity).inflate(R.layout.dialog_calving_dead, null, false)
         content.findViewById<TextView>(R.id.tvCalvingDeadTitle).setText(if (aborted) R.string.calving_aborted_title else R.string.calving_dead_title)
         content.findViewById<TextView>(R.id.tvCalvingDeadMessage).text =
-            activity.getString(if (aborted) R.string.calving_aborted_message else R.string.calving_dead_message, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(cow))
+            activity.getString(if (aborted) R.string.calving_aborted_message else R.string.calving_dead_message, com.israel.cowboyfriend.global.CowLabels.cowIdLabel(activity, cow))
         content.findViewById<TextView>(R.id.btnCalvingDeadSave).setText(if (aborted) R.string.calving_aborted_save else R.string.calving_dead_save)
 
         //one chip for every level of the difficulty; the chosen one is rust
@@ -312,8 +296,8 @@ class CowEventDialogs(
         val btnSave = content.findViewById<View>(R.id.btnCalvingDeadSave)
         val btnCancel = content.findViewById<View>(R.id.btnCalvingDeadCancel)
         btnCancel.setOnClickListener { dialog.dismiss() }
-        btnSave.setOnClickListener {
-            //one tap records one calving: the buttons wait for the answer
+        //one tap records one calving: the buttons wait for the answer. a calf born dead close to another calving gets a warning first
+        btnSave.setOnClickListener { com.israel.cowboyfriend.UI.ewe.GapWarning.check(activity, cow, outcome, System.currentTimeMillis()) {
             btnSave.isEnabled = false
             btnCancel.isEnabled = false
             viewModel.dbRecordCalvingWithoutCalf(cowId, outcome, difficulty) { count ->
@@ -327,7 +311,7 @@ class CowEventDialogs(
                     Toast.makeText(activity, R.string.calving_dead_failed, Toast.LENGTH_LONG).show()
                 }
             }
-        }
+        } }
         dialog.show()
     }
 
@@ -371,7 +355,7 @@ class CowEventDialogs(
     // ----- the form of an event -----
 
     private fun showEventForm(cow: Cow, kind: Kind) {
-        val content = LayoutInflater.from(activity).inflate(R.layout.dialog_event_form, null, false)
+        val content = com.israel.cowboyfriend.UI.helper.KeyboardKeys.follow(LayoutInflater.from(activity).inflate(R.layout.dialog_event_form, null, false))
         val kindName = activity.getString(
             when (kind) {
                 Kind.MEDICAL -> R.string.event_medical_problem

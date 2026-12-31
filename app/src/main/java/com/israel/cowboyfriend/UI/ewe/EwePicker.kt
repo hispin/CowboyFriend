@@ -16,7 +16,7 @@ import com.israel.cowboyfriend.viewmodel.MyViewModelSupbase
 object EwePicker {
 
     /** one row; [serious] is for what is hard to take back: it is red */
-    class Row(val title: String, val hint: String? = null, val serious: Boolean = false, val onPick: () -> Unit)
+    class Row(val title: String, val hint: String? = null, val serious: Boolean = false, val marked: Boolean = false, val onPick: () -> Unit)
 
     fun show(activity: FragmentActivity, model: MyViewModelSupbase, title: String, rows: List<Row>, message: String? = null) {
         val content = activity.layoutInflater.inflate(R.layout.dialog_ewe_picker, null, false)
@@ -32,6 +32,11 @@ object EwePicker {
             view.findViewById<TextView>(R.id.tvEwePickerRow).apply {
                 text = row.title
                 if (row.serious) setTextColor(ContextCompat.getColor(activity, R.color.ww_rust_dark))
+                //the expected choice
+                if (row.marked) {
+                    text = "✓ ${row.title}"
+                    setTextColor(ContextCompat.getColor(activity, R.color.ewe_add))
+                }
             }
             view.findViewById<TextView>(R.id.tvEwePickerHint).apply {
                 text = row.hint

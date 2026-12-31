@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the button that records the screen (debug builds only) -->
+<resources>
+    <string name="recorder_start">Record</string>
+    <string name="recorder_stop">Stop %1$s</string>
+    <string name="recorder_stop_action">Stop and save</string>
+    <string name="recorder_running">Recording the screen</string>
+    <string name="recorder_saved">The video was saved in the gallery</string>
+    <string name="recorder_failed">The video was not saved</string>
+    <string name="recorder_no_sound">No microphone permission, recording without sound</string>
+
+    <style name="Theme.Recorder.Consent" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

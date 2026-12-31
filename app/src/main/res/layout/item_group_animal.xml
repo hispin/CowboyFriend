@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A row of an animal in the screens of a group: the mark of the choice (the screen of the choice only), the number with the type, and a quiet second line -->
+<!-- A row of an animal in the screens of a group, on the light paper of the rows of the card of a ewe: the mark of the choice (the screen of the
+     choice only), the number with the type, and a quiet second line -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="14dp"
     android:layout_marginTop="6dp"
     android:layout_marginEnd="14dp"
-    android:background="@drawable/shape_ww_dialog_row_bg"
+    android:background="@drawable/shape_ewe_row"
     android:gravity="center_vertical"
-    android:minHeight="52dp"
+    android:minHeight="48dp"
     android:orientation="horizontal"
     android:paddingStart="10dp"
     android:paddingTop="6dp"

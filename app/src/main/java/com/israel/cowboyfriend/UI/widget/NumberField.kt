@@ -101,14 +101,15 @@ class NumberField @JvmOverloads constructor(
         silent = false
     }
 
-    private fun openKeyboard() {
+    /** the same as a tap; also for "next" of the field before it (KeyboardKeys) */
+    fun openKeyboard() {
         isFocusableInTouchMode = true
         requestFocus()
         selectAll()
         keyboard().showSoftInput(this, 0)
     }
 
-    private fun closeKeyboard() {
+    fun closeKeyboard() {
         keyboard().hideSoftInputFromWindow(windowToken, 0)
         clearFocus()
     }

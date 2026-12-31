@@ -83,16 +83,19 @@ class CowFilterBar(
             chip.minHeight = context.dp(SEGMENT_HEIGHT_DP)
             chip.setOnClickListener {
                 when (group) {
-                    FilterGroup.ALL -> onSelect(CowFilter.ALL)
+                    FilterGroup.ALL -> if (allHasMenu()) showMenu(listOf(CowFilter.ALL, CowFilter.UNMARKED).map { rowOf(it, it.labelRes) }, chip) else onSelect(CowFilter.ALL)
                     FilterGroup.GROUPS -> groups?.let { showMenu(it.rows(current == CowFilter.GROUP), chip) }
-                    else -> showMenu(rowsOf(group), chip)
+                    else -> {
+                        val only = onlyOf(group)
+                        if (only == null) showMenu(rowsOf(group), chip) else onSelect(only)
+                    }
                 }
             }
         }
         groups?.attach(onSelect = { onSelect(CowFilter.GROUP) }, onLeave = { onSelect(first) })
     }
 
-    //the order of the segments, as the app names it (the layout has the order of the cattle app, and then nothing moves)
+    //the order of the segments, as the app names it (each app has its own values/filters.xml; an order that is as in the layout moves nothing)
     private fun arrange() {
         val order = context.getString(R.string.filter_order).split(",").map { chips.getValue(FilterGroup.valueOf(it)) }
         val bar = order.first().parent as ViewGroup
@@ -101,12 +104,25 @@ class CowFilterBar(
         order.forEach { bar.addView(it) }
     }
 
+    //the kinds of a segment as this app shows them: the calves by their sex and the steers only when there are any (see values/filters.xml)
+    private fun kindsOf(group: FilterGroup): List<CowFilter> = CowFilter.menuOf(
+        group, context.resources.getBoolean(R.bool.filter_calves_by_sex), context.resources.getBoolean(R.bool.filter_steers_only_if_any),
+        countOf(CowFilter.STEER), current
+    )
+
+    //a segment with one kind only (the bulls while there are no steers) has no menu: a tap shows all of it
+    private fun onlyOf(group: FilterGroup): CowFilter? =
+        CowFilter.WHOLE_SEGMENTS.firstOrNull { it.group == group && kindsOf(group).size == 1 }
+
+    //"all" has a menu only while there are animals that are not marked (or they are what is shown now), in an app that has them
+    private fun allHasMenu(): Boolean = Unmarked.isOn(context) && (current == CowFilter.UNMARKED || countOf(CowFilter.UNMARKED) > 0)
+
     //the rows of the menu of the calves, the cows or the bulls. the filters by the pregnancy check are not in the menu of the cows itself (it was
     //too long): its last row opens their menu
     private fun rowsOf(group: FilterGroup): List<MenuRow> {
         //"all the ewes" is the first row, in an app that asks for it
         val whole = CowFilter.WHOLE_SEGMENTS.filter { it.group == group && context.resources.getBoolean(R.bool.filter_whole_segments) }
-        val rows = (whole + CowFilter.optionsOf(group).filterNot { it in CowFilter.PREGNANCY_CHECKS }).map { rowOf(it, it.labelRes) }
+        val rows = (whole + kindsOf(group).filterNot { it in CowFilter.PREGNANCY_CHECKS }).map { rowOf(it, it.labelRes) }
         if (group != FilterGroup.COWS) return rows
         return rows + MenuRow(context.getString(R.string.filter_checks_menu), null, null, current in CowFilter.PREGNANCY_CHECKS) {
             showMenu(checkRows(), chips.getValue(FilterGroup.COWS))
@@ -156,20 +172,25 @@ class CowFilterBar(
         for ((group, chip) in chips) {
             val shown = !searching && group == current.group
             chip.isSelected = shown
+            val hasMenu = if (group == FilterGroup.ALL) allHasMenu() else onlyOf(group) == null
             val kind = when {
-                !shown || group == FilterGroup.ALL -> null
-                group == FilterGroup.GROUPS -> groups?.title()
+                !shown || !hasMenu -> null
+                current == CowFilter.UNMARKED -> chip.context.getString(current.labelRes)
+                //the groups keep their own name: the chosen one is named by the line under the bar, so a long name does not swell the bar
+                group == FilterGroup.ALL || group == FilterGroup.GROUPS -> null
                 else -> chip.context.getString(current.labelRes)
             }
-            showName(chip, group, kind, count.takeIf { shown })
+            //without a menu the name has no arrow
+            val own = ownNames.getValue(group).let { if (group == FilterGroup.ALL && hasMenu) "$it\u00a0▾" else it }
+            showName(chip, if (hasMenu) own else own.toString().removeSuffix("▾").trim(), kind, count.takeIf { shown })
         }
     }
 
     //the name of a segment: its own, or the chosen [kind] with the arrow of the menu, and the counter under it on the chosen segment. the segment with
     //a kind is wider than the others, and a long name takes two lines (with less room above and below, so the bar keeps its height)
-    private fun showName(chip: TextView, group: FilterGroup, kind: String?, seen: Pair<Int, Int>?) {
+    private fun showName(chip: TextView, own: CharSequence, kind: String?, seen: Pair<Int, Int>?) {
         //the space before the arrow does not break, so the arrow never stays alone on the second line
-        val name = if (kind == null) ownNames.getValue(group) else kind + "\u00a0▾"
+        val name = if (kind == null) own else kind + "\u00a0▾"
         val plain = kind == null && seen == null
         chip.text = if (seen == null) name else withCount(chip.context, name, kind != null, seen)
         chip.contentDescription = seen?.let { "$name, ${chip.context.getString(R.string.cows_count_seen, it.first, it.second)}" }

@@ -9,15 +9,19 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.israel.cowboyfriend.R
+import com.israel.cowboyfriend.UI.ewe.GapWarning
 import com.israel.cowboyfriend.UI.helper.FarmNameLabelBinder
 import com.israel.cowboyfriend.classes.Calf
+import com.israel.cowboyfriend.classes.Calving
 import com.israel.cowboyfriend.classes.CalvingDifficulty
+import com.israel.cowboyfriend.classes.CalvingOutcome
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.MotherSearch
 import com.israel.cowboyfriend.classes.Weighing
 import com.israel.cowboyfriend.classes.WeighingKind
 import com.israel.cowboyfriend.classes.Weighings
 import com.israel.cowboyfriend.global.CowLabels
+import java.util.Calendar
 
 /**
  * The screen of the calving: a new calf that was born to a mother. the mother is shown at the top and cannot be changed here: she is chosen before the
@@ -26,7 +30,8 @@ import com.israel.cowboyfriend.global.CowLabels
  * calving is entered by opening it again for the same mother (a calf born the same day joins her calving). the rest of the form is
  * [AnimalFormDialogFragment].
  *
- * the only argument is the id of the mother, or none to ask for her first (so it survives a rotation).
+ * the arguments are the id of the mother, or none to ask for her first (so it survives a rotation), and when the calf is added to a calving that is
+ * recorded already (from its card) the day of that calving and how it went: then they are not chosen here, and the calf joins that calving.
  */
 class CalvingDialogFragment : AnimalFormDialogFragment() {
 
@@ -44,6 +49,9 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
 
     //what was decided before a rotation: the mother (her id) or "unknown" (no id)
     private var savedMotherId: Int? = null
+
+    //the day of the calving that the calf is added to, 0 for a new calving
+    private val joinedAt: Long get() = arguments?.getLong(ARG_CALVED_AT, 0L) ?: 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,12 +76,19 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         motherTitle = viewModel?.let { model -> tvMother?.let { FarmNameLabelBinder(it, model) } }
         showEarTag(true)
         buildDifficultyChips()
+        if (joinedAt > 0) {
+            //how the calving went is recorded already
+            calvingDifficulty = arguments?.getInt(ARG_DIFFICULTY, CalvingDifficulty.NONE) ?: CalvingDifficulty.NONE
+            afterGender.findViewById<View>(R.id.tvCalvingDifficulty).visibility = View.GONE
+            difficultyChips?.visibility = View.GONE
+        }
         showMotherLine(null, decided = false)
     }
 
     //the mother: from the argument (or from before a rotation); with no argument the window that chooses her opens
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (joinedAt > 0) lockDay(view)
         val id = arguments?.getInt(ARG_MOTHER_ID, NO_MOTHER) ?: NO_MOTHER
         when {
             motherDecided -> setMother(savedMotherId?.let { findAnimal(it) })
@@ -88,6 +103,14 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
             }
             else -> view.post { askForMother() }
         }
+    }
+
+    //a calf of a calving that is recorded was born on its day: the plaque shows it and cannot be changed (the day of the calving is fixed in its card)
+    private fun lockDay(view: View) {
+        setBirthDate(Calendar.getInstance().apply { timeInMillis = joinedAt })
+        val plaque = view.findViewById<View>(R.id.tvDate)
+        plaque.setOnClickListener(null)
+        plaque.isClickable = false
     }
 
     private fun findAnimal(id: Int): Cow? = viewModel?.cowsDetails?.firstOrNull { it.id == id }
@@ -133,7 +156,7 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         line.visibility = if (decided) View.VISIBLE else View.GONE
         if (!decided) return
         val text: CharSequence = if (chosen != null) {
-            val label = CowLabels.momLabelForScreen(CowLabels.momLabel(chosen.number, chosen.created_at) ?: chosen.number?.toString() ?: "-")
+            val label = CowLabels.cowIdLabel(requireContext(), chosen)
             CowLabels.styleMomYear(getString(R.string.card_mom, label), ContextCompat.getColor(requireContext(), R.color.ww_saddle))
         } else {
             getString(R.string.card_mom_unknown)
@@ -155,6 +178,13 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
             }
             group.addView(chip)
         }
+    }
+
+    //a calving that is close to another one of the same mother: a warning (GapWarning). a calf that is added from the card of a calving is of it
+    override fun beforeSave(save: () -> Unit) {
+        if (joinedAt > 0) return save()
+        val born = selectedDateMillis() ?: System.currentTimeMillis()
+        GapWarning.check(requireContext(), mother?.id?.let { findAnimal(it) }, CalvingOutcome.ALIVE, born, save)
     }
 
     override fun createCow(imagePath: String?, common: Common): Cow? {
@@ -180,7 +210,8 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
         )
         calf.isMarkedTag = common.earTag
         //the day on the plaque is the birth date of the calf (created_at in the table)
-        calf.created_at = common.dateMillis ?: now
+        //(the exact moment of the calving when the calf is added to one, so it is found as the same calving on the phone and in the database)
+        calf.created_at = joinedAt.takeIf { it > 0 } ?: common.dateMillis ?: now
         //the exact mother that was chosen (the number alone can belong to cows of other years); a calf of an unknown mother has none
         calf.momId = mother?.id
         //a calf is born in the group and the grazing area of its mother (they can be changed later in the edit window)
@@ -195,12 +226,20 @@ class CalvingDialogFragment : AnimalFormDialogFragment() {
     companion object {
         private const val ARG_MOTHER_ID = "motherId"
         private const val NO_MOTHER = -1
+        private const val ARG_CALVED_AT = "calvedAt"
+        private const val ARG_DIFFICULTY = "difficulty"
         private const val STATE_DECIDED = "motherDecided"
         private const val STATE_MOTHER_ID = "motherId"
 
         /** the screen for a calf of the mother with this id (a number that is not a mother of the list closes it), or for a mother that is chosen first */
-        fun newInstance(motherId: Int? = null) = CalvingDialogFragment().apply {
-            arguments = Bundle().apply { putInt(ARG_MOTHER_ID, motherId ?: NO_MOTHER) }
+        fun newInstance(motherId: Int? = null, joined: Calving? = null) = CalvingDialogFragment().apply {
+            arguments = Bundle().apply {
+                putInt(ARG_MOTHER_ID, motherId ?: NO_MOTHER)
+                if (joined != null) {
+                    putLong(ARG_CALVED_AT, joined.calvedAt)
+                    putInt(ARG_DIFFICULTY, joined.difficulty)
+                }
+            }
         }
     }
 }

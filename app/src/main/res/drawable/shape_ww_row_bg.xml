@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A card of the list: like shape_ww_card_bg, but with the thin border that was left of it when the card was cut by its round corners (the outer half of the
+     border was cut off). the card is not cut any more (see shape_ww_card_strip), so the thin border is drawn as it is -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="1.5dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/ww_parchment_2" />
+        <corners
+            android:topLeftRadius="21dp"
+            android:topRightRadius="5dp"
+            android:bottomLeftRadius="5dp"
+            android:bottomRightRadius="21dp" />
+        <stroke
+            android:width="1.5dp"
+            android:color="@color/ww_iron" />
+    </shape>
+</inset>

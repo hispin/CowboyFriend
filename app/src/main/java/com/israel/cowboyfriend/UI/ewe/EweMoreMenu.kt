@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import com.israel.cowboyfriend.R
 import com.israel.cowboyfriend.UI.ewe.EweFormDialogFragment.Companion.openEweForm
+import com.israel.cowboyfriend.classes.Calf
 import com.israel.cowboyfriend.classes.Cow
 import com.israel.cowboyfriend.classes.LeftHerd
 import com.israel.cowboyfriend.classes.Mom
@@ -22,8 +23,11 @@ class EweMoreMenu(private val card: DialogFragment, private val model: MyViewMod
         listOfNotNull(
             //the card of a lamb and of a ram has a button for it
             EwePicker.Row(activity.getString(R.string.weighing_chip_empty), activity.getString(R.string.ewe_more_weighing_hint)) { card.openEweForm(ewe, LambWeighingDialogFragment()) }
-                .takeIf { card is EweCardDialogFragment },
+                .takeIf { card is EweCardDialogFragment && !activity.resources.getBoolean(R.bool.card_has_weighing) },
             EwePicker.Row(activity.getString(R.string.ewe_more_stage), if (ewe is Mom) activity.getString(R.string.ewe_more_stage_hint) else null) { pickStage(ewe) },
+            //what a weaned one that stayed young is for
+            EwePicker.Row(activity.getString(R.string.wean_change)) { com.israel.cowboyfriend.UI.WeanChoice.change(activity, model, ewe as Calf) }
+                .takeIf { ewe is Calf && com.israel.cowboyfriend.classes.WeanedFor.labelRes(ewe) != null },
             EwePicker.Row(activity.getString(R.string.action_unweaned), activity.getString(R.string.action_unweaned_hint)) { askUnwean(ewe) }.takeIf { canUnwean(ewe) },
             EwePicker.Row(activity.getString(R.string.action_leave_herd), activity.getString(R.string.action_leave_herd_hint), serious = true) { pickReason(ewe) }
         )
@@ -35,10 +39,11 @@ class EweMoreMenu(private val card: DialogFragment, private val model: MyViewMod
 
     //a young one that has a mother may have been weaned by mistake (the same rule as in the old menu of the list)
     private fun canUnwean(animal: Cow): Boolean =
-        CowLabels.typeIndex(animal.cowType).let { it == CowLabels.TYPE_HEIFER || it == CowLabels.TYPE_BREEDING_CALF } && (animal.momId != null || animal.number_mom != null)
+        CowLabels.typeIndex(animal.cowType).let { it == CowLabels.TYPE_HEIFER || it == CowLabels.TYPE_BREEDING_CALF || com.israel.cowboyfriend.classes.WeanedFor.labelRes(animal) != null } &&
+            (animal.momId != null || animal.number_mom != null)
 
     private fun askUnwean(animal: Cow) = EwePicker.ask(
-        activity, model, activity.getString(R.string.unweaned_confirm_title), activity.getString(R.string.unweaned_confirm_message, EweName.of(animal)),
+        activity, model, activity.getString(R.string.unweaned_confirm_title), activity.getString(R.string.unweaned_confirm_message, EweName.of(activity, animal)),
         activity.getString(R.string.unweaned_confirm_yes), serious = false
     ) { model.dbUnwean(animal, said(R.string.unweaned_saved)) }
 

@@ -93,6 +93,8 @@ class CowServerReader {
         //a grazing area and a group that were chosen on the phone and did not reach the server stay
         com.israel.cowboyfriend.offline.CowPasture.overlay(db, fresh)
         com.israel.cowboyfriend.offline.CowGroupLink.overlay(db, fresh)
+        com.israel.cowboyfriend.offline.CowWeaning.overlay(db, fresh)
+        com.israel.cowboyfriend.offline.CowCandidate.overlay(db, fresh)
         return fresh
     }
 
@@ -248,6 +250,8 @@ class CowServerReader {
             CowExtras.fromRecord(record).applyTo(it)
             com.israel.cowboyfriend.offline.CowPasture.overlay(db, listOf(it))
             com.israel.cowboyfriend.offline.CowGroupLink.overlay(db, listOf(it))
+            com.israel.cowboyfriend.offline.CowWeaning.overlay(db, listOf(it))
+            com.israel.cowboyfriend.offline.CowCandidate.overlay(db, listOf(it))
         }
     }
 

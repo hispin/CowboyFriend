@@ -51,6 +51,9 @@ class EweEventDialogFragment : EweFormDialogFragment() {
     //the day that the lambing is expected (0 for none), worked out from the day until the user changes it
     private var expected = 0L
     private var expectedByHand = false
+    private val dictation = CardDictation(this)
+    //the microphones of the two fields of the kind: they are shown with their field
+    private val microphones = HashMap<Int, View>()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val view = inflater.inflate(R.layout.fragment_ewe_event, container, false)
@@ -65,9 +68,17 @@ class EweEventDialogFragment : EweFormDialogFragment() {
         if (savedInstanceState == null) expected = Pregnancy.expectedFrom(day, Species.GESTATION_DAYS)
         if (event == null) bindKinds(view) else bindSaved(view, event, savedInstanceState == null)
         bindExpected(view)
+        bindVoice(view)
         showKind(view)
         view.findViewById<View>(R.id.btnEweEventSave).setOnClickListener { save(view, it) }
         return view
+    }
+
+    //every text of the form can be said (work in the field)
+    private fun bindVoice(view: View) {
+        microphones.clear()
+        for (id in listOf(R.id.etEweEventFirst, R.id.etEweEventSecond)) dictation.button(field(view, id), short = true)?.let { microphones[id] = it }
+        dictation.button(field(view, R.id.etEweEventNote), short = false)
     }
 
     //a rotation of the phone keeps what was entered (the fields keep their texts by themselves)
@@ -226,6 +237,7 @@ class EweEventDialogFragment : EweFormDialogFragment() {
         listOf(R.id.etEweEventFirst to first, R.id.etEweEventSecond to second).forEach { (id, hint) ->
             field(view, id).visibility = if (hint == null) View.GONE else View.VISIBLE
             if (hint != null) field(view, id).setHint(hint)
+            microphones[id]?.visibility = field(view, id).visibility
         }
     }
 

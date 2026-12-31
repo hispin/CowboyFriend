@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the button that records the screen (debug builds only) -->
+<resources>
+    <string name="recorder_start">הקלט</string>
+    <string name="recorder_stop">עצור %1$s</string>
+    <string name="recorder_stop_action">עצור ושמור</string>
+    <string name="recorder_running">המסך מוקלט</string>
+    <string name="recorder_saved">הסרטון נשמר בגלריה</string>
+    <string name="recorder_failed">הסרטון לא נשמר</string>
+    <string name="recorder_no_sound">אין הרשאה למיקרופון, מקליט בלי קול</string>
+</resources>

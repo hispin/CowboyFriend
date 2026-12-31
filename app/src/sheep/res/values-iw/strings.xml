@@ -45,6 +45,8 @@
 
     <!-- the bar of the filters -->
     <string name="filter_calves">טלאים</string>
+    <string name="filter_male_calves">טלאים זכרים</string>
+    <string name="filter_female_calves">טליות</string>
     <string name="filter_calves_not_seen">טלאים שלא נראו היום</string>
     <string name="filter_all_calves">כל הטלאים</string>
     <string name="filter_all_cows">כל הרחלות</string>
@@ -148,9 +150,7 @@
     <string name="grid_legend_calf_seen">משולש: הטלה נראה והאמא עדיין לא</string>
 
     <!-- weaning and the stages -->
-    <string name="action_weaned_hint">הטלה לא יונק יותר: נקבה הופכת לרחלה צעירה וזכר לאיל צעיר</string>
-    <string name="weaned_confirm_title">הטלה נגמל?</string>
-    <string name="weaned_confirm_message">הטלה (%1$s) נגמל ולא יונק יותר? נקבה הופכת לרחלה צעירה וזכר לאיל צעיר, והאמא תפסיק להיות מסומנת כמניקה.</string>
+    <string name="action_weaned_hint">הטלה לא יונק יותר; בוחרים מה הלאה</string>
     <string name="weaned_saved">הטלה סומן כנגמל</string>
     <string name="action_unweaned_hint">החיה חוזרת להיות טלה, והאמא מסומנת שוב כמניקה</string>
     <string name="unweaned_confirm_message">החיה (%1$s) חוזרת להיות טלה שעדיין יונק, והאמא מסומנת שוב כמניקה.</string>
@@ -173,4 +173,12 @@
     <string name="group_calves_message">טלאים שלא נגמלו: %1$s</string>
 
     <string name="search_hint">חיפוש כבשה לפי מספר</string>
+    <string name="wean_raise_hint">עוברת לרחלות הצעירות</string>
+    <string name="wean_breed_hint">עובר לאילים הצעירים</string>
+    <string name="wean_stays_hint">בצאן עם תג, עד היציאה</string>
+    <string name="group_replacement">טליות תחלופה</string>
+    <string name="replacement_saved">טליות התחלופה נשמרו</string>
+    <string name="replacement_empty">אין טליות שלא נגמלו</string>
+    <string name="replacement_not_found">אין טליה כזו</string>
+    <string name="replacement_add_title">הוספת טליות לתחלופה</string>
 </resources>

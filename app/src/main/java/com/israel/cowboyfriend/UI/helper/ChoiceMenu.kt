@@ -22,6 +22,8 @@ class ChoiceMenu(
     private val items: List<ChoiceChips.Item>,
     private var chosen: Int,
     private val textOf: (Int) -> String = { items[it].label },
+    //a question over the choices (null: none)
+    private val heading: String? = null,
     private val onChoose: (Int) -> Unit
 ) {
 
@@ -29,6 +31,9 @@ class ChoiceMenu(
         showChosen()
         button.setOnClickListener { open() }
     }
+
+    /** writes the button again, when what [textOf] says changed */
+    fun refresh() = showChosen()
 
     private fun showChosen() {
         button.text = button.context.getString(R.string.choice_menu, textOf(chosen))
@@ -44,6 +49,13 @@ class ChoiceMenu(
         }
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
         val popup = PopupWindow(ScrollView(context).apply { addView(card) }, wrap, wrap, true)
+        heading?.let { question ->
+            card.addView(TextView(context).apply {
+                text = question
+                setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.ww_ink_soft))
+                setPadding(gap, 0, gap, gap)
+            })
+        }
         items.forEachIndexed { position, item ->
             val row = TextView(ContextThemeWrapper(context, R.style.Ww_PastureChip), null, 0, R.style.Ww_PastureChip)
             row.text = item.label

@@ -84,6 +84,11 @@
             android:paddingTop="12dp"
             android:paddingEnd="12dp">
 
+            <!-- "+ add a number", only for an animal without a number -->
+            <include layout="@layout/view_card_add_number" />
+
+            <include layout="@layout/view_card_seen" />
+
             <!-- her state now (the tags are added by the code), and the note at the other end of the line -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -248,6 +253,14 @@
                         style="@style/Ewe.Add"
                         android:layout_marginStart="6dp"
                         android:text="@string/ewe_add_event" />
+
+                    <!-- only in an app where weighing is common (card_has_weighing) -->
+                    <TextView
+                        android:id="@+id/btnEweAddWeighing"
+                        style="@style/Ewe.Add"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/ewe_add_weighing"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 

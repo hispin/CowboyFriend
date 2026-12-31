@@ -102,6 +102,8 @@
     <!-- Cattle tour: filter chips, cows counter and the empty list message -->
     <string name="filter_all">All</string>
     <string name="filter_calves">Calves</string>
+    <string name="filter_male_calves">Male calves</string>
+    <string name="filter_female_calves">Female calves</string>
     <string name="filter_calves_not_seen">Calves not seen today</string>
     <!-- the bar of the filters: all, groups (nothing yet), and three menus (calves, cows, bulls) that open a small list of kinds -->
     <string name="filter_groups">Groups</string>
@@ -467,7 +469,7 @@
     <string name="event_kind_calving_hint">A live calf, a dead calf or an abortion</string>
     <string name="calving_choice_title">Calving of %1$s</string>
     <string name="calving_choice_alive">A live calf</string>
-    <string name="calving_choice_alive_hint">Opens the new cow screen with the mother chosen</string>
+    <string name="calving_choice_alive_hint">Opens the calving, and the calf is added there</string>
     <string name="calving_choice_dead">A calf born dead</string>
     <string name="calving_choice_dead_hint">Recorded as a calving without a calf</string>
     <string name="calving_choice_aborted">An abortion</string>
@@ -496,6 +498,8 @@
     <!-- the small floating plus of the list and its two choices -->
     <string name="fab_add">Add to the herd</string>
     <string name="fab_calving">Calving</string>
+    <string name="fab_add_group">Add a group</string>
+    <string name="group_empty_menu">No groups. Add one with +</string>
     <string name="fab_add_animal">Add an animal</string>
     <!-- the short list "recent events and treatments" of the edit window (it replaced the health problems chips) -->
     <string name="edit_section_recent">Recent events and treatments</string>
@@ -553,10 +557,7 @@
     <string name="add_health_label">Known health problems</string>
     <!-- the actions "weaned" (a calf) and "exit from the herd" of the menu of the card -->
     <string name="action_weaned">Weaned</string>
-    <string name="action_weaned_hint">The calf does not nurse any more: a female becomes a heifer, a male a breeding calf</string>
-    <string name="weaned_confirm_title">Is the calf weaned?</string>
-    <string name="weaned_confirm_message">Is the calf (%1$s) weaned? A female becomes a heifer and a male a breeding calf, and its mother stops being marked as nursing.</string>
-    <string name="weaned_confirm_yes">Weaned</string>
+    <string name="action_weaned_hint">The calf does not nurse any more; choose what next</string>
     <string name="weaned_saved">The calf was marked as weaned</string>
     <!-- undo a weaning (a mistake, or a test): the animal is a calf again and its mother is nursing again -->
     <string name="action_unweaned">Undo weaning</string>
@@ -768,9 +769,8 @@
     <string name="group_label">Group</string>
     <string name="group_none">No group</string>
     <string name="group_unknown">Unknown group</string>
-    <string name="group_empty_hint">There are no groups yet. Make one with the button \"Groups\" of the list.</string>
+    <string name="group_empty_hint">There are no groups yet. Make one with the + of the list.</string>
     <string name="group_follow">With the group (%1$s)</string>
-    <string name="group_new">+ New group</string>
     <string name="group_new_title">New group</string>
     <string name="group_edit_title">Edit group</string>
     <string name="group_name_label">Name of the group</string>
@@ -783,22 +783,20 @@
     <string name="group_kind_treatment">In treatment</string>
     <!-- the button of a small menu of choices: what is chosen, with an arrow -->
     <string name="choice_menu">%1$s ▾</string>
-    <string name="group_pasture_pick">Choose a pasture</string>
     <string name="group_color_label">Color</string>
     <string name="group_search_hint">Search by number</string>
     <!-- adding animals by number, the line of the chosen ones, and leaving without a save -->
-    <string name="group_chosen">Chosen (%1$d)</string>
+    <string name="group_chosen">In the group (%1$d)</string>
     <string name="group_all_chosen">All of them are chosen already</string>
     <string name="group_leave_title">Leave without saving?</string>
     <string name="group_leave_message">The changes in the group are not saved yet.</string>
     <string name="group_leave_yes">Leave</string>
     <string name="group_leave_no">Keep editing</string>
-    <string name="group_free">To choose (%1$d)</string>
     <string name="group_pick_add">Add %1$s</string>
     <string name="group_pick_remove">Remove %1$s</string>
     <string name="group_add_all">+ Add all (%1$d)</string>
     <string name="group_found_chosen">Chosen already</string>
-    <string name="group_none_chosen">None chosen yet</string>
+    <string name="group_none_chosen">No animals in it yet. Add with +</string>
     <string name="group_animal_in">In: %1$s</string>
     <string name="group_save">Save (%1$d)</string>
     <string name="group_confirm_title">Save the changes?</string>
@@ -818,7 +816,7 @@
     <string name="group_calves_yes">Move them</string>
     <string name="group_calves_no">No</string>
     <string name="group_count">%1$d animals</string>
-    <string name="group_strip">%1$s  ›</string>
+    <string name="group_strip_card">Open the card</string>
     <string name="group_line_apart">%1$s (apart)</string>
     <string name="group_card_edit">Edit and add animals</string>
     <string name="group_card_no_pasture">No grazing area</string>
@@ -830,11 +828,9 @@
     <string name="group_stat_problems">Open problems</string>
     <string name="group_stat_pregnant">Pregnant</string>
     <!-- the actions on a whole group, and their undo -->
-    <string name="group_move_pasture">Move area</string>
     <string name="group_move_pasture_title">Where does %1$s move?</string>
     <string name="group_move_yes">Move</string>
     <string name="group_apart_check">Bring also the animals that are apart (%1$d)</string>
-    <string name="group_merge">To another group</string>
     <string name="group_merge_title">Move %1$s into</string>
     <string name="group_merge_message">Animals that move: %1$d</string>
     <string name="group_merge_remove">Remove the group that is left empty</string>
@@ -852,7 +848,6 @@
     <string name="group_did_merge">%1$d animals from %2$s to %3$s</string>
     <string name="group_did_removed">The group %1$s was removed</string>
     <!-- a treatment of a group -->
-    <string name="group_treat">Treatment / vaccine for the group</string>
     <string name="group_treat_title">Who is treated? %1$s</string>
     <string name="group_treat_hint">All the animals are marked. Take off the ones that were not treated.</string>
     <string name="group_treat_all">Mark all</string>
@@ -903,4 +898,34 @@
     <string name="search_clear">Clear the search</string>
     <string name="search_only">Only %1$s</string>
     <string name="search_count" translatable="false">%1$d/%2$d</string>
+    <string name="wean_title">Weaning: %1$s</string>
+    <string name="wean_change_title">Change of purpose: %1$s</string>
+    <string name="wean_message">What next? The mother will no longer be marked as nursing.</string>
+    <string name="wean_change_message">What is it for now?</string>
+    <string name="wean_change">Change the purpose</string>
+    <string name="wean_changed">The purpose was saved</string>
+    <string name="wean_raise">To raise</string>
+    <string name="wean_breed">For breeding</string>
+    <string name="wean_sale">For sale</string>
+    <string name="wean_fattening">For fattening</string>
+    <string name="wean_raise_hint">Joins the young heifers</string>
+    <string name="wean_breed_hint">Joins the breeding calves</string>
+    <string name="wean_stays_hint">Stays in the herd with a tag, until it leaves</string>
+    <string name="group_type_regular">Regular group</string>
+    <string name="group_replacement">Replacement heifers</string>
+    <string name="replacement_tag">Chosen as replacement</string>
+    <string name="replacement_mother">Mother %1$s</string>
+    <string name="replacement_saved">The replacement heifers were saved</string>
+    <string name="replacement_empty">There are no female calves that are not weaned</string>
+    <string name="replacement_not_found">No such female calf</string>
+    <string name="group_chosen_new">In the new group (%1$d)</string>
+    <string name="group_add_title">Add animals to the group</string>
+    <string name="replacement_chosen">Replacements (%1$d)</string>
+    <string name="replacement_add_title">Add replacement heifers</string>
+    <string name="group_column">%1$s (%2$d)</string>
+    <string name="group_all_herd">Whole herd</string>
+    <string name="group_from_group">From %1$s</string>
+    <string name="group_filter_question">Which animals to show?</string>
+    <string name="group_pasture_short">Pasture</string>
+    <string name="replacement_free">Not weaned (%1$d)</string>
 </resources>

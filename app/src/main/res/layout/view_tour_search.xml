@@ -33,7 +33,7 @@
         android:fontFamily="@font/heebo_bold"
         android:gravity="center_vertical|start"
         android:hint="@string/search_hint"
-        android:imeOptions="actionSearch|flagNoExtractUi"
+        android:imeOptions="actionDone|flagNoExtractUi"
         android:inputType="number"
         android:maxLength="7"
         android:maxLines="1"

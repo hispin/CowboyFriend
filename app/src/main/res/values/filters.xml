@@ -7,4 +7,8 @@
     <string name="filter_first" translatable="false">ALL</string>
     <!-- true: the menus of the calves, the cows and the bulls begin with a row of the whole segment ("all the cows") -->
     <bool name="filter_whole_segments">false</bool>
+    <!-- true: the menu of the calves has the male and the female calves apart, in place of one row of the calves -->
+    <bool name="filter_calves_by_sex">false</bool>
+    <!-- true: the row of the steers is in the menu of the bulls only when there are steers -->
+    <bool name="filter_steers_only_if_any">false</bool>
 </resources>

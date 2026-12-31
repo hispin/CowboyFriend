@@ -29,15 +29,15 @@
             <!-- only when a treatment that many ewes got is edited -->
             <TextView
                 android:id="@+id/tvEweTreatmentMany"
-                style="@style/Ewe.Empty"
-                android:layout_marginTop="12dp"
+                style="@style/Ewe.Empty.Form"
+                android:layout_marginTop="9dp"
                 android:textColor="@color/ww_rust_dark"
                 android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/llEweTreatmentType"
                 style="@style/Ewe.Choice"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="9dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -131,13 +131,13 @@
                         <TextView
                             android:id="@+id/btnEweTreatmentNextClear"
                             android:layout_width="40dp"
-                            android:layout_height="48dp"
+                            android:layout_height="@dimen/ewe_field_height"
                             android:layout_gravity="end"
                             android:contentDescription="@string/treatment_next_dose_clear"
                             android:gravity="center"
                             android:text="✕"
                             android:textColor="@color/ww_rust_dark"
-                            android:textSize="18sp" />
+                            android:textSize="@dimen/ewe_field_text" />
                     </FrameLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -179,10 +179,10 @@
                 android:id="@+id/btnEweTreatmentSave"
                 style="@style/Ewe.Add"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="18dp"
+                android:layout_height="@dimen/ewe_save_height"
+                android:layout_marginTop="14dp"
                 android:text="@string/lambing_save"
-                android:textSize="19sp" />
+                android:textSize="@dimen/ewe_save_text" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

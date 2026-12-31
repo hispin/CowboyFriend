@@ -14,4 +14,11 @@
         <item quantity="two">עוד %1$d טלאים לא ברשימה</item>
         <item quantity="other">עוד %1$d טלאים לא ברשימה</item>
     </plurals>
+    <!-- a calving that was recorded as born dead has no animal in the herd, so this is said in its place -->
+    <plurals name="lambing_card_born_dead">
+        <item quantity="one">הטלה נולד מת</item>
+        <item quantity="two">%1$d טלאים נולדו מתים</item>
+        <item quantity="other">%1$d טלאים נולדו מתים</item>
+    </plurals>
+    <string name="lambing_card_add_calf">+ הוספת טלה</string>
 </resources>

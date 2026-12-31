@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="18dp"
+    android:layout_marginTop="12dp"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
@@ -16,7 +16,7 @@
         android:fontFamily="@font/heebo_bold"
         android:text="@string/save_location"
         android:textColor="@color/white"
-        android:textSize="18sp"
+        android:textSize="@dimen/ewe_field_text"
         app:backgroundTint="@color/ww_turquoise"
         app:icon="@drawable/ic_pin_btn"
         app:iconGravity="textStart"
@@ -27,8 +27,8 @@
 
     <ImageView
         android:id="@+id/ivLocationStatus"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:layout_marginStart="8dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_location_unsaved" />
@@ -42,14 +42,14 @@
         android:fontFamily="@font/heebo_bold"
         android:text="@string/location_not_saved"
         android:textColor="@color/ww_rust_dark"
-        android:textSize="15sp" />
+        android:textSize="@dimen/ewe_form_label" />
 
     <!-- takes the place off; only when there is one, or while it is searched. a sign and not a word, so the line stays whole on a narrow phone -->
     <TextView
         android:id="@+id/btnClearLocation"
         style="@style/Ewe.Quiet"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
         android:layout_marginStart="4dp"
         android:contentDescription="@string/place_clear"
         android:padding="0dp"

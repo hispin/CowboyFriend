@@ -37,6 +37,7 @@ import com.israel.cowboyfriend.classes.Calf;
 import com.israel.cowboyfriend.classes.Cow;
 import com.israel.cowboyfriend.classes.HealthIssues;
 import com.israel.cowboyfriend.classes.Mom;
+import com.israel.cowboyfriend.UI.Unmarked;
 import com.israel.cowboyfriend.global.CowIssues;
 import com.israel.cowboyfriend.global.CowLabels;
 import com.israel.cowboyfriend.interfaces.InterOnItemClickListener;
@@ -174,12 +175,13 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                     itemView.findViewById(R.id.tvEvent1), itemView.findViewById(R.id.tvEvent2), itemView.findViewById(R.id.tvEventMore),
                     itemView.findViewById(R.id.tvLastTreatment), itemView.findViewById(R.id.tvAddEvent), itemView.findViewById(R.id.tvWeight));
             vSeenStrip = itemView.findViewById(R.id.vSeenStrip);
+            //the card is kept as a ready picture, so a scroll only moves it and does not draw its corners, frames and letters again
+            itemView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }
 
         public void bind(final Cow item, final InterOnItemClickListener listener, int position) {
-            //the card number: only the value, the "№" sign replaces the long label
-            tvCowNum.setText(String.format(context.getString(R.string.card_cow_number),
-                    item.getNumber() != null ? String.valueOf(item.getNumber()) : "-"));
+            //the card number: only the value, the "№" sign replaces the long label (an animal without a number: see Unmarked)
+            tvCowNum.setText(Unmarked.numberWithSign(context, item));
 
             //the birth year (from created_at) as two digits next to the number: 2025 -> 25
             if(item.getCreated_at()!=null){
@@ -213,6 +215,10 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                 String momName = item.getMomLabel() != null ? item.getMomLabel() : String.valueOf(item.getNumber_mom());
                 String momText = String.format(context.getString(R.string.card_mom), CowLabels.INSTANCE.momLabelForScreen(momName));
                 tvMonNum.setText(CowLabels.INSTANCE.styleMomYear(momText, ContextCompat.getColor(context, R.color.ww_saddle)));
+                tvMonNum.setVisibility(View.VISIBLE);
+            }else if(item.getMomId() != null && Unmarked.isOn(context)){
+                //the mother is known and she has no number
+                tvMonNum.setText(String.format(context.getString(R.string.card_mom), context.getString(R.string.unmarked_female)));
                 tvMonNum.setVisibility(View.VISIBLE);
             }else if(CowLabels.INSTANCE.typeIndex(cowType) == CowLabels.TYPE_CALF){
                 //a calf whose mother nobody saw is recorded with an unknown mother: the card says so
@@ -281,7 +287,8 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                         R.drawable.ic_chip_tag,
                         marked ? R.color.ww_turquoise_dark : R.color.ww_rust_dark,
                         marked ? R.string.status_tag_yes : R.string.status_tag_no);
-                tvEarTagStatus.setVisibility(View.VISIBLE);
+                //an app that does not use the ear tag does not show it
+                tvEarTagStatus.setVisibility(context.getResources().getBoolean(R.bool.has_ear_tag) ? View.VISIBLE : View.GONE);
             }else{
                 tvWithMomStatus.setVisibility(View.GONE);
                 tvEarTagStatus.setVisibility(View.GONE);
@@ -381,7 +388,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
          */
         private void showSeenAndStrip(Cow item, boolean isCorpse){
             if(isCorpse){
-                vSeenStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.ww_iron));
+                colorStrip(R.color.ww_iron);
                 tvLastSeen.setVisibility(View.GONE);
                 return;
             }
@@ -397,8 +404,7 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                         && date.get(Calendar.MONTH)==cal.get(Calendar.MONTH)
                         && date.get(Calendar.YEAR)==cal.get(Calendar.YEAR);
             }
-            vSeenStrip.setBackgroundColor(ContextCompat.getColor(context,
-                    seenToday ? R.color.ww_turquoise : R.color.ww_brass));
+            colorStrip(seenToday ? R.color.ww_turquoise : R.color.ww_brass);
             if(seenToday){
                 setChip(tvLastSeen, R.drawable.shape_ww_chip_ok_bg, R.drawable.ic_chip_check,
                         R.color.ww_turquoise_dark, R.string.status_seen_today);
@@ -409,6 +415,11 @@ public class MyCowAdapter extends RecyclerView.Adapter<MyCowAdapter.MyViewHolder
                         ? String.format(context.getString(R.string.status_not_seen_since), dateString)
                         : context.getString(R.string.last_not_seen));
             }
+        }
+
+        //the band keeps its shape (the top corners of the card), only its color changes
+        private void colorStrip(int colorRes){
+            vSeenStrip.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, colorRes)));
         }
 
         /**

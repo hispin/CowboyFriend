@@ -8,4 +8,4 @@
     android:fontFamily="@font/heebo_bold"
     android:gravity="center"
     android:textColor="@color/ewe_choice_text"
-    android:textSize="17sp" />
+    android:textSize="15sp" />

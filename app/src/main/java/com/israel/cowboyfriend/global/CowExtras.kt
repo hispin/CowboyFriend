@@ -36,7 +36,11 @@ class CowExtras(
     //the grazing area of the animal (it and the group are written by changes of their own, see CowPasture and CowGroupLink, so they are not in columnsOf)
     val pastureId: String? = null,
     //the breed (breed.sql); null when it is not known or the column is not there yet
-    val breed: String? = null
+    val breed: String? = null,
+    //what a weaned young one is for (weaned_for.sql); null when it has none or the column is not there yet
+    val weanedFor: String? = null,
+    //chosen as a replacement heifer (candidate.sql); null when never chosen or the column is not there yet
+    val candidate: Boolean? = null
 ) {
 
     /** puts the columns into [cow] (what the row does not hold stays as it is on the cow) */
@@ -50,6 +54,9 @@ class CowExtras(
         cow.groupId = groupId
         if (cow is Mom) cow.calvingsBeforeArrival = calvingsBeforeArrival
         cow.weanedAt = parseTimestampMillis(weanedAt)
+        //a change from the server without the column does not erase what the phone knows
+        cow.weanedFor = weanedFor ?: cow.weanedFor.takeIf { cow.weanedAt != null }
+        cow.candidate = candidate ?: cow.candidate
         cow.leftHerdAt = parseTimestampMillis(leftAt)
         cow.leftHerdReason = leftReason
         cow.pastureId = pastureId
@@ -70,7 +77,9 @@ class CowExtras(
             leftAt = json.takeUnless { it.isNull("left_at") }?.optString("left_at")?.takeIf { it.isNotBlank() },
             leftReason = json.takeUnless { it.isNull("left_reason") }?.optString("left_reason")?.takeIf { it.isNotBlank() },
             pastureId = json.takeUnless { it.isNull("pasture_id") }?.optString("pasture_id")?.takeIf { it.isNotBlank() },
-            breed = json.takeUnless { it.isNull("breed") }?.optString("breed")?.takeIf { it.isNotBlank() }
+            breed = json.takeUnless { it.isNull("breed") }?.optString("breed")?.takeIf { it.isNotBlank() },
+            weanedFor = json.takeUnless { it.isNull("weaned_for") }?.optString("weaned_for")?.takeIf { it.isNotBlank() },
+            candidate = if (json.isNull("candidate")) null else json.optBoolean("candidate")
         )
 
         //the columns of a row that came with a change from the server (realtime)
@@ -89,7 +98,9 @@ class CowExtras(
                 leftAt = text("left_at"),
                 leftReason = text("left_reason"),
                 pastureId = text("pasture_id"),
-                breed = text("breed")
+                breed = text("breed"),
+                weanedFor = text("weaned_for"),
+                candidate = (record["candidate"] as? JsonPrimitive)?.booleanOrNull
             )
         }
 

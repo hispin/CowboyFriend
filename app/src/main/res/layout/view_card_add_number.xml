@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "+ add a number" at the top of the card of an animal without a number: plain text that opens its details (see Unmarked.bindAdd) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvCardAddNumber"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/heebo_bold"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:text="@string/unmarked_add_number"
+    android:textColor="@color/ewe_add"
+    android:textSize="16sp"
+    android:visibility="gone" />
